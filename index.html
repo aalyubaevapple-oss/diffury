@@ -127,6 +127,16 @@ math { font-size: 1.12em; }
 .faq summary { cursor: pointer; font-weight: 600; }
 .faq ol { margin: 8px 0 2px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 0.93rem; }
 .ftop { margin: 4px 0 0; font-size: 0.8rem; color: var(--pen); text-transform: uppercase; letter-spacing: 0.04em; }
+.numrow { display: flex; gap: 8px; }
+.numrow input { flex: 1; min-width: 0; font: 1.1rem var(--f-body); padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
+.numrow input.ok { border-color: var(--good); background: var(--good-bg); } .numrow input.no { border-color: var(--bad); background: var(--bad-bg); }
+.opt.sel { border-color: var(--pen); box-shadow: 0 0 0 2px var(--pen) inset; }
+.opt.miss { border-color: var(--gold); border-style: dashed; }
+.opt.act { border-color: var(--pen); background: var(--paper); }
+.ln { display: inline-block; min-width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--pen); color: var(--paper); text-align: center; font: 700 0.75rem/1.4em var(--f-display); margin-right: 4px; }
+.mans { display: block; margin-top: 4px; color: var(--pen); font-size: 0.92rem; }
+.ordset { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 6px 12px; min-height: 40px; }
+.ol { margin: 6px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
 .tlabel { margin: 0 0 4px; font-size: 0.78rem; color: var(--pen); text-transform: uppercase; letter-spacing: 0.04em; }
 .tlabel b { text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
 .hint .th { margin-top: 8px; }
@@ -157,7 +167,7 @@ math { font-size: 1.12em; }
 
 <script>
 const R = String.raw;
-const APP_VERSION = '2026-12-19-174340';
+const APP_VERSION = '2026-12-19-180617';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -419,19 +429,6 @@ const LEVELS = [
   { n: 8, name: 'Бернулли или однородное', sub: '20 уравнений: однородное, Бернулли, оба или ни то ни другое', rule: [R`**Однородное** — все слагаемые одной степени, $y'$ зависит только от $\frac yx$; нет $e^x$, $\sin x$, $\ln x$, свободных чисел.`, R`**Бернулли** — $y' + p(x)y = q(x)y^n$: $y$ стоит только **множителем** ($y$ и $y^n$), коэффициенты — любые функции $x$, слагаемого без $y$ нет.`], make: () => shuffle(HB).slice(0, 10).map(hbQ) },
   { n: 9, name: 'Финал: всё вперемешку', sub: 'как на защите', rule: ['Вопросы из всех уровней. Здесь проверяется, что вы узнаёте вид без подсказки.'], mix: true }
 ];
-function makeRound(L) {
-  if (L.custom) return L.custom();
-  if (L.make) return L.make();
-  if (L.mix) {
-    const t = shuffle(TI).slice(0, 3).map(typeQ).concat(shuffle(HB).slice(0, 1).map(hbQ));
-    const b = shuffle([2, 3, 4, 5, 6, 7].flatMap((k) => BANK[k])).slice(0, 6).map(bankQ);
-    return shuffle(t.concat(b));
-  }
-  let qs = shuffle(BANK[L.bank]).slice(0, L.types ? 6 : 8).map(bankQ);
-  if (L.types) qs = shuffle(qs.concat(shuffle(TI.filter((t) => t[0] === L.types)).slice(0, 2).map(typeQ)));
-  return qs;
-}
-
 // ---------- прогресс (только в этом браузере) ----------
 const KEY = 'du-igra-v1';
 let P = { stars: {}, xp: 0, best: 0, days: [], topics: {}, err: {} };
@@ -570,12 +567,6 @@ const TOPICS = {
 };
 const TORDER = ['integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'sys', 'sysn'];
 // все вопросы по темам
-function topicPool(tp) {
-  const a = TI.filter((it) => (TTOP[it[1]] || it[1]) === tp).map((it) => () => typeQ(it));
-  for (const k in BANK) BANK[k].forEach((b) => { if (b[4] === tp) a.push(() => bankQ(b)); });
-  if (tp === 'hb' || tp === 'hom' || tp === 'ber') HB.filter((it) => tp === 'hb' || it[1] === tp || it[1] === 'both').forEach((it) => a.push(() => hbQ(it)));
-  return a;
-}
 function stat(tp) {
   const h = (P.topics && P.topics[tp]) || []; const n = h.length; const ok = h.filter(Boolean).length;
   const pct = n ? Math.round(ok / n * 100) : 0;
@@ -589,10 +580,6 @@ function rec(tp, ok) {
 }
 function weakList() {
   return TORDER.map((t) => ({ t, ...stat(t) })).filter((x) => x.st === 'bad' || x.st === 'mid').sort((a, b) => a.pct - b.pct);
-}
-function topicRound(tps, n) {
-  return () => { let qs = []; tps.forEach((t) => { qs = qs.concat(shuffle(topicPool(t)).slice(0, Math.ceil(n / tps.length) + 1)); });
-    return shuffle(qs).slice(0, n).map((f) => f()); };
 }
 function theoryHtml(tp, open, head) {
   const T = TOPICS[tp];
@@ -767,7 +754,7 @@ const BLOCKS = [
   { n: 'Линейные с постоянными коэффициентами', t: ['char', 'pod', 'pl', 'lag'] },
   { n: 'Системы', t: ['sys', 'sysn'] }
 ];
-const qKey = (q) => q.ask + '|' + q.eq;
+const qKey = (q) => q.k || (q.ask + '|' + q.eq);
 let KEYMAP = null;
 function keyMap() {
   if (KEYMAP) return KEYMAP; KEYMAP = {};
@@ -776,24 +763,24 @@ function keyMap() {
   HB.forEach((it) => { KEYMAP['Однородное или Бернулли?|' + it[0]] = () => hbQ(it); });
   return KEYMAP;
 }
-function logAnswer(q, i) {
+function logAnswer(q, ok, info) {
   if (!q.topic) return; P.err = P.err || {}; const k = qKey(q); const e = P.err[k];
-  if (i === q.a) { if (e && !e.fixed) { e.fixed = true; e.fd = today(); } }
-  else P.err[k] = { k, t: q.topic, ask: q.ask, eq: q.eq, my: q.opts[i], right: q.opts[q.a], why: q.why,
-    no: q.no && q.optT ? q.no[q.optT[i]] : '', n: (e ? e.n : 0) + 1, fixed: false, d: today() };
+  if (ok) { if (e && !e.fixed) { e.fixed = true; e.fd = today(); } }
+  else { const snap = { ...q }; delete snap.tries; delete snap._sh; delete snap._pick; delete snap._r; delete snap._as; delete snap._sel;
+    P.err[k] = { k, t: q.topic, ask: q.ask, eq: q.eq ? (q.plain ? q.eq : W$(q.eq)) : '', my: info.html ? '' : info.my, right: info.right, why: q.why, no: info.no || '', n: (e ? e.n : 0) + 1, fixed: false, d: today(), q: snap }; }
   save();
 }
 const errsOf = (tps) => Object.values(P.err || {}).filter((e) => tps.includes(e.t));
 function errHtml(e) {
   return `<div class="err ${e.fixed ? 'fx' : ''}"><div class="eh"><span>${M(e.ask)}</span><span class="chip">${e.fixed ? 'исправлено' : 'ошибок: ' + e.n}</span></div>
     ${e.eq ? `<div class="eq">${M(e.eq)}</div>` : ''}
-    <p><b>Ты ответила:</b> ${M(e.my)}</p><p><b>Верно:</b> ${M(e.right)}</p>
+    ${e.my ? `<p><b>Ты ответила:</b> ${M(e.my)}</p>` : ''}<p><b>Верно:</b> ${M(e.right)}</p>
     ${e.no ? `<p><b>Почему не твой ответ:</b> ${M(md(e.no))}</p>` : ''}<p><b>Почему так:</b> ${M(md(e.why))}</p></div>`;
 }
-function cleanErr() { const km = keyMap(); for (const k in (P.err || {})) if (!km[k]) delete P.err[k]; }
+function cleanErr() { const km = keyMap(); for (const k in (P.err || {})) if (!km[k] && !P.err[k].q) delete P.err[k]; }
 function retry(errs, name) {
   const km = keyMap();
-  play({ n: 0, name, custom: () => shuffle(errs.filter((e) => !e.fixed)).slice(0, 8).map((e) => km[e.k] && km[e.k]()).filter(Boolean) });
+  play({ n: 0, name, custom: () => shuffle(errs.filter((e) => !e.fixed)).slice(0, 8).map((e) => (e.q ? { ...e.q } : km[e.k] && km[e.k]())).filter(Boolean) });
 }
 
 const HINT = {
@@ -819,7 +806,7 @@ const HINT = {
 };
 function hintFor(q) {
   if (q.hint) return q.hint;
-  if (q.ask === 'Какой это вид?') return R`Нужно определить вид уравнения. Вырази $y'$ и проверь по порядку: разделяются ли переменные → пара $ax + by$ → все слагаемые одной степени → $y$, $y'$ в первой степени (линейное) → справа $y^n$ (Бернулли) → $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$. Для 2-го порядка: какой буквы нет, линейное ли с числами.`;
+  if (q.ask === 'Какой это вид?' || q.vid) return R`Нужно определить вид уравнения. Вырази $y'$ и проверь по порядку: разделяются ли переменные → пара $ax + by$ → все слагаемые одной степени → $y$, $y'$ в первой степени (линейное) → справа $y^n$ (Бернулли) → $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$. Для 2-го порядка: какой буквы нет, линейное ли с числами.`;
   return HINT[q.topic] || '';
 }
 
@@ -891,6 +878,387 @@ function faqScreen() {
   document.getElementById('bk').onclick = home;
 }
 
+// ---------- без повторов, генераторы, новые форматы ----------
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; }
+function fracT(n, d) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); n /= g; d /= g; return d === 1 ? String(n) : (n < 0 ? '-' : '') + '\\frac{' + Math.abs(n) + '}{' + d + '}'; }
+function term(c, s, first) { if (!c) return ''; const sg = c < 0 ? '-' : (first ? '' : '+'); const a = Math.abs(c); return (first ? sg : ' ' + sg + ' ') + (a === 1 && s ? '' : a) + s; }
+const ode = (p, q, rhs) => "y''" + term(p, "y'") + term(q, 'y') + ' = ' + rhs;
+const E = (k, v = 'x') => k === 0 ? '' : k === 1 ? 'e^{' + v + '}' : k === -1 ? 'e^{-' + v + '}' : 'e^{' + k + v + '}';
+const tcos = (b) => b === 1 ? '\\cos x' : '\\cos ' + b + 'x';
+const tsin = (b) => b === 1 ? '\\sin x' : '\\sin ' + b + 'x';
+const Cs = (k1, k2) => 'C_1' + E(k1) + ' + C_2' + E(k2);
+const vec = (a, b) => '\\begin{pmatrix}' + a + '\\\\ ' + b + '\\end{pmatrix}';
+function uniq(right, cands, n = 3) { const out = []; for (const c of cands) if (c && c !== right && !out.includes(c)) out.push(c); return out.slice(0, n); }
+function choiceQ(ask, eq, right, wrongs, why, topic) {
+  const W = (x) => '$' + x + '$'; const opts = shuffle([right, ...wrongs]).map(W); return { ask, eq, opts, a: opts.indexOf(W(right)), why, topic, k: 'g|' + ask + eq + Math.random() };
+}
+function numQ(ask, eq, ans, ansTex, why, topic) { return { kind: 'num', ask, eq, ans, ansTex, why, topic, k: 'g|' + Math.random() }; }
+
+// характеристическое уравнение
+function rootsCase(kind) {
+  if (kind === 'd') { let k1, k2; do { k1 = ri(-4, 4); k2 = ri(-4, 4); } while (k1 === k2); if (k1 > k2) [k1, k2] = [k2, k1]; return { kind, k1, k2, p: -(k1 + k2), q: k1 * k2 }; }
+  if (kind === '2') { let k; do { k = ri(-3, 3); } while (!k); return { kind, k, p: -2 * k, q: k * k }; }
+  const al = ri(-2, 2), be = ri(1, 3); return { kind: 'c', al, be, p: -2 * al, q: al * al + be * be };
+}
+function yoo(R) {
+  if (R.kind === 'd') return Cs(R.k1, R.k2);
+  if (R.kind === '2') return '(C_1 + C_2x)' + E(R.k);
+  return E(R.al) + '(C_1' + tcos(R.be) + ' + C_2' + tsin(R.be) + ')';
+}
+function charWhy(R) {
+  const ce = 'k^2' + term(R.p, 'k') + term(R.q, '') + ' = 0';
+  if (R.kind === 'd') return `Характеристическое уравнение $${ce}$, корни $k_1 = ${R.k1}$, $k_2 = ${R.k2}$ — разные действительные: $${yoo(R)}$.`;
+  if (R.kind === '2') return `$${ce}$ — это $(k ${R.k > 0 ? '-' : '+'} ${Math.abs(R.k)})^2 = 0$, корень $k = ${R.k}$ двойной: $${yoo(R)}$.`;
+  return `$${ce}$, дискриминант отрицательный, $k = ${R.al} \\pm ${R.be === 1 ? '' : R.be}i$: $\\alpha = ${R.al}$ — в экспоненту, $\\beta = ${R.be}$ — под синус и косинус.`;
+}
+function gChar() {
+  const R = rootsCase(pick(['d', 'd', '2', 'c'])); const right = yoo(R); let c = [];
+  if (R.kind === 'd') c = [Cs(-R.k1, -R.k2), '(C_1 + C_2x)' + E(R.k1 + R.k2), E(R.k1) + '(C_1' + tcos(Math.abs(R.k2) || 1) + ' + C_2' + tsin(Math.abs(R.k2) || 1) + ')', Cs(R.k1 + 1, R.k2 + 1)];
+  else if (R.kind === '2') c = ['C_1' + E(R.k) + ' + C_2' + E(R.k), '(C_1 + C_2x)' + E(-R.k), Cs(R.k, -R.k), '(C_1 + C_2x)' + E(2 * R.k)];
+  else c = [E(R.be) + '(C_1' + tcos(Math.abs(R.al) || 2) + ' + C_2' + tsin(Math.abs(R.al) || 2) + ')', E(-R.al) + '(C_1' + tcos(R.be) + ' + C_2' + tsin(R.be) + ')', Cs(R.al + R.be, R.al - R.be), E(R.al) + '(C_1' + tcos(R.be + 1) + ' + C_2' + tsin(R.be + 1) + ')'];
+  return choiceQ('Общее решение однородного уравнения:', ode(R.p, R.q, '0'), right, uniq(right, c).map((x) => x), charWhy(R), 'char');
+}
+function gCharNum() {
+  const R = rootsCase('d'); return numQ('Найди **больший** корень характеристического уравнения (введи число).', ode(R.p, R.q, '0'), R.k2, String(R.k2), charWhy(R), 'char');
+}
+function gCauchy() {
+  let k1, k2; do { k1 = ri(-3, 3); k2 = ri(-3, 3); } while (k1 >= k2);
+  let C1, C2; do { C1 = ri(-3, 4); C2 = ri(-3, 4); } while (!C1 || !C2);
+  const a = C1 + C2, b = k1 * C1 + k2 * C2;
+  return numQ('Задача Коши. Найди $C_1$ (введи число).', 'y = ' + Cs(k1, k2) + ',\\quad y(0) = ' + a + ',\\quad y\'(0) = ' + b, C1, String(C1),
+    (() => { const d1 = term(k1, 'C_1' + E(k1), true), d2 = term(k2, 'C_2' + E(k2), !d1), s1 = term(k1, 'C_1', true), s2 = term(k2, 'C_2', !s1);
+      return `Подставляем $x = 0$ ($e^0 = 1$): $C_1 + C_2 = ${a}$. Производная $y' = ${d1}${d2}$, при $x = 0$: $${s1}${s2} = ${b}$. Решаем систему из двух уравнений: $C_1 = ${C1}$, $C_2 = ${C2}$.`; })(), 'char');
+}
+function gMatchChar() {
+  const Rs = shuffle([rootsCase('d'), rootsCase('2'), rootsCase('c')]);
+  return { kind: 'match', ask: 'Сопоставь уравнение и его общее решение', pairs: Rs.map((R) => ['$' + ode(R.p, R.q, '0') + '$', '$' + yoo(R) + '$']), why: Rs.map(charWhy).join(' '), topic: 'char', k: 'g|' + Math.random() };
+}
+// метод подбора
+function gPodCase() {
+  const RK = pick(['d', 'd', '2', 'c']); let R = rootsCase(RK);
+  const T = pick(['poly', 'exp', 'exp', 'trig']);
+  const real = R.kind === 'd' ? [R.k1, R.k2] : R.kind === '2' ? [R.k, R.k] : [];
+  let rhs, chi, r, m, a = 0, be = 0;
+  if (T === 'poly') {
+    if (R.kind === 'd' && Math.random() < 0.5) { const k2 = pick([1, 2, -1, -2, 3]); R = { kind: 'd', k1: Math.min(0, k2), k2: Math.max(0, k2), p: -k2, q: 0 }; }
+    m = ri(0, 2); rhs = m === 0 ? String(ri(2, 9)) : m === 1 ? ri(2, 5) + 'x' + term(ri(-4, 4), '') : 'x^2' + term(ri(-3, 3), 'x') + term(ri(1, 5), '');
+    chi = '0'; const rr = R.kind === 'd' ? [R.k1, R.k2] : R.kind === '2' ? [R.k, R.k] : []; r = rr.filter((k) => k === 0).length;
+  } else if (T === 'exp') {
+    a = real.length && Math.random() < 0.6 ? pick(real) : pick([-2, -1, 1, 2, 3, 4].filter((x) => !real.includes(x)));
+    m = pick([0, 0, 1]); const c = ri(1, 6); rhs = (m ? (c === 1 ? '' : c) + 'x' : (c === 1 ? '' : c)) + E(a); if (rhs === '') rhs = '1';
+    chi = String(a); r = real.filter((k) => k === a).length;
+  } else {
+    if (R.kind === 'c' && Math.random() < 0.6) R = { kind: 'c', al: 0, be: R.be, p: 0, q: R.be * R.be };
+    be = R.kind === 'c' && R.al === 0 ? R.be : ri(1, 3); m = 0; const c = ri(1, 6);
+    rhs = (c === 1 ? '' : c) + (Math.random() < 0.5 ? tsin(be) : tcos(be));
+    chi = (be === 1 ? '' : be) + 'i'; r = R.kind === 'c' && R.al === 0 && R.be === be ? 1 : 0;
+  }
+  return { R, T, rhs, chi, r, m, a, be };
+}
+function proj(T, m, r, a, be, onlySin) {
+  const xr = r === 0 ? '' : r === 1 ? 'x' : 'x^' + r;
+  const P = ['A', '(Ax + B)', '(Ax^2 + Bx + C)'][Math.max(0, m)];
+  if (T === 'poly') return r ? xr + P : P.replace(/^\(|\)$/g, '');
+  if (T === 'exp') return m === 0 ? 'A' + xr + E(a) : xr + P + E(a);
+  const tr = onlySin ? 'A' + tsin(be) : 'A' + tcos(be) + ' + B' + tsin(be);
+  return r ? xr + '(' + tr + ')' : tr;
+}
+function podWhy(C) {
+  return `Корни: ${C.R.kind === 'd' ? `$k_1 = ${C.R.k1}$, $k_2 = ${C.R.k2}$` : C.R.kind === '2' ? `$k = ${C.R.k}$ (двойной)` : `$k = ${C.R.al} \\pm ${C.R.be === 1 ? '' : C.R.be}i$`}. Характеристическое число $\\chi = ${C.chi}$, оно встречается среди корней ${C.r} раз(а), значит $r = ${C.r}$; степень многочлена $m = ${C.m}$. Проект: $y_{\\text{ч}} = ${proj(C.T, C.m, C.r, C.a, C.be)}$.`;
+}
+function gPod() {
+  const C = gPodCase(); const right = proj(C.T, C.m, C.r, C.a, C.be);
+  const c = [proj(C.T, C.m, C.r + 1, C.a, C.be), C.r ? proj(C.T, C.m, C.r - 1, C.a, C.be) : '', C.T === 'trig' ? proj(C.T, 0, C.r, 0, C.be, true) : proj(C.T, C.m ? C.m - 1 : 1, C.r, C.a, C.be), C.T === 'exp' ? proj(C.T, C.m, C.r, -C.a || 1, C.be) : proj(C.T, C.m, C.r + 2, C.a, C.be)];
+  return choiceQ('Проект частного решения $y_{\\text{ч}}$:', ode(C.R.p, C.R.q, C.rhs), right, uniq(right, c), podWhy(C), 'pod');
+}
+function gPodR() { const C = gPodCase(); return numQ('Чему равно $r$ — сколько раз $\\chi$ встречается среди корней? (введи число)', ode(C.R.p, C.R.q, C.rhs), C.r, String(C.r), podWhy(C), 'pod'); }
+function gPodA() {
+  const R = rootsCase('d'); let a; do { a = ri(-3, 4); } while (a === R.k1 || a === R.k2 || a === 0);
+  const c = ri(1, 6), D = a * a + R.p * a + R.q;
+  return numQ('$y_{\\text{ч}} = A' + E(a) + '$. Найди $A$ (можно дробью, например 1/5).', ode(R.p, R.q, (c === 1 ? '' : c) + E(a)), c / D, fracT(c, D),
+    `$y_{\\text{ч}}' = ${a}A${E(a)}$, $y_{\\text{ч}}'' = ${a * a}A${E(a)}$. Подставляем и делим на $${E(a)}$: $(${a * a}${term(R.p * a, '')}${term(R.q, '')})A = ${c}$, то есть $${D}A = ${c}$, $A = ${fracT(c, D)}$.`, 'pod');
+}
+// системы
+function sysCase() {
+  for (;;) {
+    let l1 = ri(-3, 5), l2 = ri(-3, 5); if (l1 === l2) continue; if (l1 < l2) [l1, l2] = [l2, l1];
+    const a = ri(-3, 4), b = pick([1, -1, 2, -2, 3]), d = l1 + l2 - a, det = l1 * l2, cn = a * d - det;
+    if (cn % b) continue; const c = cn / b; if (!c) continue; return { l1, l2, a, b, c, d, tr: l1 + l2, det };
+  }
+}
+const linxy = (c1, c2) => (term(c1, 'x', true) + term(c2, 'y', !c1)) || '0';
+const sysTex = (S) => '\\dot x = ' + linxy(S.a, S.b) + ',\;\; \\dot y = ' + linxy(S.c, S.d);
+function evec(S, l) { let h1 = S.b, h2 = l - S.a; const g = gcd(h1, h2); h1 /= g; h2 /= g; if (h1 < 0 || (h1 === 0 && h2 < 0)) { h1 = -h1; h2 = -h2; } return [h1, h2]; }
+function gSys() {
+  const S = sysCase(); const v = pick(['eig', 'num', 'poly', 'vec', 'vec']);
+  const pol = (tr, det) => '\\lambda^2' + term(-tr, '\\lambda') + term(det, '') + ' = 0';
+  const whyP = `$|A - \\lambda E| = (${S.a} - \\lambda)(${S.d} - \\lambda) - (${S.b})\\cdot(${S.c}) = ${pol(S.tr, S.det).replace(' = 0', '')}$, корни $\\lambda_1 = ${S.l1}$, $\\lambda_2 = ${S.l2}$.`;
+  if (v === 'num') return numQ('Найди **больший** корень $\\lambda$ (введи число).', sysTex(S), S.l1, String(S.l1), whyP, 'sys');
+  if (v === 'poly') { const right = pol(S.tr, S.det); return choiceQ('Характеристическое уравнение $|A - \\lambda E| = 0$:', sysTex(S), right, uniq(right, [pol(-S.tr, S.det), pol(S.tr, -S.det), pol(S.a - S.d, S.det), pol(S.tr, S.a * S.d + S.b * S.c)]), whyP, 'sys'); }
+  if (v === 'eig') { const f = (x, y) => '\\lambda_1 = ' + x + ',\; \\lambda_2 = ' + y; const right = f(S.l1, S.l2); return choiceQ('Собственные числа матрицы:', sysTex(S), right, uniq(right, [f(-S.l2, -S.l1), f(S.l1 + 1, S.l2 - 1), f(S.tr, S.det), f(S.l1 - 1, S.l2 + 1)]), whyP, 'sys'); }
+  const [h1, h2] = evec(S, S.l1), [g1, g2] = evec(S, S.l2); const right = vec(h1, h2);
+  const nv = (x, y) => { const g = gcd(x, y); x /= g; y /= g; if (x < 0 || (x === 0 && y < 0)) { x = -x; y = -y; } return vec(x, y); };
+  const c = [nv(g1, g2), nv(h2, h1), nv(h1, -h2), nv(h1 + 1, h2), nv(h1, h2 + 1)];
+  return choiceQ('Собственный вектор для $\\lambda = ' + S.l1 + '$:', sysTex(S), right, uniq(right, c),
+    `Матрица $A - ${S.l1}E$, первая строка: $(${S.a} - ${S.l1})a + (${S.b})b = 0$, то есть $${S.a - S.l1}a ${S.b < 0 ? '-' : '+'} ${Math.abs(S.b)}b = 0$. Подходит $\\vec h = ${right}$. Проверка: $${S.a - S.l1}\\cdot${h1} + (${S.b})\\cdot${h2} = 0$.`, 'sys');
+}
+
+// верно / неверно: [утверждение, верно?, почему, тема]
+const TF = [
+  [R`В уравнении Бернулли при $n > 0$ всегда есть решение $y = 0$.`, true, R`Подставим $y = 0$: обе части равны нулю. Оно теряется при делении на $y^n$, его дописывают отдельно.`, 'ber'],
+  [R`В методе $y = uv$ постоянную $C$ пишут уже при нахождении первой функции (той, что обнуляет скобку).`, false, R`Первую функцию берут **без** $C$ — нужна одна любая. Постоянная появляется во второй функции.`, 'lin'],
+  [R`$y'' + 9y = 0$ решают понижением порядка, потому что в нём нет $x$.`, false, R`Уравнение линейное с числами — сразу характеристическое: $k^2 + 9 = 0$.`, 'char'],
+  [R`Если $\chi$ — двойной корень характеристического уравнения, проект умножают на $x^2$.`, true, R`$r = 2$, множитель $x^r = x^2$.`, 'pod'],
+  [R`Для правой части $\sin 2x$ проект частного решения — только $A\sin 2x$.`, false, R`В проекте всегда **и** косинус, **и** синус: $A\cos 2x + B\sin 2x$.`, 'pod'],
+  [R`Метод Лагранжа подходит для любой непрерывной правой части.`, true, R`Да, просто для «удобных» правых частей подбор быстрее.`, 'lag'],
+  [R`Однородное уравнение решают заменой $y = uv$.`, false, R`Однородное — замена $z = \frac yx$ ($y = zx$). $y = uv$ — для линейных и Бернулли.`, 'hom'],
+  [R`Для комплексных $\lambda$ в системе берут один корень и раскладывают решение на действительную и мнимую части.`, true, R`Так и делают: $X_1 = \operatorname{Re}$, $X_2 = \operatorname{Im}$.`, 'sys'],
+  [R`Общее решение неоднородного уравнения = общее решение однородного + одно частное решение неоднородного.`, true, R`$y_{\text{о.н.}} = y_{\text{о.о.}} + y_{\text{ч}}$.`, 'pod'],
+  [R`$\int\frac{dx}{1 - x} = \ln|1 - x| + C$.`, false, R`Перед $x$ минус, поэтому $-\ln|1 - x| + C$.`, 'integ'],
+  [R`$-\ln|x| = \ln\frac1{|x|}$.`, true, R`$k\ln a = \ln a^k$ при $k = -1$.`, 'integ'],
+  [R`Если $\frac{\partial M}{\partial y} \ne \frac{\partial N}{\partial x}$, уравнение — в полных дифференциалах.`, false, R`Наоборот: нужно **равенство** этих производных.`, 'full'],
+  [R`$y' = \frac{x + y}{x - y}$ — однородное уравнение.`, true, R`Делим на $x$: $\frac{1 + z}{1 - z}$ — функция от $\frac yx$.`, 'hom'],
+  [R`В уравнении без $x$ после замены $y' = p(y)$ получается $y'' = p'$.`, false, R`$p$ зависит от $y$, поэтому $y'' = p\frac{dp}{dy}$.`, 'pon'],
+  [R`При двойном корне $k$ общее решение однородного: $(C_1 + C_2x)e^{kx}$.`, true, R`Второе решение получается умножением на $x$.`, 'char'],
+  [R`Перед составлением системы Лагранжа уравнение делят на коэффициент при $y''$.`, true, R`В системе справа должна стоять правая часть уравнения с коэффициентом 1 при $y''$.`, 'lag'],
+  [R`Систему на защите можно сводить к одному уравнению второго порядка — преподаватель так разрешает.`, false, R`В практике прямо написано: так решать нельзя. Только через собственные числа и векторы.`, 'sys'],
+  [R`$u' = u^2$ можно сразу проинтегрировать: $u = \frac{u^3}3 + C$.`, false, R`Справа неизвестная функция, по $x$ её не проинтегрировать. Сначала разделить: $\frac{du}{u^2} = dx$.`, 'sep'],
+  [R`$e^{x + y} = e^x\cdot e^y$, поэтому $y' = e^{x + y}$ — с разделяющимися переменными.`, true, R`Произведение «только $x$» на «только $y$».`, 'sep'],
+  [R`Уравнение $y' + y = xy^3$ однородное.`, false, R`Степени разные ($y$ — первая, $xy^3$ — четвёртая). Это Бернулли, $n = 3$.`, 'hb'],
+  [R`$\frac{dx}{dy} = 1/y'$.`, true, R`Это и есть «переворот»: перевёрнутая дробь.`, 'linx'],
+  [R`Если определитель $a_1b_2 - a_2b_1 = 0$, начало координат переносят в точку пересечения прямых.`, false, R`Прямые параллельны, точки нет. Делают замену $z = a_1x + b_1y$.`, 'rhom'],
+  [R`При нахождении $\varphi(y)$ в полных дифференциалах $x$ в $\varphi'(y)$ должен сократиться.`, true, R`Если $x$ остался — где-то ошибка.`, 'full'],
+  [R`Корень $k = 0$ характеристического уравнения даёт в общем решении просто постоянную $C$.`, true, R`$e^{0\cdot x} = 1$.`, 'char']
+];
+const tfQ = (t) => ({ plain: true, ask: 'Верно или неверно?', eq: t[0], opts: ['Верно', 'Неверно'], a: t[1] ? 0 : 1, why: t[2], topic: t[3], k: 'tf|' + t[0] });
+// порядок шагов: [вопрос, [шаги по порядку], тема]
+const ORD = [
+  ['Однородное уравнение: расставь шаги по порядку', [R`Замена $y = zx$, $y' = z'x + z$`, R`Подставить — $z$ слева и справа сокращается`, R`Разделить переменные`, R`Проинтегрировать обе части`, R`Вернуть $z = \frac yx$`, R`Проверить потерянные решения`], 'hom'],
+  ['Линейное, вариация постоянной (лекция): расставь шаги', [R`Решить однородное $y' + p(x)y = 0$`, R`Записать $y = C\cdot y_1(x)$`, R`Считать $C = C(x)$ и подставить в исходное`, R`Найти $C'$, затем $C(x)$ с новой постоянной`, R`Записать ответ $y = C(x)\,y_1(x)$`], 'lin'],
+  ['Полные дифференциалы: расставь шаги', [R`Выписать $M$ (при $dx$) и $N$ (при $dy$)`, R`Проверить $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$`, R`$F = \int M\,dx + \varphi(y)$`, R`Из $\frac{\partial F}{\partial y} = N$ найти $\varphi(y)$`, R`Ответ $F(x, y) = C$`], 'full'],
+  ['Приводящееся к однородному: расставь шаги', [R`Проверить, что определитель $\ne 0$`, R`Найти точку пересечения $(x_0;\,y_0)$`, R`Сдвиг $x = X + x_0$, $y = Y + y_0$`, R`Замена $Y = ZX$, решить однородное`, R`Вернуть $X = x - x_0$, $Y = y - y_0$`], 'rhom'],
+  ['Бернулли, способ 1 (лекция): расставь шаги', [R`Определить $n$`, R`Замена $z = y^{1 - n}$`, R`Получить линейное уравнение для $z$`, R`Решить его вариацией постоянной`, R`Вернуться к $y$`, R`Дописать $y = 0$ (при $n > 0$)`], 'ber'],
+  ['Метод подбора: расставь шаги', [R`Характеристическое уравнение и $y_{\text{о.о.}}$`, R`Найти $\chi$ по правой части`, R`Найти $r$ — сколько раз $\chi$ среди корней`, R`Записать проект $y_{\text{ч}}$`, R`Подставить и найти коэффициенты`, R`Ответ $y = y_{\text{о.о.}} + y_{\text{ч}}$`], 'pod'],
+  ['Метод Лагранжа: расставь шаги', [R`Поделить на коэффициент при $y''$`, R`Найти $y_{\text{о.о.}} = C_1y_1 + C_2y_2$`, R`Составить систему для $C_1'$, $C_2'$`, R`Решить систему по Крамеру`, R`Проинтегрировать с $c_1$, $c_2$`, R`Подставить в $y = C_1(x)y_1 + C_2(x)y_2$`], 'lag'],
+  ['Однородная система: расставь шаги', [R`Выписать матрицу $A$`, R`Решить $|A - \lambda E| = 0$`, R`Найти собственные векторы`, R`Записать $X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$`, R`Проверить подстановкой`], 'sys'],
+  ['Неоднородная система, вариация: расставь шаги', [R`Решить однородную систему`, R`Считать $C_1$, $C_2$ функциями от $t$`, R`Составить $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$`, R`Найти $C_1'$, $C_2'$ по Крамеру`, R`Проинтегрировать с $c_1$, $c_2$ и подставить`], 'sysn'],
+  ['Понижение порядка, нет $x$: расставь шаги', [R`Замена $y' = p(y)$, $y'' = p\frac{dp}{dy}$`, R`Решить уравнение 1-го порядка для $p(y)$`, R`Записать $\frac{dy}{dx} = p(y)$`, R`Разделить переменные и проинтегрировать`], 'pon'],
+  ['Разделяющиеся переменные: расставь шаги', [R`Записать $y' = \frac{dy}{dx}$`, R`Развести: $y$ с $dy$, $x$ с $dx$`, R`Проинтегрировать обе части`, R`Выразить $y$, если возможно`, R`Проверить потерянные решения`], 'sep']
+];
+const ordQ = (o) => ({ kind: 'order', ask: o[0], steps: o[1], why: 'Правильный порядок: ' + o[1].map((s, i) => (i + 1) + ') ' + s).join('; ') + '.', topic: o[2], k: 'ord|' + o[0] });
+// найди ошибку: [уравнение, [строки], номер неверной, почему, тема]
+const BUG = [
+  [R`y' = 1 + \frac yx`, [R`Однородное, замена $y = zx$`, R`$y' = z'x$`, R`$z'x = 1 + z$`, R`$\frac{dz}{1 + z} = \frac{dx}x$`], 1, R`Потеряно «$+z$»: $(zx)' = z'x + z$. Правильно: $z'x + z = 1 + z$, то есть $z'x = 1$.`, 'hom'],
+  [R`v' + \frac vx = 0`, [R`$\frac{dv}v = -\frac{dx}x$`, R`$\ln|v| = -\ln|x|$`, R`$v = -x$`], 2, R`$-\ln|x| = \ln\frac1{|x|}$, поэтому $v = \frac1x$. Минус уходит в степень, а не в знак.`, 'integ'],
+  [R`\frac{dy}{1 - y} = dx`, [R`$\int\frac{dy}{1 - y} = \int dx$`, R`$\ln|1 - y| = x + C$`, R`$1 - y = Ce^x$`], 1, R`Перед $y$ минус: $\int\frac{dy}{1 - y} = -\ln|1 - y|$.`, 'integ'],
+  [R`y'' + 4y = \sin 2x`, [R`$k^2 + 4 = 0$, $k = \pm2i$`, R`$\chi = 2i$ — не корень, $r = 0$`, R`Проект $A\cos 2x + B\sin 2x$`], 1, R`$\chi = 2i$ совпадает с корнем $k = 2i$, значит $r = 1$ и проект $x(A\cos 2x + B\sin 2x)$.`, 'pod'],
+  [R`\dot x = 2y - x,\;\; \dot y = 3x + y`, [R`$A = \begin{pmatrix} 2 & -1\\ 3 & 1\end{pmatrix}$`, R`$|A - \lambda E| = 0$`, R`Найти $\lambda$ и векторы`], 0, R`В строке сначала коэффициент при $x$, потом при $y$: первая строка $(-1;\;2)$.`, 'sys'],
+  [R`2y'' + 2y = \frac1{\cos x}`, [R`$y_1 = \cos x$, $y_2 = \sin x$`, R`$C_1'\cos x + C_2'\sin x = 0$`, R`$-C_1'\sin x + C_2'\cos x = \frac1{\cos x}$`], 2, R`Сначала делим уравнение на 2: справа должно быть $\frac1{2\cos x}$.`, 'lag'],
+  [R`y' + \frac yx = xy^2`, [R`$y = uv$: $u'v + u\left(v' + \frac vx\right) = xu^2v^2$`, R`$v = \frac1x$`, R`$u' = u^2$, $u = -\frac1{x + C}$`, R`Ответ: $y = -\frac1{x(x + C)}$`], 3, R`Забыто решение $y = 0$ (теряется при делении на $y^2$). Ответ: $y = -\frac1{x(x + C)}$; $y = 0$.`, 'ber'],
+  [R`(2xy + 1)\,dx + (x^2 + 3y^2)\,dy = 0`, [R`$\frac{\partial M}{\partial y} = 2x = \frac{\partial N}{\partial x}$`, R`$F = \int M\,dx = x^2y + x + C$`, R`$\frac{\partial F}{\partial y} = x^2$`], 1, R`После $\int M\,dx$ пишут не число $C$, а функцию $\varphi(y)$: $F = x^2y + x + \varphi(y)$.`, 'full'],
+  [R`y'' - 6y' + 9y = 0`, [R`$k^2 - 6k + 9 = 0$`, R`$k = 3$ (двойной)`, R`$y = C_1e^{3x} + C_2e^{3x}$`], 2, R`При двойном корне: $y = (C_1 + C_2x)e^{3x}$. $C_1e^{3x} + C_2e^{3x}$ — это одна и та же функция.`, 'char'],
+  [R`yy'' = (y')^2`, [R`Нет $x$: $y' = p(y)$`, R`$y'' = p'$`, R`$ypp' = p^2$`], 1, R`$p$ зависит от $y$: $y'' = p\frac{dp}{dy}$.`, 'pon'],
+  [R`x^2y' = y(x + y)`, [R`$y' = \frac yx + \left(\frac yx\right)^2$`, R`$z'x + z = z + z^2$`, R`$z'x = z^2$`, R`$\frac{dz}{z^2} = \frac{dx}x$`, R`$-\frac1z = \ln|x| + C$, ответ $y = -\frac x{\ln|x| + C}$`], 4, R`Не дописано потерянное решение $y = 0$ (делили на $z^2$).`, 'hom']
+];
+const bugQ = (b) => ({ kind: 'bug', ask: 'Найди строку с ошибкой (нажми на неё)', eq: b[0], lines: b[1], bad: b[2], why: b[3], topic: b[4], k: 'bug|' + b[0] });
+// сопоставление и «отметь все»
+function gMatchTypes(g) {
+  const items = shuffle(TI.filter((t) => t[0] === g)); const used = new Set(), out = [];
+  for (const it of items) { if (!used.has(it[1])) { used.add(it[1]); out.push(it); } if (out.length === 4) break; }
+  return { kind: 'match', ask: 'Сопоставь уравнение и его вид', pairs: out.map((it) => [it[2], TYPES[it[1]]]), why: out.map((it) => it[2] + ' — «' + TYPES[it[1]] + '». ' + it[3]).join(' '), topic: TTOP[out[0][1]] || out[0][1], k: 'g|' + Math.random(), vid: true };
+}
+function gMatchPon() {
+  const R2 = { noy: R`$y' = p(x)$, $y'' = p'$`, nox: R`$y' = p(y)$, $y'' = p\frac{dp}{dy}$`, dn: R`интегрировать $n$ раз`, lodu: R`характеристическое уравнение` };
+  const out = Object.keys(R2).map((t) => pick(TI.filter((it) => it[1] === t)));
+  return { kind: 'match', ask: 'Сопоставь уравнение и первый шаг решения', pairs: out.map((it) => [it[2], R2[it[1]]]), why: out.map((it) => it[3]).join(' '), topic: 'pon', k: 'g|' + Math.random() };
+}
+function gMultiHB() {
+  const tg = pick(['hom', 'ber']); let it;
+  do { it = shuffle(HB).slice(0, 5); } while (!it.some((x) => x[1] === tg || x[1] === 'both') || it.every((x) => x[1] === tg || x[1] === 'both'));
+  return { kind: 'multi', ask: tg === 'hom' ? 'Отметь **все** однородные уравнения' : 'Отметь **все** уравнения Бернулли', items: it.map((x) => ({ t: x[0], ok: x[1] === tg || x[1] === 'both', why: (tg === 'hom' ? x[2] : x[3]).replace(/^(да|нет):\s*/, '') })), why: 'Проверка каждого — в списке ниже.', topic: 'hb', k: 'g|' + Math.random() };
+}
+function gMultiTypes() {
+  const tg = pick(['sep', 'hom', 'lin', 'ber', 'full', 'linx']); const yes = shuffle(TI.filter((t) => t[1] === tg)).slice(0, 2);
+  const no = shuffle(TI.filter((t) => t[0] === 1 && t[1] !== tg)).slice(0, 3); const it = shuffle(yes.concat(no));
+  return { kind: 'multi', ask: 'Отметь **все** уравнения вида «' + TYPES[tg] + '»', items: it.map((x) => ({ t: x[2], ok: x[1] === tg, why: (x[1] === tg ? '' : 'Это «' + TYPES[x[1]] + '». ') + x[3] })), why: 'Разбор каждого — в списке ниже.', topic: tg, k: 'g|' + Math.random() };
+}
+function gMultiPL() {
+  const it = shuffle(TI.filter((t) => t[1] === 'pod' || t[1] === 'lag')).slice(0, 5);
+  if (!it.some((x) => x[1] === 'pod') || it.every((x) => x[1] === 'pod')) return gMultiPL();
+  return { kind: 'multi', ask: 'Отметь **все** уравнения, которые решаются методом подбора', items: it.map((x) => ({ t: x[2], ok: x[1] === 'pod', why: x[3] })), why: 'Подбор — когда справа многочлен, $e^{\\alpha x}$, $\\sin$, $\\cos$ или их произведения.', topic: 'pl', k: 'g|' + Math.random() };
+}
+
+// ---------- подбор вопросов без повторов ----------
+function seenOf(k) { return (P.seen && P.seen[k]) || 0; }
+function markSeen(k) { P.seen = P.seen || {}; P.qn = (P.qn || 0) + 1; P.seen[k] = P.qn; save(); }
+// items: [{k, f}] → n вопросов: сначала невиданные, потом давно виденные
+function fresh(items, n) {
+  return items.map((x) => ({ x, s: seenOf(x.k), r: Math.random() })).sort((a, b) => a.s - b.s || a.r - b.r).slice(0, n).map((o) => o.x.f());
+}
+const F = {
+  ti: (flt) => TI.filter(flt).map((it) => ({ k: 'Какой это вид?|' + it[2], f: () => typeQ(it) })),
+  bank: (k, flt = () => true) => BANK[k].filter(flt).map((b) => ({ k: b[0] + '|' + b[1], f: () => bankQ(b) })),
+  hb: (flt = () => true) => HB.filter(flt).map((it) => ({ k: 'Однородное или Бернулли?|' + it[0], f: () => hbQ(it) })),
+  tf: (flt = () => true) => TF.filter(flt).map((t) => ({ k: 'tf|' + t[0], f: () => tfQ(t) })),
+  ord: (flt = () => true) => ORD.filter(flt).map((o) => ({ k: 'ord|' + o[0], f: () => ordQ(o) })),
+  bug: (flt = () => true) => BUG.filter(flt).map((b) => ({ k: 'bug|' + b[0], f: () => bugQ(b) })),
+  gen: (fn, n) => Array.from({ length: n }, () => fn())
+};
+const inT = (...ts) => (x) => ts.includes(x[x.length - 1]);
+const GENS = { char: [gChar, gChar, gCharNum, gCauchy, gMatchChar], pod: [gPod, gPod, gPodR, gPodA], sys: [gSys, gSys, gSys], hb: [gMultiHB], pl: [gMultiPL], pon: [gMatchPon] };
+function makeRound(L) {
+  if (L.custom) return L.custom();
+  const g = (fn, n = 1) => F.gen(fn, n);
+  let q = [];
+  switch (L.n) {
+    case 1: q = [...fresh(F.ti((t) => t[0] === 1), 6), ...g(() => gMatchTypes(1)), ...g(gMultiTypes)]; break;
+    case 2: q = [...fresh(F.bank(2), 5), ...fresh(F.ord(inT('hom', 'lin', 'full', 'rhom', 'ber', 'sep')), 1), ...fresh(F.bug(inT('hom', 'integ', 'full', 'ber')), 1), ...fresh(F.tf(inT('integ', 'hom', 'lin', 'ber', 'full', 'sep', 'linx', 'rhom')), 1)]; break;
+    case 3: q = [...fresh(F.bank(3), 4), ...fresh(F.ti((t) => ['dn', 'noy', 'nox', 'lodu'].includes(t[1])), 1), ...g(gMatchPon), ...fresh(F.ord(inT('pon')), 1), ...fresh(F.bug(inT('pon')).concat(F.tf(inT('pon'))), 1)]; break;
+    case 4: q = [...fresh(F.bank(4), 2), ...g(gChar, 2), ...g(gCharNum), ...g(gCauchy), ...g(gMatchChar), ...fresh(F.tf(inT('char')).concat(F.bug(inT('char'))), 1)]; break;
+    case 5: q = [...fresh(F.bank(5), 3), ...g(gPod, 2), ...g(gPodR), ...g(gPodA), ...fresh(F.tf(inT('pod')).concat(F.bug(inT('pod'))), 1)]; break;
+    case 6: q = [...fresh(F.bank(6), 4), ...g(gMultiPL), ...fresh(F.ord(inT('lag')), 1), ...fresh(F.bug(inT('lag')).concat(F.tf(inT('lag'))), 1)]; break;
+    case 7: q = [...fresh(F.bank(7), 3), ...g(gSys, 3), ...fresh(F.ord(inT('sys', 'sysn')), 1), ...fresh(F.bug(inT('sys')).concat(F.tf(inT('sys'))), 1)]; break;
+    case 8: q = [...fresh(F.hb(), 7), ...g(gMultiHB)]; break;
+    case 9: q = [...fresh(F.ti(() => true), 2), ...fresh(F.hb(), 1), ...fresh([2, 3, 4, 5, 6, 7].flatMap((k) => F.bank(k)), 3), ...g(() => pick([gChar, gPod, gSys, gPodA, gCauchy])(), 2), ...g(() => gMatchTypes(pick([1, 2]))), ...fresh(F.ord(), 1), ...fresh(F.bug(), 1), ...fresh(F.tf(), 1)]; break;
+    default: {
+      const stat = [...F.ti(() => true), ...F.hb(), ...[2, 3, 4, 5, 6, 7].flatMap((k) => F.bank(k)), ...F.tf(), ...F.ord(), ...F.bug()];
+      q = [...fresh(stat, 9), ...g(() => pick([gChar, gCharNum, gCauchy, gMatchChar, gPod, gPodR, gPodA, gSys, gSys, gMultiHB, gMultiTypes, gMultiPL, gMatchPon, () => gMatchTypes(1), () => gMatchTypes(2)])(), 6)];
+    }
+  }
+  return shuffle(q);
+}
+function topicPool(tp) {
+  const a = [...F.ti((it) => (TTOP[it[1]] || it[1]) === tp)];
+  for (const k in BANK) a.push(...F.bank(k, (b) => b[4] === tp));
+  if (tp === 'hb' || tp === 'hom' || tp === 'ber') a.push(...F.hb((it) => tp === 'hb' || it[1] === tp || it[1] === 'both'));
+  a.push(...F.tf(inT(tp)), ...F.ord(inT(tp)), ...F.bug(inT(tp)));
+  (GENS[tp] || []).forEach((fn) => a.push({ k: 'g|' + Math.random(), f: fn }));
+  return a;
+}
+function topicRound(tps, n) {
+  return () => { const per = Math.ceil(n / tps.length) + 1; let qs = []; tps.forEach((t) => { qs = qs.concat(fresh(topicPool(t), per)); }); return shuffle(qs).slice(0, n); };
+}
+LEVELS.push({ n: 10, name: 'Большая тренировка', sub: 'всё вперемешку во всех форматах, без повторов', rule: ['15 вопросов из всех тем: выбор ответа, ввод числа, порядок шагов, пары, «найди ошибку», «отметь все», «верно или неверно». Сначала идут вопросы, которых ты ещё не видела; задания с числами каждый раз новые.'] });
+
+const W$ = (s) => (String(s).includes('$') ? s : '$' + s + '$');
+function parseNum(s) {
+  s = String(s).trim().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(',', '.');
+  if (!s) return NaN;
+  if (s.includes('/')) { const [a, b] = s.split('/'); const x = Number(a), y = Number(b); return y ? x / y : NaN; }
+  return Number(s);
+}
+const olist = (arr) => '<ol class="ol">' + arr.map((x) => `<li>${M(md(x))}</li>`).join('') + '</ol>';
+function play(L) {
+  const queue = makeRound(L).filter(Boolean).map((q) => ({ ...q, tries: 0 }));
+  const total = queue.length; let solved = 0, firstOk = 0, combo = 0, gained = 0; const mistakes = [];
+  function head(q) {
+    const tl = q.ask === 'Какой это вид?' || q.vid ? 'как узнать вид уравнения' : M(TOPICS[q.topic].t);
+    const h = hintFor(q);
+    return `<div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${solved / total * 100}%"></i></div><div class="combo">${combo >= 2 ? '×' + Math.min(combo, 3) : ''}</div></div>
+      <div class="card"><p class="tlabel">Тема: <b>${tl}</b></p><p class="ask">${M(md(q.ask))}${q.tries ? ' · повтор' : ''}</p>${q.eq ? `<div class="eq">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}${h ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(h))}</p>${q.ask !== 'Какой это вид?' && !q.vid && TOPICS[q.topic] ? theoryHtml(q.topic, false, 'Открыть тему «' + TOPICS[q.topic].t + '»') : ''}</details>` : ''}</div>`;
+  }
+  function show() {
+    if (!queue.length) return finish();
+    const q = queue[0]; CUR = q; markSeen(qKey(q));
+    const kind = q.kind || 'choice';
+    let body = '';
+    if (kind === 'choice') body = `<div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${M(o)}</button>`).join('')}</div>`;
+    if (kind === 'num') body = `<div class="numrow"><input id="numin" type="text" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="число: 3, -2, 1/5, 0.5"><button class="go" id="numok">Проверить</button></div><p class="foot" id="numerr" style="text-align:left"></p>`;
+    if (kind === 'multi') body = `<p class="foot" style="text-align:left">Нажми на все подходящие, потом «Проверить».</p><div class="opts">${q.items.map((it, i) => `<button class="opt" data-m="${i}">${M(it.t)}</button>`).join('')}</div><button class="go" id="mok">Проверить</button>`;
+    if (kind === 'bug') body = `<div class="opts">${q.lines.map((l, i) => `<button class="opt line" data-b="${i}"><span class="ln">${i + 1}</span> ${M(l)}</button>`).join('')}</div>`;
+    if (kind === 'order') { q._sh = shuffle(q.steps.map((_, i) => i)); q._pick = []; body = `<p class="foot" style="text-align:left">Нажимай шаги в правильном порядке.</p><div id="ordset" class="ordset"></div><div class="opts" id="ordrest"></div><button class="ghost" id="ordreset">Начать заново</button>`; }
+    if (kind === 'match') { q._r = shuffle(q.pairs.map((_, i) => i)); q._as = q.pairs.map(() => -1); q._sel = 0; body = `<p class="foot" style="text-align:left">Выбери строку слева (она подсвечена), потом нажми подходящий ответ ниже.</p><div id="mleft" class="opts"></div><p class="ftop">Ответы</p><div id="mright" class="opts"></div><button class="go" id="mok" disabled>Проверить</button>`; }
+    app.innerHTML = head(q) + body + '<div id="fb"></div>';
+    document.getElementById('bk').onclick = home;
+    if (kind === 'choice') app.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
+      const i = +b.dataset.i; app.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
+      resolve(q, i === q.a, { i, my: q.opts[i], right: q.opts[q.a], no: q.no && q.optT ? q.no[q.optT[i]] : '' });
+    });
+    if (kind === 'num') {
+      const inp = document.getElementById('numin'); const go = () => {
+        const v = parseNum(inp.value); if (!isFinite(v)) { document.getElementById('numerr').textContent = 'Введи число, например 3, -2 или 1/5.'; return; }
+        inp.disabled = true; document.getElementById('numok').disabled = true; const ok = Math.abs(v - q.ans) < 1e-9;
+        inp.classList.add(ok ? 'ok' : 'no'); resolve(q, ok, { my: '$' + inp.value.trim() + '$', right: '$' + q.ansTex + '$' });
+      };
+      document.getElementById('numok').onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    }
+    if (kind === 'multi') {
+      const sel = new Set(); app.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { const i = +b.dataset.m; sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('sel'); });
+      document.getElementById('mok').onclick = () => {
+        let ok = true; app.querySelectorAll('[data-m]').forEach((b) => { const i = +b.dataset.m; b.disabled = true; const it = q.items[i];
+          if (it.ok && sel.has(i)) b.classList.add('ok'); else if (it.ok) { b.classList.add('miss'); ok = false; } else if (sel.has(i)) { b.classList.add('no'); ok = false; } });
+        document.getElementById('mok').disabled = true;
+        resolve(q, ok, { my: q.items.filter((_, i) => sel.has(i)).map((x) => x.t).join('; ') || 'ничего не отмечено', right: q.items.filter((x) => x.ok).map((x) => x.t).join('; '),
+          extra: '<ul class="ol">' + q.items.map((it) => `<li>${M(it.t)} — <b>${it.ok ? 'да' : 'нет'}</b>. ${M(md(it.why))}</li>`).join('') + '</ul>' });
+      };
+    }
+    if (kind === 'bug') app.querySelectorAll('[data-b]').forEach((b) => b.onclick = () => {
+      const i = +b.dataset.b; app.querySelectorAll('[data-b]').forEach((x, j) => { x.disabled = true; if (j === q.bad) x.classList.add('no'); else if (j === i) x.classList.add('sel'); });
+      resolve(q, i === q.bad, { my: 'строка ' + (i + 1), right: 'строка ' + (q.bad + 1) + ': ' + q.lines[q.bad] });
+    });
+    if (kind === 'order') {
+      const draw = () => {
+        document.getElementById('ordset').innerHTML = q._pick.length ? olist(q._pick.map((i) => q.steps[i])) : '<p class="foot" style="text-align:left">Пока пусто.</p>';
+        document.getElementById('ordrest').innerHTML = q._sh.filter((i) => !q._pick.includes(i)).map((i) => `<button class="opt" data-o="${i}">${M(q.steps[i])}</button>`).join('');
+        app.querySelectorAll('[data-o]').forEach((b) => b.onclick = () => { q._pick.push(+b.dataset.o); if (q._pick.length === q.steps.length) { draw(); const ok = q._pick.every((v, i) => v === i);
+          document.getElementById('ordreset').disabled = true; resolve(q, ok, { my: olist(q._pick.map((i) => q.steps[i])), right: olist(q.steps), html: true }); } else draw(); });
+      };
+      document.getElementById('ordreset').onclick = () => { q._pick = []; draw(); }; draw();
+    }
+    if (kind === 'match') {
+      const draw = () => {
+        document.getElementById('mleft').innerHTML = q.pairs.map((p, i) => `<button class="opt ml ${q._sel === i ? 'act' : ''}" data-l="${i}"><span class="ln">${i + 1}</span> ${M(p[0])}<span class="mans">${q._as[i] >= 0 ? '→ ' + M(q.pairs[q._as[i]][1]) : '→ ?'}</span></button>`).join('');
+        document.getElementById('mright').innerHTML = q._r.map((j) => `<button class="opt" data-r="${j}">${q._as.includes(j) ? '<span class="ln">' + (q._as.indexOf(j) + 1) + '</span> ' : ''}${M(q.pairs[j][1])}</button>`).join('');
+        app.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { q._sel = +b.dataset.l; draw(); });
+        app.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => { const j = +b.dataset.r; const prev = q._as.indexOf(j); if (prev >= 0) q._as[prev] = -1; q._as[q._sel] = j;
+          const nx = q._as.indexOf(-1); if (nx >= 0) q._sel = nx; draw(); document.getElementById('mok').disabled = q._as.includes(-1); });
+      };
+      draw();
+      document.getElementById('mok').onclick = () => { document.getElementById('mok').disabled = true; app.querySelectorAll('[data-l],[data-r]').forEach((b) => b.disabled = true);
+        const ok = q._as.every((j, i) => j === i);
+        app.querySelectorAll('[data-l]').forEach((b) => b.classList.add(q._as[+b.dataset.l] === +b.dataset.l ? 'ok' : 'no'));
+        resolve(q, ok, { my: '', right: olist(q.pairs.map((p) => p[0] + ' → ' + p[1])), html: true });
+      };
+    }
+  }
+  function resolve(q, ok, info) {
+    queue.shift();
+    if (!q.tries) { rec(q.topic, ok); logAnswer(q, ok, info); }
+    if (ok) { if (!q.tries) { firstOk++; combo++; gained += 10 * Math.min(Math.max(combo, 1), 3); } else { combo = 1; gained += 5; } solved++; }
+    else { combo = 0; q.tries++; if (q.tries === 1) mistakes.push({ q, info }); if (q.tries < 3) { const r = { ...q }; if (r.opts) { const idx = shuffle(r.opts.map((_, k) => k)); r.opts = idx.map((k) => q.opts[k]); r.a = idx.indexOf(q.a); if (q.optT) r.optT = idx.map((k) => q.optT[k]); } queue.push(r); } else solved++; }
+    let det = '';
+    if (!ok && q.H) det = `<div class="why"><p><b>Ты выбрала «${q.opts[info.i]}», а верно «${q.opts[q.a]}».</b> Две проверки на этом уравнении:</p><p><b>1. Однородное?</b> ${M(q.H)}</p><p><b>2. Бернулли?</b> ${M(q.B)}</p></div>`;
+    else if (!ok && info.no) det = `<div class="why"><p><b>Ты выбрала «${M(info.my)}».</b> Почему нет: ${M(md(info.no))}</p><p><b>Почему «${M(info.right)}»:</b> ${M(md(q.why))}</p></div>`;
+    else if (!ok && info.html) det = `<div class="why">${info.my ? `<p><b>Твой порядок:</b></p>${info.my}` : ''}<p><b>Верно:</b></p>${info.right}<p>${M(md(q.why))}</p></div>`;
+    else if (!ok) det = `<div class="why"><p><b>Твой ответ:</b> ${M(info.my)}</p><p><b>Верно:</b> ${M(info.right)}</p><p>${M(md(q.why))}</p>${info.extra || ''}</div>`;
+    else det = `<div>${M(md(q.why))}</div>${info.extra || ''}`;
+    const fb = document.getElementById('fb');
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
+    const nx = document.getElementById('nx'); nx.onclick = show; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function finish() {
+    const acc = total ? firstOk / total : 0; const st = acc === 1 ? 3 : acc >= 0.75 ? 2 : acc >= 0.5 ? 1 : 0;
+    if (L.n) P.stars[L.n] = Math.max(P.stars[L.n] || 0, st); P.xp += gained; markDay();
+    const badT = [...new Set(mistakes.map((m) => m.q.topic).filter((t) => t && TOPICS[t]))];
+    app.innerHTML = `
+      <div class="res"><div class="hand">${st === 3 ? 'Без единой ошибки!' : st ? (L.n ? 'Уровень пройден' : 'Раунд пройден') : 'Ещё разок — и получится'}</div>
+      ${starHtml(st)}<h2>${firstOk} из ${total} с первого раза · +${gained} очков</h2>
+      ${mistakes.length ? `<div class="mist"><b>Повторить перед сном:</b>${mistakes.map((m) => `<div>${m.q.eq ? (m.q.plain ? M(m.q.eq) : M(W$(m.q.eq))) + '<br>' : ''}${M(md(m.q.ask))}<br><small>${M(md(m.q.why))}</small></div>`).join('')}</div>` : ''}
+      ${badT.length ? `<div class="mist"><b>Разобрать темы:</b>${badT.map((t) => `<button class="ghost" data-tt="${t}" style="width:100%;text-align:left">${M(TOPICS[t].t)} → объяснение</button>`).join('')}</div>` : ''}
+      <button class="go" id="again" style="width:100%">Ещё раунд</button>
+      ${L.n && L.n < LEVELS.length ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
+      <button class="ghost" id="hm" style="width:100%">К уровням</button></div>`;
+    document.getElementById('again').onclick = () => play(L);
+    const n = document.getElementById('nxt'); if (n) n.onclick = () => intro(LEVELS[L.n]);
+    document.getElementById('hm').onclick = home;
+    app.querySelectorAll('[data-tt]').forEach((b) => b.onclick = () => topic(b.dataset.tt));
+  }
+  if (!queue.length) { app.innerHTML = '<p>Не удалось собрать раунд.</p>'; return; }
+  show();
+}
+
 const PRAISE = ['Точно!', 'Да, так!', 'Верно!', 'Отлично!', 'Именно!', 'Так держать!'];
 const OOPS = ['Не совсем', 'Почти', 'Мимо'];
 const app = document.getElementById('app');
@@ -916,7 +1284,7 @@ function home() {
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
         <b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
-    <p class="foot">Один уровень — 8 вопросов, около 5 минут. Ошибочные вопросы возвращаются в конце раунда.</p>`;
+    <p class="foot">Раунд — 8–15 вопросов в разных форматах: выбор, число, порядок шагов, пары, «найди ошибку». Вопросы не повторяются, пока не пройдены остальные; задания с числами каждый раз новые. Ошибочные вопросы возвращаются в конце раунда.</p>`;
   app.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => intro(LEVELS[b.dataset.l - 1]));
   document.getElementById('bolt').onclick = bolt;
   document.getElementById('th').onclick = topics;
@@ -934,57 +1302,6 @@ function intro(L) {
 }
 
 // ---------- раунд ----------
-function play(L) {
-  const queue = makeRound(L).map((q) => ({ ...q, tries: 0 }));
-  const total = queue.length; let solved = 0, firstOk = 0, combo = 0, gained = 0; const mistakes = [];
-  function show() {
-    if (!queue.length) return finish();
-    const q = queue[0]; CUR = q;
-    app.innerHTML = `
-      <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${solved / total * 100}%"></i></div><div class="combo">${combo >= 2 ? '×' + Math.min(combo, 3) : ''}</div></div>
-      <div class="card"><p class="tlabel">Тема: <b>${q.ask === 'Какой это вид?' ? 'как узнать вид уравнения' : M(TOPICS[q.topic].t)}</b></p><p class="ask">${M(q.ask)}${q.tries ? ' · повтор' : ''}</p>${q.eq ? `<div class="eq">${M(q.eq)}</div>` : ''}${hintFor(q) ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(hintFor(q)))}</p>${q.ask !== 'Какой это вид?' && TOPICS[q.topic] ? theoryHtml(q.topic, false, 'Открыть тему «' + TOPICS[q.topic].t + '»') : ''}</details>` : ''}</div>
-      <div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${M(o)}</button>`).join('')}</div>
-      <div id="fb"></div>`;
-    document.getElementById('bk').onclick = home;
-    app.querySelectorAll('.opt').forEach((b) => b.onclick = () => answer(q, +b.dataset.i));
-  }
-  function answer(q, i) {
-    const ok = i === q.a;
-    app.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
-    queue.shift();
-    if (!q.tries) { rec(q.topic, ok); logAnswer(q, i); }
-    if (ok) {
-      if (!q.tries) { firstOk++; combo++; const p = 10 * Math.min(Math.max(combo, 1), 3); gained += p; } else { combo = 1; gained += 5; }
-      solved++;
-    } else {
-      combo = 0; q.tries++;
-      if (q.tries === 1) mistakes.push(q);
-      if (q.tries < 3) { const r = { ...q }; const idx = shuffle(r.opts.map((_, k) => k)); r.opts = idx.map((k) => q.opts[k]); r.a = idx.indexOf(q.a); queue.push(r); } else solved++;
-    }
-    const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${!ok && q.H ? `<div class="why"><p><b>Ты выбрала «${q.opts[i]}», а верно «${q.opts[q.a]}».</b> Две проверки на этом уравнении:</p><p><b>1. Однородное?</b> ${M(q.H)}</p><p><b>2. Бернулли?</b> ${M(q.B)}</p></div>` : !ok && q.optT ? `<div class="why"><p><b>Ты выбрала «${M(q.opts[i])}».</b> Почему нет: ${M(md(q.no[q.optT[i]]))}</p><p><b>Почему «${M(q.opts[q.a])}»:</b> ${M(md(q.why))}</p></div>` : `<div>${M(md(q.why))}</div>`}${!ok && q.topic ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
-    const nx = document.getElementById('nx'); nx.onclick = show; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
-  function finish() {
-    const acc = firstOk / total; const st = acc === 1 ? 3 : acc >= 0.75 ? 2 : acc >= 0.5 ? 1 : 0;
-    if (L.n) P.stars[L.n] = Math.max(P.stars[L.n] || 0, st); P.xp += gained; markDay();
-    const badT = [...new Set(mistakes.map((m) => m.topic).filter(Boolean))];
-    app.innerHTML = `
-      <div class="res"><div class="hand">${st === 3 ? 'Без единой ошибки!' : st ? (L.n ? 'Уровень пройден' : 'Раунд пройден') : 'Ещё разок — и получится'}</div>
-      ${starHtml(st)}<h2>${firstOk} из ${total} с первого раза · +${gained} очков</h2>
-      ${mistakes.length ? `<div class="mist"><b>Повторить перед сном:</b>${mistakes.map((m) => `<div>${m.eq ? M(m.eq) + '<br>' : ''}${M(m.opts[m.a])}<br><small>${M(m.why)}</small></div>`).join('')}</div>` : ''}
-      ${badT.length ? `<div class="mist"><b>Разобрать темы:</b>${badT.map((t) => `<button class="ghost" data-tt="${t}" style="width:100%;text-align:left">${M(TOPICS[t].t)} → объяснение</button>`).join('')}</div>` : ''}
-      <button class="go" id="again" style="width:100%">Ещё раунд</button>
-      ${L.n && L.n < LEVELS.length ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
-      <button class="ghost" id="hm" style="width:100%">К уровням</button></div>`;
-    document.getElementById('again').onclick = () => play(L);
-    const n = document.getElementById('nxt'); if (n) n.onclick = () => intro(LEVELS[L.n]);
-    document.getElementById('hm').onclick = home;
-    app.querySelectorAll('[data-tt]').forEach((b) => b.onclick = () => topic(b.dataset.tt));
-  }
-  show();
-}
-
 // ---------- молния ----------
 let boltTimer = null;
 function bolt() {
@@ -1003,7 +1320,7 @@ function bolt() {
     const op = document.getElementById('op');
     op.innerHTML = q.opts.map((o, i) => `<button class="opt" data-i="${i}">${M(o)}</button>`).join('');
     op.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
-      if (locked) return; locked = true; const i = +b.dataset.i; rec(q.topic, i === q.a); logAnswer(q, i);
+      if (locked) return; locked = true; const i = +b.dataset.i; rec(q.topic, i === q.a); logAnswer(q, i === q.a, { i, my: q.opts[i], right: q.opts[q.a], no: q.no && q.optT ? q.no[q.optT[i]] : '' });
       op.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
       if (i === q.a) { score++; document.getElementById('sc').textContent = score + ' верно'; setTimeout(next, 350); } else setTimeout(next, 1300);
     });
