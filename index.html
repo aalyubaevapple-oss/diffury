@@ -98,6 +98,25 @@ math { font-size: 1.12em; }
 .mist { text-align: left; width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .mist div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; overflow-x: auto; }
 .foot { color: var(--muted); font-size: 0.82rem; text-align: center; }
+.lvl.theory { border-color: var(--pen); }
+.lvl.theory::before { display: none; }
+.tl { display: flex; flex-direction: column; gap: 8px; }
+.tp { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; text-align: left; background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.tp .tn { font-weight: 600; min-width: 0; }
+.tp small { grid-column: 1 / -1; color: var(--muted); font-size: 0.8rem; }
+.tp .tb { grid-column: 1 / -1; height: 6px; background: var(--paper); border-radius: 4px; overflow: hidden; }
+.tp .tb i { display: block; height: 100%; background: var(--muted); }
+.chip { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); white-space: nowrap; }
+.tp.good { border-left-color: var(--good); } .tp.good .tb i { background: var(--good); } .tp.good .chip { color: var(--good); border-color: var(--good); }
+.tp.mid { border-left-color: var(--gold); } .tp.mid .tb i { background: var(--gold); } .tp.mid .chip { color: var(--gold); border-color: var(--gold); }
+.tp.bad { border-left-color: var(--bad); } .tp.bad .tb i { background: var(--bad); } .tp.bad .chip { color: var(--bad); border-color: var(--bad); }
+.th { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.th summary { cursor: pointer; font-weight: 600; color: var(--pen); }
+.th p { margin: 8px 0 0; line-height: 1.6; }
+.exm { padding-top: 6px; border-top: 1px dashed var(--line); }
+.trap { color: var(--bad); }
+.tlink { display: flex; flex-direction: column; gap: 6px; }
+.warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bad-bg); border: 1px solid var(--bad); }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 </style>
 </head>
@@ -186,7 +205,7 @@ function typeQ(it) {
   const [g, t, e, why] = it;
   const pool = shuffle(GROUP[g].filter((x) => x !== t)).slice(0, 3);
   const opts = shuffle([t, ...pool]);
-  return { ask: 'Какой это вид?', eq: e, opts: opts.map((x) => TYPES[x]), a: opts.indexOf(t), why };
+  return { ask: 'Какой это вид?', eq: e, opts: opts.map((x) => TYPES[x]), a: opts.indexOf(t), why, topic: TTOP[t] || t };
 }
 
 // ---------- вопросы по шагам ----------
@@ -278,9 +297,9 @@ const BANK = {
   ]
 };
 function bankQ(b) {
-  const [ask, eq, opts, why] = b;
+  const [ask, eq, opts, why, topic] = b;
   const idx = shuffle(opts.map((_, i) => i));
-  return { ask, eq, opts: idx.map((i) => opts[i]), a: idx.indexOf(0), why };
+  return { ask, eq, opts: idx.map((i) => opts[i]), a: idx.indexOf(0), why, topic };
 }
 
 const LEVELS = [
@@ -296,6 +315,7 @@ const LEVELS = [
   { n: 8, name: 'Финал: всё вперемешку', sub: 'как на защите', rule: ['Вопросы из всех уровней. Здесь проверяется, что вы узнаёте вид без подсказки.'], mix: true }
 ];
 function makeRound(L) {
+  if (L.custom) return L.custom();
   if (L.make) return L.make();
   if (L.mix) {
     const t = shuffle(TI).slice(0, 4).map(typeQ);
@@ -309,7 +329,7 @@ function makeRound(L) {
 
 // ---------- прогресс (только в этом браузере) ----------
 const KEY = 'du-igra-v1';
-let P = { stars: {}, xp: 0, best: 0, days: [] };
+let P = { stars: {}, xp: 0, best: 0, days: [], topics: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) P = Object.assign(P, s); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -318,6 +338,182 @@ function streak() {
   let n = 0; const d = new Date();
   for (;;) { const s = d.toISOString().slice(0, 10); if (P.days.includes(s)) { n++; d.setDate(d.getDate() - 1); } else break; }
   return n;
+}
+
+// ---------- темы и теория ----------
+BANK[2].push(
+  ['Чему равен интеграл?', R`$\int\frac{x\,dx}{x^2 + 1}$`, [R`$\frac12\ln(x^2 + 1)$`, R`$\ln(x^2 + 1)$`, R`$\arctg x$`, R`$2\ln(x^2 + 1)$`], R`Числитель — половина производной знаменателя: $(x^2 + 1)' = 2x$. Поэтому $\frac12\ln$.`],
+  ['Чему равен интеграл?', R`$\int\tg x\,dx$`, [R`$-\ln|\cos x|$`, R`$\ln|\cos x|$`, R`$\frac1{\cos^2x}$`, R`$\ln|\sin x|$`], R`$\tg x = \frac{\sin x}{\cos x}$, а $\sin x$ — это минус производная $\cos x$. Отсюда минус.`],
+  ['Определитель $a_1b_2 - a_2b_1 = 0$. Что делать?', R`$y' = \frac{x + y + 1}{2x + 2y - 3}$`, [R`Замена $w = x + y$: вид $y' = f(ax + by + c)$`, R`Переносить начало координат`, R`Замена $z = \frac yx$`, R`Уравнение не решается`], R`Прямые параллельны, точки пересечения нет. Зато $x$ и $y$ стоят парой $x + y$ — заменяем её одной буквой.`]
+);
+BANK[7].push(
+  ['Из чего складывается общее решение неоднородной системы?', '', [R`$X_{\text{о.о.}} + X_{\text{ч}}$`, R`Только $X_{\text{ч}}$`, R`$X_{\text{о.о.}}\cdot X_{\text{ч}}$`, R`$X_{\text{о.о.}} - X_{\text{ч}}$`], R`Как у одного уравнения: общее однородной плюс одно частное неоднородной.`],
+  ['$C_1\' = e^{-3t}$. Чему равно $C_1$?', '', [R`$-\frac13e^{-3t} + c_1$`, R`$-3e^{-3t} + c_1$`, R`$\frac13e^{-3t} + c_1$`, R`$-\frac13e^{-3t}$`], R`$\int e^{kt}dt = \frac1ke^{kt}$, здесь $k = -3$. И не забыть постоянную $c_1$ — она даёт общее решение.`],
+  ['Проект подбора ($\\lambda = 5;\\,-1$):', R`$\dot x = x + 2y,\;\; \dot y = 4x + 3y + 3e^{2t}$`, [R`$X_{\text{ч}} = \begin{pmatrix} a\\ b\end{pmatrix}e^{2t}$`, R`$X_{\text{ч}} = \begin{pmatrix} 0\\ b\end{pmatrix}e^{2t}$`, R`$X_{\text{ч}} = \begin{pmatrix} at\\ bt\end{pmatrix}e^{2t}$`, R`$X_{\text{ч}} = \begin{pmatrix} a\\ b\end{pmatrix}e^{5t}$`], R`$\chi = 2$ — не корень. Неизвестные пишем **в обеих строках**, даже если правая часть только во второй.`],
+  ['Подбор для системы, $\\chi$ — корень кратности $s$. Что меняется?', '', [R`Степень многочленов повышаем на $s$`, R`Умножаем только первую строку на $t^s$`, R`Ничего`, R`Берём $s = 0$`], R`В системе (в отличие от одного уравнения) берут многочлены степени $m + s$ с неизвестными коэффициентами.`]
+);
+const BTOP = {
+  2: ['hom', 'hom', 'fab', 'lin', 'ber', 'rhom', 'full', 'integ', 'integ', 'integ', 'linx', 'integ', 'clr', 'sep', 'integ', 'integ', 'rhom'],
+  3: 'pon', 4: 'char', 5: 'pod',
+  6: ['pl', 'pl', 'pl', 'pl', 'pl', 'pl', 'pl', 'pl', 'pl', 'lag', 'lag', 'lag', 'lag'],
+  7: ['sys', 'sys', 'sys', 'sys', 'sys', 'sys', 'sys', 'sysn', 'sys', 'sys', 'sys', 'sysn', 'sysn', 'sysn', 'sysn']
+};
+for (const k in BTOP) BANK[k].forEach((b, i) => { b[4] = typeof BTOP[k] === 'string' ? BTOP[k] : BTOP[k][i]; });
+const TTOP = { dn: 'pon', noy: 'pon', nox: 'pon', lodu: 'char', sys0: 'sys', sys1: 'sysn' };
+
+const TOPICS = {
+  sep: { t: 'Разделяющиеся переменные',
+    s: [R`Уравнение можно «рассортировать»: всё, где есть $y$, — в одну сторону вместе с $dy$, всё, где есть $x$, — в другую вместе с $dx$. Как разложить вещи по двум ящикам. Потом просто интегрируем каждую сторону.`,
+        R`**Как узнать:** выразите $y'$. Если справа получилось «кусок только с $x$» умножить на «кусок только с $y$» — это оно. Хитрый случай: $e^{x + y} = e^x\cdot e^y$ тоже произведение.`],
+    ex: R`$y' = xy$. Пишем $\frac{dy}{dx} = xy$ → делим на $y$, умножаем на $dx$: $\frac{dy}y = x\,dx$ → интегрируем: $\ln|y| = \frac{x^2}2 + C$ → $y = Ce^{x^2/2}$.`,
+    trap: R`Делили на выражение с $y$ — проверьте, не потеряли ли решение. Здесь $y = 0$ — оно входит при $C = 0$.` },
+  fab: { t: R`Вида $y' = f(ax + by + c)$`,
+    s: [R`$x$ и $y$ всё время ходят **парой** — в одном и том же выражении, например $x + y$. Назовём эту пару одной буквой $z$ — и уравнение станет разделяющимся.`,
+        R`**Шаги:** $z = ax + by + c$ → производная $z' = a + by'$ → отсюда $y' = \frac{z' - a}b$ → подставить → разделить переменные.`],
+    ex: R`$y' = (x + y)^2$: $z = x + y$, $z' = 1 + y'$, значит $y' = z' - 1$. Получаем $z' - 1 = z^2$, $\frac{dz}{1 + z^2} = dx$, $\arctg z = x + C$, $y = \tg(x + C) - x$.`,
+    trap: R`Не забыть выразить $y'$ через $z'$: это не просто $z'$, а $z' - 1$ (из-за производной $x$).` },
+  hom: { t: 'Однородные',
+    s: [R`Если все слагаемые «одного размера» (одной степени), то важны не $x$ и $y$ по отдельности, а их **отношение** $\frac yx$. Поэтому вводим одну букву $z = \frac yx$.`,
+        R`**Как узнать:** посчитайте степень каждого слагаемого: $x$ — 1, $y^2$ — 2, $xy$ — $1 + 1 = 2$, $x^2$ — 2. Все одинаковые — однородное.`,
+        R`**Шаги:** $y = zx$, $y' = z'x + z$ → подставить → $z$ слева и справа **сокращается** → разделяющиеся → в конце вернуть $z = \frac yx$.`],
+    ex: R`$x^2y' = y(x + y)$: $y' = \frac yx + \left(\frac yx\right)^2$ → $z'x + z = z + z^2$ → $z'x = z^2$ → $\frac{dz}{z^2} = \frac{dx}x$ → $-\frac1z = \ln|x| + C$ → $y = -\frac x{\ln|x| + C}$; и $y = 0$.`,
+    trap: R`Самая частая ошибка — написать $y' = z'x$ без «$+z$». Это производная произведения: $(zx)' = z'x + z\cdot1$.` },
+  rhom: { t: 'Приводящиеся к однородным',
+    s: [R`Это «почти однородное»: дробь из двух выражений вида $ax + by + c$, но мешают свободные числа $c$. Сдвинем начало координат в точку, где обе прямые пересекаются, — числа исчезнут, и получится обычное однородное.`,
+        R`**Шаги:** решить систему $a_1x + b_1y + c_1 = 0$, $a_2x + b_2y + c_2 = 0$ → точка $(x_0;\,y_0)$ → $x = t + x_0$, $y = z + y_0$ → однородное для $z(t)$ → замена $z = ut$ → в конце $t = x - x_0$, $z = y - y_0$.`],
+    ex: R`$y' = \frac{x + y - 2}{x - y + 4}$: из $x + y = 2$, $x - y = -4$ получаем $(-1;\,3)$. После замены $x = t - 1$, $y = z + 3$: $\frac{dz}{dt} = \frac{t + z}{t - z}$ — однородное.`,
+    trap: R`Если прямые параллельны (определитель $0$), точки нет — тогда это вид $y' = f(ax + by + c)$.` },
+  lin: { t: 'Линейные',
+    s: [R`$y$ и $y'$ стоят «в чистом виде»: без квадратов, корней, не перемножаются, не сидят внутри $\sin$ или $e$. Вид $y' + p(x)y = q(x)$.`,
+        R`**Хитрость $y = uv$:** вместо одной неизвестной функции берём две. Одну ($v$) выбираем так, чтобы мешающая скобка обратилась в ноль, вторую ($u$) находим потом. Каждый раз получается простое разделяющееся уравнение.`,
+        R`**Шаги:** $y = uv$, $y' = u'v + uv'$ → сгруппировать $u'v + u(v' + pv) = q$ → $v' + pv = 0$, найти $v$ **без** $C$ → $u'v = q$, найти $u$ **с** $C$ → $y = uv$.`],
+    ex: R`$y' + \frac yx = 3x$: $v' + \frac vx = 0$ → $v = \frac1x$; $u'\cdot\frac1x = 3x$ → $u = x^3 + C$; $y = x^2 + \frac Cx$.`,
+    trap: R`Сначала привести к виду, где при $y'$ стоит 1 (поделить). И $C$ в $v$ не писать.` },
+  linx: { t: R`Линейные относительно $x(y)$`,
+    s: [R`Для $y$ уравнение «кривое», но если посмотреть с другой стороны — считать $x$ функцией от $y$, — оно становится линейным.`,
+        R`**Признак:** рядом с $y'$ стоит $y^2$, $y^3$, $\ln y$, а $x$ — только в первой степени. **Переворачиваем:** $\frac{dx}{dy} = \frac1{y'}$, получаем $x' + p(y)x = q(y)$ и решаем $x = uv$, где всё зависит от $y$.`],
+    ex: R`$(x + y^2)\,dy = y\,dx$ → $\frac{dx}{dy} = \frac xy + y$ → $x' - \frac xy = y$ → $v = y$, $u = y + C$ → $x = y^2 + Cy$; и $y = 0$.`,
+    trap: R`Ответ записан как $x$ через $y$ — это нормально, выражать $y$ не нужно.` },
+  ber: { t: 'Бернулли',
+    s: [R`Это линейное уравнение, к правой части которого «прилип» $y$ в степени: $y' + p(x)y = q(x)y^n$.`,
+        R`Решаем тем же $y = uv$. Для $v$ — всё как в линейном. Для $u$ получается разделяющееся уравнение (с $u^n$).`],
+    ex: R`$y' + \frac yx = xy^2$: $v = \frac1x$; $u'\cdot\frac1x = x\cdot u^2\cdot\frac1{x^2}$ → $u' = u^2$ → $-\frac1u = x + C$ → $y = -\frac1{x(x + C)}$; и $y = 0$.`,
+    trap: R`Всегда дописать $y = 0$ — оно теряется и в формулу обычно не входит.` },
+  full: { t: 'В полных дифференциалах',
+    s: [R`Левая часть $P\,dx + Q\,dy$ — это «готовый» дифференциал какой-то функции $U(x, y)$. Как будто кто-то уже взял производную, а нам надо найти исходную функцию. Ответ: $U = C$.`,
+        R`**Признак (проверка крест-накрест):** $\frac{\partial P}{\partial y} = \frac{\partial Q}{\partial x}$. Производная по $y$ — значит $x$ считаем числом.`,
+        R`**Шаги:** $U = \int P\,dx + \varphi(y)$ → $\frac{\partial U}{\partial y} = Q$ → найти $\varphi'$, потом $\varphi$ → ответ $U = C$.`],
+    ex: R`$(2xy + \cos x)dx + (x^2 - 3y^2)dy = 0$: $P_y' = 2x = Q_x'$. $U = x^2y + \sin x + \varphi(y)$, $x^2 + \varphi' = x^2 - 3y^2$, $\varphi = -y^3$. Ответ: $x^2y + \sin x - y^3 = C$.`,
+    trap: R`Вместо обычной постоянной после $\int P\,dx$ пишем $\varphi(y)$ — функцию, а не число.` },
+  clr: { t: R`Не разрешённые относительно $y'$`,
+    s: [R`$y'$ нельзя выразить «как обычно» — он в квадрате или внутри функции. Самый частый случай — **Клеро**: $y = xy' + \psi(y')$.`,
+        R`**Правило для Клеро:** общее решение — заменить $y'$ на $C$. Ещё бывает особое решение: из $x + \psi'(p) = 0$.`],
+    ex: R`$y = xy' + (y')^2$: общее $y = Cx + C^2$. Особое: $p = y'$, $x + 2p = 0$, $p = -\frac x2$, $y = -\frac{x^2}4$.`,
+    trap: R`Если $y'$ можно выразить (например, квадратное уравнение), выражаем и решаем каждое получившееся уравнение.` },
+  integ: { t: 'Интегралы и логарифмы',
+    s: [R`В ДУ чаще всего нужно пять вещей.`,
+        R`1) $\int\frac{dx}x = \ln|x|$. 2) Если перед $x$ минус: $\int\frac{dx}{1 - x} = -\ln|1 - x|$ — минус переходит вперёд. 3) Если числитель — производная знаменателя: $\int\frac{f'}f = \ln|f|$ (если половина производной — то $\frac12\ln$).`,
+        R`4) Дробь с произведением внизу раскладываем на две: $\frac1{y(y - 1)} = \frac1{y - 1} - \frac1y$. 5) Постоянную пишем как $\ln|C|$: $\ln|y| = \ln|x| + \ln|C|$ → $y = Cx$.`],
+    ex: R`$\int\frac{2\,dy}{1 - y^2}$: $\frac2{1 - y^2} = \frac1{1 - y} + \frac1{1 + y}$ → $-\ln|1 - y| + \ln|1 + y| = \ln\left|\frac{1 + y}{1 - y}\right|$.`,
+    trap: R`Проверить разложение дроби: сложить обратно и сравнить с исходной.` },
+  pon: { t: 'Понижение порядка',
+    s: [R`Уравнение второго порядка превращаем в уравнение первого, назвав $y'$ новой буквой $p$. Главный вопрос — **какой буквы нет**.`,
+        R`**Нет $y$:** $y' = p(x)$, $y'' = p'$. Решаем для $p$, потом $y = \int p\,dx$.`,
+        R`**Нет $x$:** $y' = p(y)$ — теперь $p$ зависит от $y$, поэтому $y'' = p\frac{dp}{dy}$. Решаем для $p(y)$, потом $\frac{dy}{dx} = p(y)$ — разделяющиеся.`,
+        R`**Только старшая производная и $x$** ($y'' = xe^x$) — просто интегрируем нужное число раз.`],
+    ex: R`$(1 + x^2)y'' = 2xy'$ — нет $y$: $(1 + x^2)p' = 2xp$ → $p = C_1(1 + x^2)$ → $y = C_1\left(x + \frac{x^3}3\right) + C_2$.`,
+    trap: R`$y'' + 9y = 0$ — тут нет $x$, но уравнение линейное с числами. Это характеристическое уравнение, а не понижение.` },
+  char: { t: 'Характеристическое уравнение',
+    s: [R`Для линейного уравнения с **числами** при $y''$, $y'$, $y$ ищем решение вида $e^{kx}$. При подстановке $e^{kx}$ сокращается, и остаётся обычное квадратное уравнение на $k$: $y'' \to k^2$, $y' \to k$, $y \to 1$.`,
+        R`**Ответ по корням:** разные $k_1$, $k_2$ — $C_1e^{k_1x} + C_2e^{k_2x}$; один двойной $k$ ($D = 0$) — $(C_1 + C_2x)e^{kx}$; комплексные $\alpha \pm i\beta$ — $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$; корень $0$ даёт просто $C$.`],
+    ex: R`$y'' + 4y' + 13y = 0$: $k^2 + 4k + 13 = 0$, $D = -36$, $k = -2 \pm 3i$ → $y = e^{-2x}(C_1\cos 3x + C_2\sin 3x)$.`,
+    trap: R`При комплексных корнях: $\alpha$ (действительная часть) — в экспоненту, $\beta$ — под синус и косинус. Не путать.` },
+  pod: { t: 'Метод подбора',
+    s: [R`Если правая часть — «удобная» функция (многочлен, $e^{\alpha x}$, $\sin$, $\cos$ и их произведения), то частное решение имеет **такую же форму**, только с неизвестными буквами $A$, $B$, … Угадываем форму, подставляем, находим буквы.`,
+        R`**Шаги:** 1) $\chi = \alpha + i\beta$ ($\alpha$ — из экспоненты, $\beta$ — из синуса или косинуса). 2) $r$ — сколько раз $\chi$ среди корней. 3) Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$. 4) Подставить и сравнить коэффициенты.`,
+        R`Зачем $x^r$: если $\chi$ — корень, то форма без $x$ сама решает однородное уравнение и даёт ноль. Множитель $x^r$ это исправляет.`],
+    ex: R`$y'' + y = 4\sin x$: корни $\pm i$, $\chi = i$ — корень, $r = 1$. Проект $x(A\cos x + B\sin x)$ → $A = -2$, $B = 0$ → $y_{\text{ч}} = -2x\cos x$.`,
+    trap: R`Если справа только синус, в проекте всё равно **и** косинус, **и** синус. Многочлен — полный: для $3x$ пишем $Ax + B$.` },
+  pl: { t: 'Подбор или Лагранж',
+    s: [R`Смотрим только на правую часть.`,
+        R`**Подбор:** многочлен, $e^{\alpha x}$, $\sin\beta x$, $\cos\beta x$ и их произведения и суммы. **Лагранж:** всё остальное — $x$ в знаменателе, $\tg x$, $\ln x$, $\sqrt x$, $\frac1{\sin x}$, $\frac1{1 + e^x}$.`],
+    ex: R`$x^2e^x$ — подбор. $\frac{e^x}x$ — Лагранж (деление на $x$). $\cos^2x = \frac{1 + \cos 2x}2$ — подбор (после преобразования).`,
+    trap: R`Лагранж работает для любой правой части, но для «удобной» подбор намного быстрее.` },
+  lag: { t: 'Метод Лагранжа',
+    s: [R`Берём ответ однородного уравнения $C_1y_1 + C_2y_2$ и разрешаем постоянным «двигаться» — становиться функциями $C_1(x)$, $C_2(x)$. Их производные находим из системы, решаем по Крамеру и интегрируем.`,
+        R`**Система:** $C_1'y_1 + C_2'y_2 = 0$; $C_1'y_1' + C_2'y_2' = f(x)$. Крамер: $\Delta$ из $y_1, y_2, y_1', y_2'$; в $\Delta_1$ первый столбец заменяем на $(0;\,f)$, в $\Delta_2$ — второй.`],
+    ex: R`$y'' + y = \frac1{\sin x}$: $y_1 = \cos x$, $y_2 = \sin x$, $\Delta = 1$, $C_1' = -1$, $C_2' = \ctg x$ → $y = c_1\cos x + c_2\sin x - x\cos x + \sin x\ln|\sin x|$.`,
+    trap: R`Перед системой при $y''$ должна стоять 1 (иначе поделить). При интегрировании $C_1$, $C_2$ — не забыть $c_1$, $c_2$.` },
+  sys: { t: 'Системы: однородные',
+    s: [R`Ищем решение в виде «вектор умножить на $e^{\lambda t}$». Подстановка даёт $A\vec h = \lambda\vec h$ — это собственные числа и собственные векторы матрицы.`,
+        R`**Шаги:** 1) матрица $A$ — коэффициенты при $x$ и $y$ **по порядку**; 2) $|A - \lambda E| = 0$ (из диагонали вычесть $\lambda$); 3) для каждого $\lambda$ вектор из первой строки $(a_{11} - \lambda)a + a_{12}b = 0$, обычно $a = 1$; 4) $X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$.`,
+        R`**Комплексные $\lambda$:** берём один корень, раскладываем $\vec he^{\lambda t}$ по формуле Эйлера — действительная и мнимая части дают два решения. **Двойной $\lambda$:** присоединённый вектор из $(A - \lambda E)\vec h_2 = \vec h_1$, решение $C_1\vec h_1e^{\lambda t} + C_2(\vec h_1t + \vec h_2)e^{\lambda t}$.`],
+    ex: R`$\dot x = x + 2y$, $\dot y = 4x + 3y$: $\lambda^2 - 4\lambda - 5 = 0$, $\lambda = 5;\,-1$; векторы $(1;\,2)$ и $(1;\,-1)$ → $x = C_1e^{5t} + C_2e^{-t}$, $y = 2C_1e^{5t} - C_2e^{-t}$.`,
+    trap: R`Если $\dot y = 3y - 2x$, то строка матрицы $(-2;\;3)$ — сначала $x$. Сводить к одному уравнению преподаватель не разрешает.` },
+  sysn: { t: 'Системы: неоднородные',
+    s: [R`Как и для одного уравнения: $X = X_{\text{о.о.}} + X_{\text{ч}}$. Сначала решаем однородную (векторы), потом ищем частное решение.`,
+        R`**Вариация:** $C_1$, $C_2$ становятся функциями; условие $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$ — это два уравнения (по строкам), решаем по Крамеру и интегрируем.`,
+        R`**Подбор:** если в $F$ «удобные» функции — проект той же формы в **обеих** строках с неизвестными $a, b, \ldots$`],
+    ex: R`$\dot x = x + 2y$, $\dot y = 4x + 3y + 3e^{2t}$: $C_1' = e^{-3t}$, $C_2' = -e^{3t}$ → частное решение $-\frac13e^{2t}\begin{pmatrix}2\\ 1\end{pmatrix}$.`,
+    trap: R`При интегрировании $C_1'$ и $C_2'$ — писать постоянные $c_1$, $c_2$, иначе получится только частное решение.` }
+};
+const TORDER = ['integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'sys', 'sysn'];
+// все вопросы по темам
+function topicPool(tp) {
+  const a = TI.filter((it) => (TTOP[it[1]] || it[1]) === tp).map((it) => () => typeQ(it));
+  for (const k in BANK) BANK[k].forEach((b) => { if (b[4] === tp) a.push(() => bankQ(b)); });
+  return a;
+}
+function stat(tp) {
+  const h = (P.topics && P.topics[tp]) || []; const n = h.length; const ok = h.filter(Boolean).length;
+  const pct = n ? Math.round(ok / n * 100) : 0;
+  const st = n < 3 ? 'new' : pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'bad';
+  return { n, ok, pct, st };
+}
+const STLABEL = { good: 'понимаешь', mid: 'почти', bad: 'путаешься', new: 'мало ответов' };
+function rec(tp, ok) {
+  if (!tp) return; P.topics = P.topics || {}; const h = P.topics[tp] = P.topics[tp] || [];
+  h.push(ok ? 1 : 0); if (h.length > 12) h.shift(); save();
+}
+function weakList() {
+  return TORDER.map((t) => ({ t, ...stat(t) })).filter((x) => x.st === 'bad' || x.st === 'mid').sort((a, b) => a.pct - b.pct);
+}
+function topicRound(tps, n) {
+  return () => { let qs = []; tps.forEach((t) => { qs = qs.concat(shuffle(topicPool(t)).slice(0, Math.ceil(n / tps.length) + 1)); });
+    return shuffle(qs).slice(0, n).map((f) => f()); };
+}
+function theoryHtml(tp, open) {
+  const T = TOPICS[tp];
+  return `<details class="th" ${open ? 'open' : ''}><summary>Объяснение простыми словами</summary>${T.s.map((p) => `<p>${M(md(p))}</p>`).join('')}
+    <p class="exm"><b>Пример.</b> ${M(T.ex)}</p><p class="trap"><b>Частая ошибка.</b> ${M(T.trap)}</p></details>`;
+}
+const md = (s) => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
+function topics() {
+  const rows = TORDER.map((t) => ({ t, ...stat(t) }));
+  const weak = weakList();
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div><div class="hand">теория и мои темы</div><h1>Что я понимаю</h1></div>
+    <p class="foot" style="text-align:left">Оценка — по последним ответам с первой попытки в каждой теме. Нажми на тему, чтобы прочитать объяснение.</p>
+    ${weak.length ? `<button class="go" id="wk">Тренировать слабые места (${weak.slice(0, 3).map((w) => M(TOPICS[w.t].t)).join(', ')})</button>` : ''}
+    <div class="tl">${rows.map((r) => `<button class="tp ${r.st}" data-t="${r.t}">
+      <span class="tn">${M(TOPICS[r.t].t)}</span><span class="chip">${STLABEL[r.st]}</span>
+      <span class="tb"><i style="width:${r.n ? r.pct : 0}%"></i></span><small>${r.n ? r.ok + ' из ' + r.n + ' верно' : 'ещё не отвечала'}</small></button>`).join('')}</div>`;
+  document.getElementById('bk').onclick = home;
+  const wk = document.getElementById('wk'); if (wk) wk.onclick = () => play({ n: 0, name: 'Слабые места', custom: topicRound(weak.slice(0, 3).map((w) => w.t), 8) });
+  app.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => topic(b.dataset.t));
+}
+function topic(tp) {
+  const s = stat(tp); const T = TOPICS[tp];
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Все темы</button></div>
+    <div><div class="hand">${s.n ? 'верно ' + s.ok + ' из ' + s.n + ' · ' + STLABEL[s.st] : 'тема'}</div><h1>${M(T.t)}</h1></div>
+    ${s.st === 'bad' || s.st === 'mid' ? `<p class="warn">В этой теме ты пока путаешься — прочитай объяснение ниже, оно специально простое.</p>` : ''}
+    ${theoryHtml(tp, true)}
+    <button class="go" id="tr">Потренировать эту тему (6 вопросов)</button>`;
+  document.getElementById('bk').onclick = topics;
+  document.getElementById('tr').onclick = () => play({ n: 0, name: TOPICS[tp].t, custom: topicRound([tp], 6) });
 }
 
 const PRAISE = ['Точно!', 'Да, так!', 'Верно!', 'Отлично!', 'Именно!', 'Так держать!'];
@@ -337,6 +533,7 @@ function home() {
       <div class="stat"><b>${done}/8</b><span>уровни</span></div>
       <div class="stat"><b>${streak()}</b><span>дней подряд</span></div>
     </div>
+    <button class="lvl theory" id="th"><b>Теория и мои темы</b><small>${(() => { const w = weakList(); return w.length ? 'путаешься: ' + w.slice(0, 3).map((x) => M(TOPICS[x.t].t)).join(', ') : 'какие темы понимаю, а где путаюсь; объяснения простыми словами'; })()}</small><span class="stars">${weakList().length ? '<i class="on">!</i>' : ''}</span></button>
     <button class="bolt" id="bolt"><span class="big">60</span><span><b>Молния</b><small>за минуту узнать вид у как можно большего числа уравнений · рекорд ${P.best}</small></span></button>
     <div class="path">${LEVELS.map((l) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
@@ -345,6 +542,7 @@ function home() {
     <p class="foot">Один уровень — 8 вопросов, около 5 минут. Ошибочные вопросы возвращаются в конце раунда.</p>`;
   app.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => intro(LEVELS[b.dataset.l - 1]));
   document.getElementById('bolt').onclick = bolt;
+  document.getElementById('th').onclick = topics;
 }
 
 function intro(L) {
@@ -376,6 +574,7 @@ function play(L) {
     const ok = i === q.a;
     app.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
     queue.shift();
+    if (!q.tries) rec(q.topic, ok);
     if (ok) {
       if (!q.tries) { firstOk++; combo++; const p = 10 * Math.min(Math.max(combo, 1), 3); gained += p; } else { combo = 1; gained += 5; }
       solved++;
@@ -385,22 +584,25 @@ function play(L) {
       if (q.tries < 3) { const r = { ...q }; const idx = shuffle(r.opts.map((_, k) => k)); r.opts = idx.map((k) => q.opts[k]); r.a = idx.indexOf(q.a); queue.push(r); } else solved++;
     }
     const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div><div>${M(q.why)}</div><button class="go" id="nx">Дальше</button></div>`;
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div><div>${M(q.why)}</div>${!ok && q.topic ? `<div class="tlink"><b>Тема: ${M(TOPICS[q.topic].t)}</b>${theoryHtml(q.topic, false)}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
     const nx = document.getElementById('nx'); nx.onclick = show; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
     const acc = firstOk / total; const st = acc === 1 ? 3 : acc >= 0.75 ? 2 : acc >= 0.5 ? 1 : 0;
-    P.stars[L.n] = Math.max(P.stars[L.n] || 0, st); P.xp += gained; markDay();
+    if (L.n) P.stars[L.n] = Math.max(P.stars[L.n] || 0, st); P.xp += gained; markDay();
+    const badT = [...new Set(mistakes.map((m) => m.topic).filter(Boolean))];
     app.innerHTML = `
-      <div class="res"><div class="hand">${st === 3 ? 'Без единой ошибки!' : st ? 'Уровень пройден' : 'Ещё разок — и получится'}</div>
+      <div class="res"><div class="hand">${st === 3 ? 'Без единой ошибки!' : st ? (L.n ? 'Уровень пройден' : 'Раунд пройден') : 'Ещё разок — и получится'}</div>
       ${starHtml(st)}<h2>${firstOk} из ${total} с первого раза · +${gained} очков</h2>
       ${mistakes.length ? `<div class="mist"><b>Повторить перед сном:</b>${mistakes.map((m) => `<div>${m.eq ? M(m.eq) + '<br>' : ''}${M(m.opts[m.a])}<br><small>${M(m.why)}</small></div>`).join('')}</div>` : ''}
+      ${badT.length ? `<div class="mist"><b>Разобрать темы:</b>${badT.map((t) => `<button class="ghost" data-tt="${t}" style="width:100%;text-align:left">${M(TOPICS[t].t)} → объяснение</button>`).join('')}</div>` : ''}
       <button class="go" id="again" style="width:100%">Ещё раунд</button>
-      ${L.n < 8 ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
+      ${L.n && L.n < 8 ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
       <button class="ghost" id="hm" style="width:100%">К уровням</button></div>`;
     document.getElementById('again').onclick = () => play(L);
     const n = document.getElementById('nxt'); if (n) n.onclick = () => intro(LEVELS[L.n]);
     document.getElementById('hm').onclick = home;
+    app.querySelectorAll('[data-tt]').forEach((b) => b.onclick = () => topic(b.dataset.tt));
   }
   show();
 }
@@ -423,7 +625,7 @@ function bolt() {
     const op = document.getElementById('op');
     op.innerHTML = q.opts.map((o, i) => `<button class="opt" data-i="${i}">${M(o)}</button>`).join('');
     op.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
-      if (locked) return; locked = true; const i = +b.dataset.i;
+      if (locked) return; locked = true; const i = +b.dataset.i; rec(q.topic, i === q.a);
       op.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
       if (i === q.a) { score++; document.getElementById('sc').textContent = score + ' верно'; setTimeout(next, 350); } else setTimeout(next, 1300);
     });
