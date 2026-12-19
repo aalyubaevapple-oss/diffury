@@ -171,7 +171,7 @@ math { font-size: 1.12em; }
 
 <script>
 const R = String.raw;
-const APP_VERSION = '2026-12-19-181745';
+const APP_VERSION = '2026-12-19-182838';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -627,11 +627,11 @@ function topics() {
     <div><div class="hand">теория, ошибки, пробелы</div><h1>Что я знаю и где пробелы</h1></div>
     <p class="foot" style="text-align:left">Темы оцениваются по последним ответам с первой попытки. Ошибки сохраняются, а когда ты потом отвечаешь на тот же вопрос верно, ошибка переходит в «исправила». Нажми на тему — откроется объяснение.</p>
     ${weak.length ? `<button class="ghost" id="wk">Тренировать слабые темы: ${weak.slice(0, 3).map((w) => M(TOPICS[w.t].t)).join(', ')}</button>` : ''}
-    ${BLOCKS.map(blockHtml).join('')}`;
+    ${BLOCKS.concat(IBLOCKS).map(blockHtml).join('')}`;
   document.getElementById('bk').onclick = home;
   const wk = document.getElementById('wk'); if (wk) wk.onclick = () => play({ n: 0, name: 'Слабые места', custom: topicRound(weak.slice(0, 3).map((w) => w.t), 8) });
   app.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => topic(b.dataset.t));
-  app.querySelectorAll('[data-rb]').forEach((b) => b.onclick = () => { const B = BLOCKS[b.dataset.rb]; retry(errsOf(B.t), 'Ошибки: ' + B.n); });
+  app.querySelectorAll('[data-rb]').forEach((b) => b.onclick = () => { const B = BLOCKS.concat(IBLOCKS)[b.dataset.rb]; retry(errsOf(B.t), 'Ошибки: ' + B.n); });
 }
 function topic(tp) {
   const s = stat(tp); const T = TOPICS[tp];
@@ -777,7 +777,9 @@ const ALGO_ORDER = ['vid', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 
 let CUR = null;
 function cheatOpen() {
   const sh = document.getElementById('sheet'); const cur = CUR ? (CUR.ask === 'Какой это вид?' ? 'vid' : CUR.topic) : null;
-  const order = cur && ALGO[cur] ? [cur, ...ALGO_ORDER.filter((k) => k !== cur)] : ALGO_ORDER;
+  const famOf = (t) => INT_ORDER.includes(t) ? INT_ORDER : DER_ORDER.includes(t) ? DER_ORDER : ALGO_ORDER;
+  const base = cur ? famOf(cur) : FAM === 'int' ? INT_ORDER : FAM === 'der' ? DER_ORDER : ALGO_ORDER;
+  const order = cur && ALGO[cur] ? [cur, ...base.filter((k) => k !== cur)] : base;
   sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>
     ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => M(x)).join('')}<ol>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</ol></details>`).join('')}`;
   sh.classList.add('open'); document.getElementById('shade').hidden = false; sh.scrollTop = 0;
@@ -1060,7 +1062,7 @@ function gSys() {
   const nv = (x, y) => { const g = gcd(x, y); x /= g; y /= g; if (x < 0 || (x === 0 && y < 0)) { x = -x; y = -y; } return vec(x, y); };
   const c = [nv(g1, g2), nv(h2, h1), nv(h1, -h2), nv(h1 + 1, h2), nv(h1, h2 + 1)];
   return choiceQ('Собственный вектор для $\\lambda = ' + S.l1 + '$:', sysTex(S), right, uniq(right, c),
-    `Матрица $A - ${S.l1}E$, первая строка: $(${S.a} - ${S.l1})a + (${S.b})b = 0$, то есть $${S.a - S.l1}a ${S.b < 0 ? '-' : '+'} ${Math.abs(S.b)}b = 0$. Подходит $\\vec h = ${right}$. Проверка: $${S.a - S.l1}\\cdot${h1} + (${S.b})\\cdot${h2} = 0$.`, 'sys');
+    `Матрица $A - ${S.l1}E$, первая строка: $(${S.a} - ${S.l1})a + (${S.b})b = 0$, то есть $${S.a - S.l1}a ${S.b < 0 ? '-' : '+'} ${Math.abs(S.b)}b = 0$. Подходит $\\vec h = ${right}$. Проверка: $${S.a - S.l1}\\cdot ${h1} + (${S.b})\\cdot ${h2} = 0$.`, 'sys');
 }
 
 // верно / неверно: [утверждение, верно?, почему, тема]
@@ -1188,6 +1190,7 @@ function makeRound(L) {
   return shuffle(q);
 }
 function topicPool(tp) {
+  if (INT_ORDER.includes(tp) || DER_ORDER.includes(tp)) return INT_POOL(tp);
   const a = [...F.ti((it) => (TTOP[it[1]] || it[1]) === tp)];
   for (const k in BANK) a.push(...F.bank(k, (b) => b[4] === tp));
   if (tp === 'hb' || tp === 'hom' || tp === 'ber') a.push(...F.hb((it) => tp === 'hb' || it[1] === tp || it[1] === 'both'));
@@ -1229,7 +1232,7 @@ function play(L) {
     if (kind === 'order') { q._sh = shuffle(q.steps.map((_, i) => i)); q._pick = []; body = `<p class="foot" style="text-align:left">Нажимай шаги в правильном порядке.</p><div id="ordset" class="ordset"></div><div class="opts" id="ordrest"></div><button class="ghost" id="ordreset">Начать заново</button>`; }
     if (kind === 'match') { q._r = shuffle(q.pairs.map((_, i) => i)); q._as = q.pairs.map(() => -1); q._sel = 0; body = `<p class="foot" style="text-align:left">Выбери строку слева (она подсвечена), потом нажми подходящий ответ ниже.</p><div id="mleft" class="opts"></div><p class="ftop">Ответы</p><div id="mright" class="opts"></div><button class="go" id="mok" disabled>Проверить</button>`; }
     app.innerHTML = head(q) + body + '<div id="fb"></div>';
-    document.getElementById('bk').onclick = home;
+    document.getElementById('bk').onclick = L.back || home;
     if (kind === 'choice') app.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
       const i = +b.dataset.i; app.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
       resolve(q, i === q.a, { i, my: q.opts[i], right: q.opts[q.a], no: q.no && q.optT ? q.no[q.optT[i]] : '' });
@@ -1306,15 +1309,393 @@ function play(L) {
       ${mistakes.length ? `<div class="mist"><b>Повторить перед сном:</b>${mistakes.map((m) => `<div>${m.q.eq ? (m.q.plain ? M(m.q.eq) : M(W$(m.q.eq))) + '<br>' : ''}${M(md(m.q.ask))}<br><small>${M(md(m.q.why))}</small></div>`).join('')}</div>` : ''}
       ${badT.length ? `<div class="mist"><b>Разобрать темы:</b>${badT.map((t) => `<button class="ghost" data-tt="${t}" style="width:100%;text-align:left">${M(TOPICS[t].t)} → объяснение</button>`).join('')}</div>` : ''}
       <button class="go" id="again" style="width:100%">Ещё раунд</button>
-      ${L.n && L.n < LEVELS.length ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
-      <button class="ghost" id="hm" style="width:100%">К уровням</button></div>`;
+      ${L.nextL ? `<button class="ghost" id="nxt2" style="width:100%">Следующий блок</button>` : typeof L.n === 'number' && L.n < LEVELS.length ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
+      <button class="ghost" id="hm" style="width:100%">${L.back ? 'К блокам' : 'К уровням'}</button></div>`;
     document.getElementById('again').onclick = () => play(L);
     const n = document.getElementById('nxt'); if (n) n.onclick = () => intro(LEVELS[L.n]);
-    document.getElementById('hm').onclick = home;
+    document.getElementById('hm').onclick = L.back || home;
+    const n2 = document.getElementById('nxt2'); if (n2) n2.onclick = L.nextL;
     app.querySelectorAll('[data-tt]').forEach((b) => b.onclick = () => topic(b.dataset.tt));
   }
   if (!queue.length) { app.innerHTML = '<p>Не удалось собрать раунд.</p>'; return; }
   show();
+}
+
+// ---------- интенсивы: интегралы и производные (отдельно от ДУ) ----------
+// выражение = список слагаемых {n, d, tex, py}: (n/d)·тело; тело '' — число
+function ex(terms) {
+  terms = terms.filter((t) => t.n !== 0);
+  if (!terms.length) return { tex: '0', py: '0' };
+  let tex = '';
+  terms.forEach((t, i) => {
+    const neg = t.n * t.d < 0, an = Math.abs(t.n), ad = Math.abs(t.d), g = gcd(an, ad), nn = an / g, dd = ad / g;
+    const coef = (nn === 1 && dd === 1 && t.tex) ? '' : dd === 1 ? String(nn) : '\\frac{' + nn + '}{' + dd + '}';
+    tex += (i ? (neg ? ' - ' : ' + ') : (neg ? '-' : '')) + coef + t.tex;
+  });
+  return { tex, py: terms.map((t) => '(' + t.n + ')/(' + t.d + ')' + (t.py ? '*(' + t.py + ')' : '')).join(' + ') };
+}
+const tm = (n, d, tex, py) => ({ n, d, tex, py });
+const kx = (k, v = 'x') => (k === 1 ? '' : k === -1 ? '-' : k) + v;     // tex для kx
+const powT = (p) => p === 0 ? '' : p === 1 ? 'x' : 'x^{' + p + '}';
+const powP = (p) => p === 0 ? '1' : 'x**(' + p + ')';
+const wrapT = (s) => '$' + s + '$';
+function iQ(ask, f, right, wrongs, why, topic) {           // выбор ответа, f/right/wrongs = {tex, py}
+  const W = (o) => wrapT(o.tex + ' + C');
+  const cand = []; for (const w of wrongs) if (w && w.tex !== right.tex && !cand.some((c) => c.tex === w.tex)) cand.push(w);
+  const all = shuffle([right, ...cand.slice(0, 3)]);
+  return { ask, eq: '\\int ' + f.tex + '\\,dx', opts: all.map(W), a: all.indexOf(right), why, topic, k: 'g|' + Math.random(), chk: { kind: 'int', f: f.py, F: right.py, w: cand.slice(0, 3).map((c) => c.py) } };
+}
+function dQ(ask, f, right, wrongs, why, topic) {
+  const cand = []; for (const w of wrongs) if (w && w.tex !== right.tex && !cand.some((c) => c.tex === w.tex)) cand.push(w);
+  const all = shuffle([right, ...cand.slice(0, 3)]);
+  return { ask, eq: "\\left(" + f.tex + "\\right)'", opts: all.map((o) => wrapT(o.tex)), a: all.indexOf(right), why, topic, k: 'g|' + Math.random(), chk: { kind: 'der', f: f.py, d: right.py, w: cand.slice(0, 3).map((c) => c.py) } };
+}
+const nz = (a) => a.filter((x) => x !== 0);
+// --- интегралы: практика
+function giPow() {
+  const [p, q] = pick([[2, 1], [3, 1], [4, 1], [5, 1], [-2, 1], [-3, 1], [1, 2], [3, 2], [-1, 2]]); const c = pick([1, 2, 3, 4, 5, 6]);
+  const ep = (a, b) => b === 1 ? String(a) : '\\frac{' + a + '}{' + b + '}', epy = (a, b) => '(' + a + ')/(' + b + ')';
+  const f = { tex: (c === 1 ? '' : c) + 'x^{' + ep(p, q) + '}', py: c + '*x**(' + epy(p, q) + ')' };
+  const m = [p + q, q];
+  const R = ex([tm(c * m[1], m[0], 'x^{' + ep(m[0], m[1]) + '}', 'x**(' + epy(m[0], m[1]) + ')')]);
+  const W1 = ex([tm(c, 1, 'x^{' + ep(m[0], m[1]) + '}', 'x**(' + epy(m[0], m[1]) + ')')]);
+  const W2 = ex([tm(c * p, q, 'x^{' + ep(p - q, q) + '}', 'x**(' + epy(p - q, q) + ')')]);
+  const W3 = ex([tm(c * q, p || 1, 'x^{' + ep(m[0], m[1]) + '}', 'x**(' + epy(m[0], m[1]) + ')')]);
+  return iQ('Найди интеграл', f, R, [W1, W2, W3], `Формула $\\int x^n dx = \\frac{x^{n + 1}}{n + 1} + C$: степень увеличиваем на 1 ($${ep(p, q)} + 1 = ${ep(m[0], m[1])}$) и делим на новую степень. Число $${c}$ выносится.`, 'ii_p');
+}
+function giPoly() {
+  const a = pick([3, 6, -3, 9, 12]), b = pick([2, 4, -4, 6, -2]), c = pick([1, 2, 5, -3, 7]);
+  const f = ex([tm(a, 1, 'x^2', 'x**2'), tm(b, 1, 'x', 'x'), tm(c, 1, '', '')]);
+  const R = ex([tm(a, 3, 'x^3', 'x**3'), tm(b, 2, 'x^2', 'x**2'), tm(c, 1, 'x', 'x')]);
+  return iQ('Найди интеграл', f, R, [ex([tm(a, 1, 'x^3', 'x**3'), tm(b, 1, 'x^2', 'x**2'), tm(c, 1, 'x', 'x')]), ex([tm(2 * a, 1, 'x', 'x'), tm(b, 1, '', '')]), ex([tm(a, 3, 'x^3', 'x**3'), tm(b, 2, 'x^2', 'x**2')])],
+    `Интегрируем каждое слагаемое отдельно (свойство суммы), числа выносим: $\\int x^2dx = \\frac{x^3}3$, $\\int x\\,dx = \\frac{x^2}2$, $\\int ${c}\\,dx = ${c}x$.`, 'ii_p');
+}
+function giTrigExp() {
+  const k = pick([2, 3, 4, -2, 5]), c = pick([1, 2, 3, 6]), t = pick(['e', 's', 'c']);
+  const arg = kx(k), argp = '(' + k + ')*x';
+  let f, R, W;
+  if (t === 'e') { f = { tex: (c === 1 ? '' : c) + 'e^{' + arg + '}', py: c + '*exp(' + argp + ')' }; R = ex([tm(c, k, 'e^{' + arg + '}', 'exp(' + argp + ')')]); W = [ex([tm(c * k, 1, 'e^{' + arg + '}', 'exp(' + argp + ')')]), ex([tm(c, 1, 'e^{' + arg + '}', 'exp(' + argp + ')')]), ex([tm(c, k + 1, 'e^{' + kx(k + 1) + '}', 'exp(' + (k + 1) + '*x)')])]; }
+  if (t === 's') { f = { tex: (c === 1 ? '' : c) + '\\sin ' + arg, py: c + '*sin(' + argp + ')' }; R = ex([tm(-c, k, '\\cos ' + arg, 'cos(' + argp + ')')]); W = [ex([tm(c, k, '\\cos ' + arg, 'cos(' + argp + ')')]), ex([tm(-c * k, 1, '\\cos ' + arg, 'cos(' + argp + ')')]), ex([tm(-c, 1, '\\cos ' + arg, 'cos(' + argp + ')')])]; }
+  if (t === 'c') { f = { tex: (c === 1 ? '' : c) + '\\cos ' + arg, py: c + '*cos(' + argp + ')' }; R = ex([tm(c, k, '\\sin ' + arg, 'sin(' + argp + ')')]); W = [ex([tm(-c, k, '\\sin ' + arg, 'sin(' + argp + ')')]), ex([tm(c * k, 1, '\\sin ' + arg, 'sin(' + argp + ')')]), ex([tm(c, 1, '\\sin ' + arg, 'sin(' + argp + ')')])]; }
+  return iQ('Найди интеграл', f, R, W, `Если внутри $${arg}$, ответ делим на число $${k}$: $\\int e^{kx}dx = \\frac{e^{kx}}k$, $\\int\\sin kx\\,dx = -\\frac{\\cos kx}k$, $\\int\\cos kx\\,dx = \\frac{\\sin kx}k$. Проверка дифференцированием даст множитель $${k}$, который и сократится.`, 'ii_p');
+}
+function giLnAtan() {
+  if (Math.random() < 0.5) {
+    const k = pick([1, 2, 3, -1]), b = pick([1, 2, -3, 5]), c = pick([1, 2, 3, 4]);
+    const den = kx(k) + (b < 0 ? ' - ' + (-b) : ' + ' + b), denp = '(' + k + ')*x + (' + b + ')';
+    const f = { tex: '\\frac{' + c + '}{' + den + '}', py: c + '/(' + denp + ')' };
+    const R = ex([tm(c, k, '\\ln|' + den + '|', 'log(' + denp + ')')]);
+    return iQ('Найди интеграл', f, R, [ex([tm(c, 1, '\\ln|' + den + '|', 'log(' + denp + ')')]), ex([tm(-c * k, 1, '(' + den + ')^{-2}', '(' + denp + ')**(-2)')]), ex([tm(c * k, 1, '\\ln|' + den + '|', 'log(' + denp + ')')])],
+      `$\\int\\frac{dx}{kx + b} = \\frac1k\\ln|kx + b|$: здесь $k = ${k}$, число $${c}$ выносится.`, 'ii_p');
+  }
+  const a = pick([2, 3, 4, 5]);
+  const f = { tex: '\\frac{1}{x^2 + ' + a * a + '}', py: '1/(x**2 + ' + a * a + ')' };
+  const R = ex([tm(1, a, '\\arctg\\frac{x}{' + a + '}', 'atan(x/' + a + ')')]);
+  return iQ('Найди интеграл', f, R, [ex([tm(1, 1, '\\arctg\\frac{x}{' + a + '}', 'atan(x/' + a + ')')]), ex([tm(1, 2 * a, '\\ln\\left|\\frac{x - ' + a + '}{x + ' + a + '}\\right|', 'log((x-' + a + ')/(x+' + a + '))')]), ex([tm(1, a * a, '\\arctg x', 'atan(x)')])],
+    `Табличный: $\\int\\frac{dx}{x^2 + a^2} = \\frac1a\\arctg\\frac xa$. Здесь $a^2 = ${a * a}$, $a = ${a}$.`, 'ii_p');
+}
+function giSubst() {
+  const t = pick(['ln', 'exp', 'half']); const a = pick([1, 2, 3, 4, 5]);
+  if (t === 'ln') { const f = { tex: '\\frac{2x}{x^2 + ' + a + '}', py: '2*x/(x**2 + ' + a + ')' }; return iQ('Найди интеграл (подведение под дифференциал)', f, ex([tm(1, 1, '\\ln(x^2 + ' + a + ')', 'log(x**2 + ' + a + ')')]), [ex([tm(1, 2, '\\ln(x^2 + ' + a + ')', 'log(x**2 + ' + a + ')')]), ex([tm(2, 1, '\\ln(x^2 + ' + a + ')', 'log(x**2 + ' + a + ')')]), ex([tm(1, 1, 'x^2\\ln(x^2 + ' + a + ')', 'x**2*log(x**2 + ' + a + ')')])], `Числитель $2x$ — это производная знаменателя $x^2 + ${a}$. Поэтому $\\int\\frac{f'}f dx = \\ln|f|$.`, 'ii_p'); }
+  if (t === 'half') { const f = { tex: '\\frac{x}{x^2 + ' + a + '}', py: 'x/(x**2 + ' + a + ')' }; return iQ('Найди интеграл (подведение под дифференциал)', f, ex([tm(1, 2, '\\ln(x^2 + ' + a + ')', 'log(x**2 + ' + a + ')')]), [ex([tm(1, 1, '\\ln(x^2 + ' + a + ')', 'log(x**2 + ' + a + ')')]), ex([tm(2, 1, '\\ln(x^2 + ' + a + ')', 'log(x**2 + ' + a + ')')]), ex([tm(1, a, '\\arctg x', 'atan(x)')])], `Производная знаменателя $(x^2 + ${a})' = 2x$, а в числителе только $x$ — половина. Значит, $\\frac12\\ln(x^2 + ${a})$.`, 'ii_p'); }
+  const k = pick([1, 2, 3]); const f = { tex: (k === 1 ? '' : 2 * k) + 'xe^{' + (k === 1 ? '' : k) + 'x^2}', py: (k === 1 ? 1 : 2 * k) + '*x*exp(' + k + '*x**2)' };
+  const R = ex([tm(k === 1 ? 1 : 2 * k, 2 * k, 'e^{' + (k === 1 ? '' : k) + 'x^2}', 'exp(' + k + '*x**2)')]);
+  return iQ('Найди интеграл (подведение под дифференциал)', f, R, [ex([tm(1, 1, 'x^2e^{' + (k === 1 ? '' : k) + 'x^2}', 'x**2*exp(' + k + '*x**2)')]), ex([tm(2 * k * (k === 1 ? 1 : 2 * k), 1, 'e^{' + (k === 1 ? '' : k) + 'x^2}', 'exp(' + k + '*x**2)')]), ex([tm(k === 1 ? 1 : 2 * k, 1, 'e^{' + (k === 1 ? '' : k) + 'x^2}', 'exp(' + k + '*x**2)')])],
+    `Замена $t = ${k === 1 ? '' : k}x^2$, $dt = ${2 * k}x\\,dx$ — то, что стоит рядом с экспонентой, и есть $dt$ (с точностью до числа).`, 'ii_p');
+}
+function giCoefNum() {
+  const n = pick([1, 2, 3, 4]), c = (n + 1) * pick([1, 2, 3]);
+  return { kind: 'num', ask: `$\\int ${c}x^{${n}}dx = A\\,x^{${n + 1}} + C$. Найди $A$ (введи число).`, eq: '', ans: c / (n + 1), ansTex: String(c / (n + 1)), why: `Степень $${n} + 1 = ${n + 1}$, делим на неё: $A = \\frac{${c}}{${n + 1}} = ${c / (n + 1)}$.`, topic: 'ii_p', k: 'g|' + Math.random() };
+}
+// --- по частям
+function partsFam() {
+  const t = pick(['xe', 'xe', 'xs', 'xc', 'xln', 'lin']); const k = pick([1, 2, 3, -1, -2]);
+  const e = 'e^{' + kx(k) + '}', ep = 'exp((' + k + ')*x)', s = '\\sin ' + kx(k), sp = 'sin((' + k + ')*x)', c = '\\cos ' + kx(k), cp = 'cos((' + k + ')*x)';
+  if (t === 'xe') return { t, f: { tex: 'x' + e, py: 'x*' + ep }, u: 'x', dv: e + 'dx', du: 'dx', v: ex([tm(1, k, e, ep)]),
+    R: ex([tm(1, k, 'x' + e, 'x*' + ep), tm(-1, k * k, e, ep)]), W: [ex([tm(1, k, 'x' + e, 'x*' + ep), tm(1, k * k, e, ep)]), ex([tm(1, k, 'x' + e, 'x*' + ep)]), ex([tm(1, 1, 'x' + e, 'x*' + ep), tm(-1, 1, e, ep)])],
+    vD: ex([tm(k, 1, e, ep)]).tex, duW: '\\frac{x^2}{2}', body: `$x\\cdot ${ex([tm(1, k, e, ep)]).tex} - \\int ${ex([tm(1, k, e, ep)]).tex}\\,dx$` };
+  if (t === 'xs') return { t, f: { tex: 'x' + s, py: 'x*' + sp }, u: 'x', dv: s + '\\,dx', du: 'dx', v: ex([tm(-1, k, c, cp)]), vD: ex([tm(k, 1, c, cp)]).tex, duW: '\\frac{x^2}{2}',
+    R: ex([tm(-1, k, 'x' + c, 'x*' + cp), tm(1, k * k, s, sp)]), W: [ex([tm(1, k, 'x' + c, 'x*' + cp), tm(1, k * k, s, sp)]), ex([tm(-1, k, 'x' + c, 'x*' + cp), tm(-1, k * k, s, sp)]), ex([tm(-1, k, 'x' + c, 'x*' + cp)])],
+    body: `$x\\cdot\\left(${ex([tm(-1, k, c, cp)]).tex}\\right) - \\int\\left(${ex([tm(-1, k, c, cp)]).tex}\\right)dx$` };
+  if (t === 'xc') return { t, f: { tex: 'x' + c, py: 'x*' + cp }, u: 'x', dv: c + '\\,dx', du: 'dx', v: ex([tm(1, k, s, sp)]), vD: ex([tm(-k, 1, s, sp)]).tex, duW: '\\frac{x^2}{2}',
+    R: ex([tm(1, k, 'x' + s, 'x*' + sp), tm(1, k * k, c, cp)]), W: [ex([tm(1, k, 'x' + s, 'x*' + sp), tm(-1, k * k, c, cp)]), ex([tm(1, k, 'x' + s, 'x*' + sp)]), ex([tm(-1, k, 'x' + s, 'x*' + sp), tm(1, k * k, c, cp)])],
+    body: `$x\\cdot ${ex([tm(1, k, s, sp)]).tex} - \\int ${ex([tm(1, k, s, sp)]).tex}\\,dx$` };
+  if (t === 'xln') { const n = pick([0, 1, 2, 3]); const m = n + 1;
+    return { t, f: { tex: (n ? powT(n) : '') + '\\ln x', py: powP(n) + '*log(x)' }, u: '\\ln x', dv: (n ? powT(n) : '') + '\\,dx', du: '\\frac{dx}{x}', v: ex([tm(1, m, powT(m), powP(m))]), vD: n ? ex([tm(n, 1, powT(n - 1), powP(n - 1))]).tex : '0', duW: 'x\\ln x - x',
+      R: ex([tm(1, m, powT(m) + '\\ln x', powP(m) + '*log(x)'), tm(-1, m * m, powT(m), powP(m))]), W: [ex([tm(1, m, powT(m) + '\\ln x', powP(m) + '*log(x)'), tm(1, m * m, powT(m), powP(m))]), ex([tm(1, m, powT(m) + '\\ln x', powP(m) + '*log(x)')]), ex([tm(1, 1, '\\frac{1}{x}', '1/x')])],
+      body: `$${ex([tm(1, m, powT(m), powP(m))]).tex}\\ln x - \\int ${ex([tm(1, m, powT(m), powP(m))]).tex}\\cdot\\frac1x\\,dx$` }; }
+  const a = pick([1, 2, 3]), b = pick([1, -1, 2, 5]); const P = ex([tm(a, 1, 'x', 'x'), tm(b, 1, '', '')]);
+  return { t, f: { tex: '(' + P.tex + ')e^{x}', py: '(' + P.py + ')*exp(x)' }, u: P.tex, dv: 'e^{x}dx', du: (a === 1 ? '' : a) + 'dx', v: { tex: 'e^{x}', py: 'exp(x)' }, vD: 'e^{x} + C', duW: '\\frac{' + a + 'x^2}{2}' + (b < 0 ? ' - ' : ' + ') + Math.abs(b) + 'x',
+    R: { tex: '(' + ex([tm(a, 1, 'x', 'x'), tm(b - a, 1, '', '')]).tex + ')e^{x}', py: '(' + ex([tm(a, 1, 'x', 'x'), tm(b - a, 1, '', '')]).py + ')*exp(x)' },
+    W: [{ tex: '(' + ex([tm(a, 1, 'x', 'x'), tm(b + a, 1, '', '')]).tex + ')e^{x}', py: '(' + ex([tm(a, 1, 'x', 'x'), tm(b + a, 1, '', '')]).py + ')*exp(x)' }, { tex: '(' + P.tex + ')e^{x}', py: '(' + P.py + ')*exp(x)' }, { tex: '\\frac{' + a + 'x^2}{2}e^{x}', py: a + '*x**2/2*exp(x)' }],
+    body: `$(${P.tex})e^{x} - \\int ${a === 1 ? '' : a}e^{x}dx$` };
+}
+function gpFinal() {
+  const F = partsFam();
+  return iQ('Найди интеграл по частям', F.f, F.R, F.W, `$u = ${F.u}$, $dv = ${F.dv}$ → $du = ${F.du}$, $v = ${F.v.tex}$. По формуле $uv - \\int v\\,du$: ${F.body}$ = ${F.R.tex} + C$.`, 'ii_parts');
+}
+function gpDuV() {
+  const F = partsFam(); const right = `$du = ${F.du}$, $v = ${F.v.tex}$`;
+  const wr = [`$du = ${F.du}$, $v = ${F.v.tex} + C$`, `$du = ${F.du}$, $v = ${F.vD}$`, `$du = ${F.duW}$, $v = ${F.v.tex}$`];
+  const ws = []; for (const w of wr) if (w !== right && !ws.includes(w)) ws.push(w);
+  const opts = shuffle([right, ...ws]);
+  return { ask: `По частям: $u = ${F.u}$, $dv = ${F.dv}$. Чему равны $du$ и $v$?`, eq: '\\int ' + F.f.tex + '\\,dx', opts, a: opts.indexOf(right),
+    why: `$du$ — **продифференцировать** $u$, $v$ — **проинтегрировать** $dv$ (без постоянной): $du = ${F.du}$, $v = ${F.v.tex}$. Частые ошибки: дописать $+C$ к $v$, продифференцировать $dv$ вместо интегрирования, проинтегрировать $u$ вместо дифференцирования.`, topic: 'ii_parts', k: 'g|' + Math.random() };
+}
+function gpNum() {
+  const k = pick([2, 3, 4, -2]);
+  return { kind: 'num', ask: `$\\int xe^{${k}x}dx = \\left(A\\,x + B\\right)e^{${k}x} + C$. Найди $B$ (можно дробью).`, eq: '', ans: -1 / (k * k), ansTex: fracT(-1, k * k),
+    why: `$u = x$, $dv = e^{${k}x}dx$ → $du = dx$, $v = \\frac{e^{${k}x}}{${k}}$. $\\frac{x}{${k}}e^{${k}x} - \\int\\frac{e^{${k}x}}{${k}}dx = \\frac{x}{${k}}e^{${k}x} - \\frac{e^{${k}x}}{${k * k}}$. Значит, $A = ${fracT(1, k)}$, $B = ${fracT(-1, k * k)}$.`, topic: 'ii_parts', k: 'g|' + Math.random() };
+}
+// что взять за u (ЛИАТЭ)
+const UQ = [
+  [R`xe^x`, R`u = x,\; dv = e^xdx`, [R`u = e^x,\; dv = x\,dx`, R`u = xe^x,\; dv = dx`], 'А (многочлен $x$) раньше Э (экспонента) — $u = x$. Тогда $du = dx$ — интеграл упрощается.'],
+  [R`x\sin x`, R`u = x,\; dv = \sin x\,dx`, [R`u = \sin x,\; dv = x\,dx`, R`u = x\sin x,\; dv = dx`], 'А раньше Т: $u = x$, $dv = \\sin x\\,dx$.'],
+  [R`x^2\cos x`, R`u = x^2,\; dv = \cos x\,dx`, [R`u = \cos x,\; dv = x^2dx`, R`u = x,\; dv = x\cos x\,dx`], 'А раньше Т: $u = x^2$ (по частям придётся дважды).'],
+  [R`x\ln x`, R`u = \ln x,\; dv = x\,dx`, [R`u = x,\; dv = \ln x\,dx`, R`u = x\ln x,\; dv = dx`], 'Л (логарифм) раньше А: $u = \\ln x$. Логарифм легко дифференцировать ($\\frac1x$), но трудно интегрировать.'],
+  [R`\ln x`, R`u = \ln x,\; dv = dx`, [R`u = 1,\; dv = \ln x\,dx`, R`u = x,\; dv = \frac{dx}x`], 'Один логарифм: $u = \\ln x$, $dv = dx$, $v = x$. Получится $x\\ln x - \\int dx$.'],
+  [R`\arctg x`, R`u = \arctg x,\; dv = dx`, [R`u = 1,\; dv = \arctg x\,dx`, R`u = x,\; dv = \frac{dx}{1 + x^2}`], 'И (обратная тригонометрическая) — в $u$, $dv = dx$.'],
+  [R`x\arctg x`, R`u = \arctg x,\; dv = x\,dx`, [R`u = x,\; dv = \arctg x\,dx`, R`u = x\arctg x,\; dv = dx`], 'И раньше А: $u = \\arctg x$.'],
+  [R`(2x + 1)e^{3x}`, R`u = 2x + 1,\; dv = e^{3x}dx`, [R`u = e^{3x},\; dv = (2x + 1)dx`, R`u = (2x + 1)e^{3x},\; dv = dx`], 'А (многочлен) раньше Э: $u = 2x + 1$, $du = 2dx$.'],
+  [R`x^2\ln x`, R`u = \ln x,\; dv = x^2dx`, [R`u = x^2,\; dv = \ln x\,dx`, R`u = x,\; dv = x\ln x\,dx`], 'Л раньше А: $u = \\ln x$, $dv = x^2dx$, $v = \\frac{x^3}3$.'],
+  [R`xe^{-2x}`, R`u = x,\; dv = e^{-2x}dx`, [R`u = e^{-2x},\; dv = x\,dx`, R`u = -2x,\; dv = e^x dx`], 'А раньше Э: $u = x$, $v = -\\frac12e^{-2x}$.']
+];
+const uQ = (it) => { const opts = shuffle([it[1], ...it[2]].map(wrapT)); return { ask: 'Что взять за $u$ и $dv$?', eq: '\\int ' + it[0] + '\\,dx', opts, a: opts.indexOf(wrapT(it[1])), why: 'Правило ЛИАТЭ: Логарифм, обратные тригонометрИческие, Алгебраические (многочлены), Тригонометрические, Экспонента — что **раньше** в списке, то $u$. ' + it[3], topic: 'ii_parts', k: 'u|' + it[0] }; };
+// --- производные
+function gdTable() {
+  const k = pick([2, 3, 4, -2, 5]), c = pick([1, 2, 3, 5]), t = pick(['pow', 'e', 's', 'c', 'ln', 'sq']);
+  const arg = kx(k), argp = '(' + k + ')*x';
+  if (t === 'pow') { const n = pick([2, 3, 4, 5, -1, -2]); const f = ex([tm(c, 1, 'x^{' + n + '}', 'x**(' + n + ')')]);
+    return dQ('Найди производную', f, ex([tm(c * n, 1, powT(n - 1), powP(n - 1))]), [ex([tm(c, 1, powT(n - 1), powP(n - 1))]), ex([tm(c * n, 1, 'x^{' + n + '}', 'x**(' + n + ')')]), ex([tm(c, n + 1, 'x^{' + (n + 1) + '}', 'x**(' + (n + 1) + ')')])], `$(x^n)' = n\\,x^{n - 1}$: степень выносим вперёд и уменьшаем на 1. Число $${c}$ остаётся множителем.`, 'dd_p'); }
+  if (t === 'e') { const f = ex([tm(c, 1, 'e^{' + arg + '}', 'exp(' + argp + ')')]);
+    return dQ('Найди производную', f, ex([tm(c * k, 1, 'e^{' + arg + '}', 'exp(' + argp + ')')]), [f, ex([tm(c, k, 'e^{' + arg + '}', 'exp(' + argp + ')')]), ex([tm(c * k, 1, 'e^{' + kx(k - 1) + '}', 'exp(' + (k - 1) + '*x)')])], `$(e^{kx})' = k\\,e^{kx}$ — сложная функция: производная внешней ($e^{\\square}$) на производную внутренней ($${arg}$)' = ${k}$.`, 'dd_p'); }
+  if (t === 's') { const f = ex([tm(c, 1, '\\sin ' + arg, 'sin(' + argp + ')')]);
+    return dQ('Найди производную', f, ex([tm(c * k, 1, '\\cos ' + arg, 'cos(' + argp + ')')]), [ex([tm(c, 1, '\\cos ' + arg, 'cos(' + argp + ')')]), ex([tm(-c * k, 1, '\\cos ' + arg, 'cos(' + argp + ')')]), ex([tm(c, k, '\\cos ' + arg, 'cos(' + argp + ')')])], `$(\\sin kx)' = k\\cos kx$ — не забыть множитель $${k}$ от производной $${arg}$.`, 'dd_p'); }
+  if (t === 'c') { const f = ex([tm(c, 1, '\\cos ' + arg, 'cos(' + argp + ')')]);
+    return dQ('Найди производную', f, ex([tm(-c * k, 1, '\\sin ' + arg, 'sin(' + argp + ')')]), [ex([tm(c * k, 1, '\\sin ' + arg, 'sin(' + argp + ')')]), ex([tm(-c, 1, '\\sin ' + arg, 'sin(' + argp + ')')]), ex([tm(c * k, 1, '\\cos ' + arg, 'cos(' + argp + ')')])], `$(\\cos kx)' = -k\\sin kx$: у косинуса производная со знаком минус.`, 'dd_p'); }
+  if (t === 'ln') { const f = ex([tm(c, 1, '\\ln x', 'log(x)')]);
+    return dQ('Найди производную', f, ex([tm(c, 1, '\\frac{1}{x}', '1/x')]), [ex([tm(c, 1, '\\frac{1}{x^2}', '1/x**2')]), ex([tm(c, 1, 'x\\ln x - x', 'x*log(x)-x')]), ex([tm(c, 1, 'e^{x}', 'exp(x)')])], `$(\\ln x)' = \\frac1x$.`, 'dd_p'); }
+  const f = ex([tm(c, 1, '\\sqrt{x}', 'sqrt(x)')]);
+  return dQ('Найди производную', f, ex([tm(c, 2, '\\frac{1}{\\sqrt{x}}', '1/sqrt(x)')]), [ex([tm(c, 1, '\\frac{1}{\\sqrt{x}}', '1/sqrt(x)')]), ex([tm(2 * c, 3, 'x^{\\frac32}', 'x**(3/2)')]), ex([tm(c, 2, '\\sqrt{x}', 'sqrt(x)')])], `$\\sqrt x = x^{1/2}$, $(x^{1/2})' = \\frac12x^{-1/2} = \\frac1{2\\sqrt x}$.`, 'dd_p');
+}
+function gdPoly() {
+  const a = pick([2, 3, -1, 4]), b = pick([-5, 2, 6, -3]), c = pick([1, 7, -2]), n = pick([3, 4]);
+  const f = ex([tm(a, 1, 'x^{' + n + '}', 'x**' + n), tm(b, 1, 'x^2', 'x**2'), tm(c, 1, 'x', 'x'), tm(pick([4, -6, 9]), 1, '', '')]);
+  return dQ('Найди производную', f, ex([tm(a * n, 1, powT(n - 1), powP(n - 1)), tm(2 * b, 1, 'x', 'x'), tm(c, 1, '', '')]),
+    [ex([tm(a * n, 1, powT(n - 1), powP(n - 1)), tm(2 * b, 1, 'x', 'x'), tm(c, 1, '', ''), tm(3, 1, '', '')]), ex([tm(a, 1, powT(n - 1), powP(n - 1)), tm(b, 1, 'x', 'x'), tm(c, 1, '', '')]), ex([tm(a * n, 1, powT(n - 1), powP(n - 1)), tm(2 * b, 1, 'x', 'x')])],
+    `Производная суммы — сумма производных. $(x^n)' = nx^{n - 1}$, $(cx)' = c$, производная числа — $0$.`, 'dd_p');
+}
+function gdNum() {
+  const a = pick([1, 2, 3, -1]), b = pick([-4, 1, 5, 2]), c = pick([0, 3, -7]), x0 = pick([-2, -1, 1, 2, 3]);
+  const f = ex([tm(a, 1, 'x^2', 'x**2'), tm(b, 1, 'x', 'x'), tm(c, 1, '', '')]);
+  return { kind: 'num', ask: `Найди $f'(${x0})$ (введи число).`, eq: 'f(x) = ' + f.tex, ans: 2 * a * x0 + b, ansTex: String(2 * a * x0 + b), why: `$f'(x) = ${ex([tm(2 * a, 1, 'x', 'x'), tm(b, 1, '', '')]).tex}$, подставляем $x = ${x0}$: $${2 * a}\\cdot(${x0}) + (${b}) = ${2 * a * x0 + b}$.`, topic: 'dd_p', k: 'g|' + Math.random(), chk: { kind: 'dnum', f: f.py, x0, v: 2 * a * x0 + b } };
+}
+function gdRule() {
+  const t = pick(['prod', 'prod', 'chain', 'chain', 'quot']);
+  if (t === 'prod') { const k = pick([1, 2, 3, -1]), n = pick([1, 2, 3]); const e = 'e^{' + kx(k) + '}', ep = 'exp((' + k + ')*x)';
+    const f = { tex: powT(n) + e, py: powP(n) + '*' + ep };
+    const R = { tex: '(' + ex([tm(n, 1, powT(n - 1), powP(n - 1)), tm(k, 1, powT(n), powP(n))]).tex + ')' + e, py: '(' + ex([tm(n, 1, powT(n - 1), powP(n - 1)), tm(k, 1, powT(n), powP(n))]).py + ')*' + ep };
+    const W = [{ tex: n + (n - 1 ? powT(n - 1) : '') + (k === 1 ? '' : '\\cdot' + k) + e, py: n + '*' + powP(n - 1) + '*' + k + '*' + ep }, { tex: (n === 1 ? '' : n) + powT(n - 1) + e, py: n + '*' + powP(n - 1) + '*' + ep }, { tex: '(' + ex([tm(n, 1, powT(n - 1), powP(n - 1)), tm(-k, 1, powT(n), powP(n))]).tex + ')' + e, py: '(' + ex([tm(n, 1, powT(n - 1), powP(n - 1)), tm(-k, 1, powT(n), powP(n))]).py + ')*' + ep }];
+    return dQ('Найди производную (правило произведения)', f, R, W, `$(uv)' = u'v + uv'$: $u = ${powT(n)}$, $u' = ${ex([tm(n, 1, powT(n - 1), powP(n - 1))]).tex}$; $v = ${e}$, $v' = ${ex([tm(k, 1, e, ep)]).tex}$. Сумма: $${ex([tm(n, 1, powT(n - 1), powP(n - 1))]).tex}${e} ${k < 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k)}${powT(n)}${e}$. **Ошибка — перемножить производные**: $(uv)' \\ne u'v'$.`, 'dd_r'); }
+  if (t === 'chain') { const v = pick(['pow', 'sin', 'ln', 'exp']); const a = pick([2, 3]), b = pick([1, -1, 5]), n = pick([3, 4, 5]);
+    if (v === 'pow') { const inT = ex([tm(a, 1, 'x', 'x'), tm(b, 1, '', '')]); const f = { tex: '(' + inT.tex + ')^{' + n + '}', py: '(' + inT.py + ')**' + n };
+      return dQ('Найди производную (сложная функция)', f, ex([tm(n * a, 1, '(' + inT.tex + ')^{' + (n - 1) + '}', '(' + inT.py + ')**' + (n - 1))]), [ex([tm(n, 1, '(' + inT.tex + ')^{' + (n - 1) + '}', '(' + inT.py + ')**' + (n - 1))]), ex([tm(n * a, 1, '(' + inT.tex + ')^{' + n + '}', '(' + inT.py + ')**' + n)]), ex([tm(a, 1, '(' + inT.tex + ')^{' + (n - 1) + '}', '(' + inT.py + ')**' + (n - 1))])],
+        `Внешняя функция — степень: $${n}(\\ldots)^{${n - 1}}$; умножаем на производную внутренней $(${inT.tex})' = ${a}$: итого множитель $${n * a}$.`, 'dd_r'); }
+    if (v === 'sin') { const f = { tex: '\\sin(x^2 ' + (b < 0 ? '-' : '+') + ' ' + Math.abs(b) + ')', py: 'sin(x**2 + (' + b + '))' };
+      const inn = 'x^2 ' + (b < 0 ? '-' : '+') + ' ' + Math.abs(b), innp = 'x**2 + (' + b + ')';
+      return dQ('Найди производную (сложная функция)', f, ex([tm(2, 1, 'x\\cos(' + inn + ')', 'x*cos(' + innp + ')')]), [ex([tm(1, 1, '\\cos(' + inn + ')', 'cos(' + innp + ')')]), ex([tm(1, 1, '\\cos 2x', 'cos(2*x)')]), ex([tm(-2, 1, 'x\\cos(' + inn + ')', 'x*cos(' + innp + ')')])],
+        `$(\\sin\\square)' = \\cos\\square\\cdot\\square'$, а $(${inn})' = 2x$.`, 'dd_r'); }
+    if (v === 'ln') { const c2 = pick([1, 4, 9]); const f = { tex: '\\ln(x^2 + ' + c2 + ')', py: 'log(x**2 + ' + c2 + ')' };
+      return dQ('Найди производную (сложная функция)', f, { tex: '\\frac{2x}{x^2 + ' + c2 + '}', py: '2*x/(x**2 + ' + c2 + ')' }, [{ tex: '\\frac{1}{x^2 + ' + c2 + '}', py: '1/(x**2 + ' + c2 + ')' }, { tex: '\\frac{1}{2x}', py: '1/(2*x)' }, { tex: '\\frac{x}{x^2 + ' + c2 + '}', py: 'x/(x**2 + ' + c2 + ')' }],
+        `$(\\ln\\square)' = \\frac{\\square'}{\\square}$: производная внутренней $2x$ — в числитель.`, 'dd_r'); }
+    const f = { tex: 'e^{x^2}', py: 'exp(x**2)' };
+    return dQ('Найди производную (сложная функция)', f, { tex: '2xe^{x^2}', py: '2*x*exp(x**2)' }, [{ tex: 'e^{x^2}', py: 'exp(x**2)' }, { tex: 'x^2e^{x^2 - 1}', py: 'x**2*exp(x**2-1)' }, { tex: 'e^{2x}', py: 'exp(2*x)' }], `$(e^\\square)' = e^\\square\\cdot\\square'$, $(x^2)' = 2x$.`, 'dd_r'); }
+  const a = pick([1, 2, 3]), b = pick([1, -2, 4]), c = pick([1, 2]), d = pick([3, -1, 5]); if (a * d - b * c === 0) return gdRule();
+  const num = ex([tm(a, 1, 'x', 'x'), tm(b, 1, '', '')]), den = ex([tm(c, 1, 'x', 'x'), tm(d, 1, '', '')]);
+  const f = { tex: '\\frac{' + num.tex + '}{' + den.tex + '}', py: '(' + num.py + ')/(' + den.py + ')' };
+  const D = a * d - b * c;
+  return dQ('Найди производную (правило частного)', f, { tex: '\\frac{' + D + '}{(' + den.tex + ')^2}', py: '(' + D + ')/(' + den.py + ')**2' }, [{ tex: '\\frac{' + (-D) + '}{(' + den.tex + ')^2}', py: '(' + (-D) + ')/(' + den.py + ')**2' }, { tex: '\\frac{' + a + '}{' + c + '}', py: '(' + a + ')/(' + c + ')' }, { tex: '\\frac{' + D + '}{' + den.tex + '}', py: '(' + D + ')/(' + den.py + ')' }],
+    `$\\left(\\frac uv\\right)' = \\frac{u'v - uv'}{v^2}$: $u' = ${a}$, $v' = ${c}$: $\\frac{${a}(${den.tex}) - ${c}(${num.tex})}{(${den.tex})^2} = \\frac{${D}}{(${den.tex})^2}$.`, 'dd_r');
+}
+// статические вопросы теории
+const ITH = [
+  ['Что такое первообразная функции $f(x)$?', [R`Функция $F(x)$, у которой $F'(x) = f(x)$`, R`Производная функции $f(x)$`, R`Значение $f(0)$`, R`Функция $F$, у которой $F(x) = f'(x)$`], R`Первообразная — функция, производная которой равна данной. Для $2x$ первообразная $x^2$: $(x^2)' = 2x$.`, 'ii_t'],
+  ['Зачем в ответе пишут $+C$?', [R`Производная числа равна нулю, поэтому первообразных бесконечно много`, R`Так короче`, R`$C$ — это значение функции в нуле`, R`Только для красоты`], R`$(x^2 + 5)' = (x^2 - 3)' = 2x$ — все они первообразные. $+C$ описывает их все сразу.`, 'ii_t'],
+  ['Как проверить, что интеграл взят верно?', [R`Продифференцировать ответ — должна получиться функция под интегралом`, R`Проинтегрировать ответ ещё раз`, R`Подставить $x = 0$`, R`Проверить никак нельзя`], R`Интегрирование и дифференцирование — обратные действия.`, 'ii_t'],
+  ['$\\int\\big(f(x) + g(x)\\big)dx = ?$', [R`$\int f\,dx + \int g\,dx$`, R`$\int f\,dx\cdot\int g\,dx$`, R`$f + g$`, R`$\frac{(f + g)^2}2$`], R`Интеграл суммы — сумма интегралов.`, 'ii_t'],
+  ['$\\int 5f(x)\\,dx = ?$', [R`$5\int f(x)\,dx$`, R`$\int5\,dx\cdot\int f\,dx$`, R`$5 + \int f\,dx$`, R`$\frac15\int f\,dx$`], R`Число выносится за знак интеграла.`, 'ii_t'],
+  ['Можно ли интеграл произведения посчитать как произведение интегралов?', [R`Нет: $\int fg\,dx \ne \int f\,dx\cdot\int g\,dx$, для произведения есть «по частям»`, R`Да, всегда`, R`Да, если обе функции — многочлены`, R`Да, если добавить $C$`], R`Проверка: $\int x\cdot x\,dx = \frac{x^3}3$, а $\int x\,dx\cdot\int x\,dx = \frac{x^4}4$ — не равны.`, 'ii_t'],
+  ['$\\int\\frac{dx}x = ?$', [R`$\ln|x| + C$`, R`$\frac{x^0}0 + C$`, R`$-\frac1{x^2} + C$`, R`$\frac{x^2}2 + C$`], R`Формула степени не работает при $n = -1$ (делили бы на ноль). Отдельная табличная формула: $\ln|x|$.`, 'ii_t'],
+  ['$\\int\\sin x\\,dx = ?$', [R`$-\cos x + C$`, R`$\cos x + C$`, R`$-\sin x + C$`, R`$\sin x\cos x + C$`], R`$(-\cos x)' = \sin x$. Знак минус — частая ловушка.`, 'ii_t'],
+  ['$\\int\\cos x\\,dx = ?$', [R`$\sin x + C$`, R`$-\sin x + C$`, R`$\cos x + C$`, R`$-\cos x + C$`], R`$(\sin x)' = \cos x$.`, 'ii_t'],
+  ['$\\int\\frac{dx}{\\cos^2x} = ?$', [R`$\tg x + C$`, R`$-\ctg x + C$`, R`$\frac1{\cos x} + C$`, R`$\ln|\cos x| + C$`], R`$(\tg x)' = \frac1{\cos^2x}$.`, 'ii_t'],
+  ['$\\int e^x\\,dx = ?$', [R`$e^x + C$`, R`$xe^{x - 1} + C$`, R`$\frac{e^{x + 1}}{x + 1} + C$`, R`$e^x\ln x + C$`], R`Экспонента при интегрировании не меняется. Формула степени к ней **не** применяется.`, 'ii_t'],
+  ['Что такое производная функции (по смыслу)?', [R`Скорость изменения функции; наклон касательной к графику`, R`Площадь под графиком`, R`Значение функции в нуле`, R`Обратная функция`], R`Производная показывает, как быстро меняется функция. Площадь под графиком — это интеграл.`, 'dd_t'],
+  ["$(C)' = ?$ ($C$ — число)", [R`$0$`, R`$C$`, R`$1$`, R`$Cx$`], R`Число не меняется — скорость его изменения ноль.`, 'dd_t'],
+  ["$(x^n)' = ?$", [R`$nx^{n - 1}$`, R`$\frac{x^{n + 1}}{n + 1}$`, R`$x^{n - 1}$`, R`$nx^n$`], R`Степень — вперёд множителем, в показателе на 1 меньше. $\frac{x^{n + 1}}{n + 1}$ — это интеграл, не путать.`, 'dd_t'],
+  ["$(\\cos x)' = ?$", [R`$-\sin x$`, R`$\sin x$`, R`$-\cos x$`, R`$\cos x$`], R`У косинуса производная со знаком минус.`, 'dd_t'],
+  ["$(\\ln x)' = ?$", [R`$\frac1x$`, R`$x\ln x - x$`, R`$\frac1{x^2}$`, R`$e^x$`], R`$(\ln x)' = \frac1x$; $x\ln x - x$ — это интеграл от $\ln x$.`, 'dd_t'],
+  ["$(e^x)' = ?$", [R`$e^x$`, R`$xe^{x - 1}$`, R`$e^{x - 1}$`, R`$\ln x$`], R`Экспонента при дифференцировании не меняется.`, 'dd_t'],
+  ["$(\\tg x)' = ?$", [R`$\frac1{\cos^2x}$`, R`$-\frac1{\sin^2x}$`, R`$\ctg x$`, R`$\frac1{\cos x}$`], R`Табличная производная.`, 'dd_t'],
+  ["$(\\arctg x)' = ?$", [R`$\frac1{1 + x^2}$`, R`$\frac1{\sqrt{1 - x^2}}$`, R`$\frac1{\cos^2x}$`, R`$-\frac1{1 + x^2}$`], R`Табличная производная.`, 'dd_t'],
+  ["$(uv)' = ?$", [R`$u'v + uv'$`, R`$u'v'$`, R`$u'v - uv'$`, R`$\frac{u'}{v'}$`], R`Правило произведения: по очереди дифференцируем каждый множитель и складываем.`, 'dd_r'],
+  ["$\\left(\\frac uv\\right)' = ?$", [R`$\frac{u'v - uv'}{v^2}$`, R`$\frac{u'}{v'}$`, R`$\frac{u'v + uv'}{v^2}$`, R`$\frac{uv' - u'v}{v^2}$`], R`Правило частного: в числителе сначала $u'v$, потом минус $uv'$; в знаменателе $v^2$.`, 'dd_r'],
+  ["$\\big(f(g(x))\\big)' = ?$", [R`$f'(g(x))\cdot g'(x)$`, R`$f'(x)\cdot g'(x)$`, R`$f'(g'(x))$`, R`$f(g'(x))$`], R`Сложная функция: производная внешней (внутренняя остаётся как есть) умножить на производную внутренней.`, 'dd_r']
+];
+const ithQ = (t) => { const opts = shuffle(t[1]); return { ask: t[0], eq: '', opts, a: opts.indexOf(t[1][0]), why: t[2], topic: t[3], k: 'ith|' + t[0] }; };
+const ITAB = [[R`x^n\;(n \ne -1)`, R`\frac{x^{n + 1}}{n + 1}`], [R`\frac1x`, R`\ln|x|`], [R`e^x`, R`e^x`], [R`\sin x`, R`-\cos x`], [R`\cos x`, R`\sin x`], [R`\frac1{\cos^2x}`, R`\tg x`], [R`\frac1{\sin^2x}`, R`-\ctg x`], [R`\frac1{1 + x^2}`, R`\arctg x`], [R`\frac1{\sqrt{1 - x^2}}`, R`\arcsin x`], [R`a^x`, R`\frac{a^x}{\ln a}`], [R`e^{kx}`, R`\frac1ke^{kx}`], [R`\frac1{x + a}`, R`\ln|x + a|`]];
+const DTAB = [[R`x^n`, R`nx^{n - 1}`], [R`\ln x`, R`\frac1x`], [R`e^x`, R`e^x`], [R`\sin x`, R`\cos x`], [R`\cos x`, R`-\sin x`], [R`\tg x`, R`\frac1{\cos^2x}`], [R`\ctg x`, R`-\frac1{\sin^2x}`], [R`\arctg x`, R`\frac1{1 + x^2}`], [R`\sqrt x`, R`\frac1{2\sqrt x}`], [R`a^x`, R`a^x\ln a`], [R`\arcsin x`, R`\frac1{\sqrt{1 - x^2}}`]];
+function gMatchTab(tab, ask, topic) { const p = shuffle(tab).slice(0, 4); return { kind: 'match', ask, pairs: p.map((x) => ['$' + x[0] + '$', '$' + x[1] + '$']), why: 'Это табличные формулы — их нужно знать наизусть. Таблица есть в шпаргалке сбоку.', topic, k: 'g|' + Math.random() }; }
+const ITF = [
+  [R`$\int x^n dx = \frac{x^{n + 1}}{n + 1} + C$ при $n \ne -1$.`, true, R`Формула степени. При $n = -1$ — $\ln|x|$.`, 'ii_t'],
+  [R`$\int\cos x\,dx = -\sin x + C$.`, false, R`$\int\cos x\,dx = \sin x + C$; минус — у $\int\sin x$.`, 'ii_t'],
+  [R`$\int\sin 3x\,dx = -\frac13\cos 3x + C$.`, true, R`Делим на число внутри: $-\frac{\cos 3x}3$.`, 'ii_p'],
+  [R`$\int e^{2x}dx = 2e^{2x} + C$.`, false, R`Делить на 2, а не умножать: $\frac12e^{2x}$. Умножают при дифференцировании.`, 'ii_p'],
+  [R`$\int\frac{2x}{x^2 + 1}dx = \ln(x^2 + 1) + C$.`, true, R`Числитель — производная знаменателя.`, 'ii_p'],
+  [R`В методе по частям $v$ ищут **без** постоянной $C$.`, true, R`Постоянную пишут один раз — в самом конце.`, 'ii_parts'],
+  [R`Для $\int x\ln x\,dx$ берут $u = x$.`, false, R`По ЛИАТЭ логарифм раньше многочлена: $u = \ln x$.`, 'ii_parts'],
+  [R`Формула по частям: $\int u\,dv = uv + \int v\,du$.`, false, R`Минус: $\int u\,dv = uv - \int v\,du$.`, 'ii_parts'],
+  [R`Если после «по частям» новый интеграл стал сложнее, скорее всего $u$ и $dv$ выбраны наоборот.`, true, R`Новый интеграл $\int v\,du$ должен быть проще исходного.`, 'ii_parts'],
+  [R`$\int x^2e^x dx$ берётся по частям дважды.`, true, R`Каждый раз степень $x$ уменьшается на 1.`, 'ii_parts'],
+  [R`$(\sin x)' = -\cos x$.`, false, R`$(\sin x)' = \cos x$; минус — у производной косинуса.`, 'dd_t'],
+  [R`$(e^{3x})' = 3e^{3x}$.`, true, R`Сложная функция: множитель 3 от производной $3x$.`, 'dd_r'],
+  [R`$(uv)' = u'v'$.`, false, R`$(uv)' = u'v + uv'$.`, 'dd_r'],
+  [R`$(x^5)' = 5x^4$.`, true, R`$(x^n)' = nx^{n - 1}$.`, 'dd_t'],
+  [R`$\big(\ln(x^2 + 1)\big)' = \frac1{x^2 + 1}$.`, false, R`Забыли производную внутренней: $\frac{2x}{x^2 + 1}$.`, 'dd_r'],
+  [R`Производная константы равна нулю.`, true, R`Число не меняется.`, 'dd_t']
+];
+const IORD = [
+  ['Интегрирование по частям: расставь шаги', [R`Выбрать $u$ и $dv$ (правило ЛИАТЭ)`, R`Найти $du$ (продифференцировать $u$)`, R`Найти $v$ (проинтегрировать $dv$, без $C$)`, R`Записать $uv - \int v\,du$`, R`Взять новый интеграл $\int v\,du$`, R`Дописать $+C$`], 'ii_parts'],
+  ['Проверка интеграла: расставь шаги', [R`Взять ответ $F(x)$`, R`Найти производную $F'(x)$`, R`Сравнить с функцией под интегралом`], 'ii_t'],
+  ['Производная сложной функции: расставь шаги', [R`Найти внешнюю и внутреннюю функции`, R`Продифференцировать внешнюю, внутреннюю оставить как есть`, R`Найти производную внутренней`, R`Перемножить`], 'dd_r']
+];
+const IBUG = [
+  [R`\int x\cos x\,dx`, [R`$u = x$, $dv = \cos x\,dx$`, R`$du = dx$, $v = \sin x$`, R`$= x\sin x + \int\sin x\,dx$`, R`$= x\sin x - \cos x + C$`], 2, R`В формуле минус: $uv - \int v\,du = x\sin x - \int\sin x\,dx = x\sin x + \cos x + C$.`, 'ii_parts'],
+  [R`\int xe^{2x}dx`, [R`$u = x$, $dv = e^{2x}dx$`, R`$du = dx$, $v = 2e^{2x}$`, R`$= 2xe^{2x} - \int2e^{2x}dx$`], 1, R`$v = \int e^{2x}dx = \frac12e^{2x}$ — делить на 2, а не умножать.`, 'ii_parts'],
+  [R`\int\ln x\,dx`, [R`$u = \ln x$, $dv = dx$`, R`$du = \frac{dx}x$, $v = x$`, R`$= x\ln x - \int x\cdot\frac1x\,dx$`, R`$= x\ln x - x^2 + C$`], 3, R`$\int x\cdot\frac1x\,dx = \int dx = x$. Ответ: $x\ln x - x + C$.`, 'ii_parts'],
+  [R`\int(3x^2 + 2)\,dx`, [R`$= \int3x^2dx + \int2\,dx$`, R`$= 3\cdot\frac{x^3}3 + 2$`, R`$= x^3 + 2 + C$`], 1, R`$\int2\,dx = 2x$, а не $2$.`, 'ii_p'],
+  [R`\int\cos 4x\,dx`, [R`Внутри $4x$ — делим на 4`, R`$= 4\sin 4x + C$`], 1, R`Делить на 4: $\frac14\sin 4x + C$.`, 'ii_p'],
+  [R`(x^2e^x)'`, [R`$u = x^2$, $v = e^x$`, R`$(uv)' = u'v'$`, R`$= 2xe^x$`], 1, R`$(uv)' = u'v + uv' = 2xe^x + x^2e^x$.`, 'dd_r'],
+  [R`\big(\sin(x^2)\big)'`, [R`Внешняя — $\sin$, внутренняя — $x^2$`, R`$= \cos(x^2)$`], 1, R`Не умножили на производную внутренней: $\cos(x^2)\cdot2x$.`, 'dd_r']
+];
+const INT_POOL = (tp) => [
+  ...ITH.filter((t) => t[3] === tp).map((t) => ({ k: 'ith|' + t[0], f: () => ithQ(t) })),
+  ...ITF.filter((t) => t[3] === tp).map((t) => ({ k: 'tf|' + t[0], f: () => tfQ(t) })),
+  ...IORD.filter((o) => o[2] === tp).map((o) => ({ k: 'ord|' + o[0], f: () => ordQ(o) })),
+  ...IBUG.filter((b) => b[4] === tp).map((b) => ({ k: 'bug|' + b[0], f: () => bugQ(b) })),
+  ...(tp === 'ii_parts' ? UQ.map((u) => ({ k: 'u|' + u[0], f: () => uQ(u) })) : []),
+  ...({ ii_t: [() => gMatchTab(ITAB, 'Сопоставь функцию и её интеграл (без $+C$)', 'ii_t')], ii_p: [giPow, giPoly, giTrigExp, giLnAtan, giSubst, giCoefNum], ii_parts: [gpFinal, gpFinal, gpDuV, gpNum],
+       dd_t: [() => gMatchTab(DTAB, 'Сопоставь функцию и её производную', 'dd_t')], dd_p: [gdTable, gdTable, gdPoly, gdNum], dd_r: [gdRule, gdRule, gdRule] }[tp] || []).map((fn) => ({ k: 'g|' + Math.random(), f: fn }))
+];
+function intRound(tp, n) {
+  const st = INT_POOL(tp).filter((x) => !x.k.startsWith('g|')); const gens = INT_POOL(tp).filter((x) => x.k.startsWith('g|'));
+  const nS = Math.min(st.length, Math.round(n * (gens.length ? 0.5 : 1)));
+  return shuffle([...fresh(st, nS), ...Array.from({ length: n - nS }, () => pick(gens).f())]);
+}
+
+// ---------- интенсивы: теория, шпаргалка, экраны ----------
+const tabHtml = (tab, h1, h2) => '<table class="zt"><tr><th>' + h1 + '</th><th>' + h2 + '</th></tr>' + tab.map((r) => '<tr><td>$' + r[0] + '$</td><td>$' + r[1] + '$</td></tr>').join('') + '</table>';
+const INT_TABLE = tabHtml(ITAB, 'Функция $f(x)$', '$\\int f(x)\\,dx$ (без $+C$)');
+const DER_TABLE = tabHtml(DTAB, 'Функция', 'Производная');
+Object.assign(TOPICS, {
+  ii_t: { t: 'Интегралы: теория',
+    s: [R`**Первообразная** функции $f(x)$ — такая функция $F(x)$, что $F'(x) = f(x)$. Для $2x$ первообразная — $x^2$, потому что $(x^2)' = 2x$.`,
+        R`**Неопределённый интеграл** $\int f(x)\,dx = F(x) + C$ — все первообразные сразу. $C$ — любое число: производная числа равна нулю, поэтому $(x^2 + 5)' = 2x$ тоже.`,
+        R`**Проверка:** продифференцируй ответ — должна получиться функция под интегралом. Интегрирование и дифференцирование — обратные действия.`,
+        R`**Свойства:** $\int(f \pm g)\,dx = \int f\,dx \pm \int g\,dx$; $\int kf\,dx = k\int f\,dx$ (число выносится). **Нельзя:** интеграл произведения не равен произведению интегралов — для произведения есть метод «по частям».`,
+        INT_TABLE],
+    ex: R`$\int(3x^2 - 4x + 5)\,dx = 3\cdot\frac{x^3}3 - 4\cdot\frac{x^2}2 + 5x + C = x^3 - 2x^2 + 5x + C$. Проверка: $(x^3 - 2x^2 + 5x)' = 3x^2 - 4x + 5$.`,
+    trap: R`Не забывать $+C$. $\int\frac{dx}x = \ln|x|$, а не по формуле степени. $\int\sin x\,dx = -\cos x$ — с минусом.` },
+  ii_p: { t: 'Интегралы: практика',
+    s: [R`**Порядок действий:** 1) разбить сумму на отдельные интегралы; 2) вынести числа; 3) каждый взять по таблице; 4) дописать $+C$; 5) проверить дифференцированием.`,
+        R`**Если внутри $kx$ — делим на $k$:** $\int e^{kx}dx = \frac1ke^{kx}$, $\int\sin kx\,dx = -\frac1k\cos kx$, $\int\cos kx\,dx = \frac1k\sin kx$, $\int\frac{dx}{kx + b} = \frac1k\ln|kx + b|$.`,
+        R`**Подведение под дифференциал (замена):** если рядом с функцией стоит производная её «внутренности», заменяем внутренность буквой $t$. Частые случаи: $\int\frac{f'(x)}{f(x)}dx = \ln|f(x)| + C$; $\int xe^{x^2}dx = \frac12e^{x^2} + C$ ($t = x^2$, $dt = 2x\,dx$).`,
+        R`**Корни и дроби** переписываем как степени: $\sqrt x = x^{1/2}$, $\frac1{x^2} = x^{-2}$, дальше формула степени.`],
+    ex: R`$\int\frac3{2x + 1}dx = \frac32\ln|2x + 1| + C$; $\int\cos 3x\,dx = \frac13\sin 3x + C$; $\int\frac{2x}{x^2 + 4}dx = \ln(x^2 + 4) + C$.`,
+    trap: R`При интегрировании на $k$ **делят**, при дифференцировании — **умножают**.` },
+  ii_parts: { t: 'Интегрирование по частям',
+    s: [R`**Когда применять:** под интегралом **произведение** функций разного типа: многочлен × $e^x$, многочлен × $\sin$ или $\cos$, многочлен × $\ln x$; а также одиночные $\ln x$, $\arctg x$.`,
+        R`**Формула:** $\int u\,dv = u\cdot v - \int v\,du$.`,
+        R`**Как выбрать $u$ — правило ЛИАТЭ:** **Л**огарифм → обратные тригонометр**И**ческие ($\arctg$, $\arcsin$) → **А**лгебраические (многочлены) → **Т**ригонометрические ($\sin$, $\cos$) → **Э**кспонента. Что стоит **раньше** в этом списке — то $u$. Всё остальное вместе с $dx$ — это $dv$.`,
+        R`**Почему так:** $u$ мы дифференцируем — оно должно упрощаться ($x \to 1$, $\ln x \to \frac1x$). $dv$ мы интегрируем — оно должно легко интегрироваться ($e^x$, $\sin$, $\cos$).`,
+        R`**Шаги:** 1) выбрать $u$ и $dv$; 2) $du$ — продифференцировать $u$, $v$ — проинтегрировать $dv$ (**без** $C$); 3) записать $uv - \int v\,du$; 4) взять новый интеграл — он проще исходного; 5) дописать $+C$; 6) проверить дифференцированием.`,
+        R`**Пример 1.** $\int xe^x\,dx$: $u = x$, $dv = e^xdx$ → $du = dx$, $v = e^x$. $= xe^x - \int e^xdx = xe^x - e^x + C = (x - 1)e^x + C$. Проверка: $\big((x - 1)e^x\big)' = e^x + (x - 1)e^x = xe^x$.`,
+        R`**Пример 2.** $\int x\cos x\,dx$: $u = x$, $dv = \cos x\,dx$ → $du = dx$, $v = \sin x$. $= x\sin x - \int\sin x\,dx = x\sin x + \cos x + C$ (минус на минус дал плюс).`,
+        R`**Пример 3.** $\int\ln x\,dx$: $u = \ln x$, $dv = dx$ → $du = \frac{dx}x$, $v = x$. $= x\ln x - \int x\cdot\frac1x\,dx = x\ln x - x + C$.`,
+        R`**Пример 4.** $\int x\ln x\,dx$: по ЛИАТЭ $u = \ln x$, $dv = x\,dx$ → $du = \frac{dx}x$, $v = \frac{x^2}2$. $= \frac{x^2}2\ln x - \int\frac x2\,dx = \frac{x^2}2\ln x - \frac{x^2}4 + C$.`,
+        R`**Пример 5.** $\int x^2e^xdx$ — по частям **дважды**: $u = x^2$ → $x^2e^x - \int2xe^xdx$; второй интеграл снова по частям ($u = 2x$): $2xe^x - 2e^x$. Итого $(x^2 - 2x + 2)e^x + C$.`],
+    ex: R`Цикл: $\int e^x\sin x\,dx$ — по частям два раза, и исходный интеграл $I$ возвращается: $I = e^x\sin x - e^x\cos x - I$, откуда $I = \frac{e^x(\sin x - \cos x)}2 + C$.`,
+    trap: R`Перед $\int v\,du$ стоит **минус** — его часто теряют. $v$ берётся без $C$. Если новый интеграл получился сложнее — $u$ и $dv$ выбраны наоборот.` },
+  dd_t: { t: 'Производные: теория',
+    s: [R`**Производная** $f'(x)$ показывает, как быстро меняется функция; на графике — наклон касательной. Дифференцирование и интегрирование — обратные действия.`, DER_TABLE,
+        R`**Простые правила:** $(C)' = 0$; $(kf)' = kf'$ — число выносится; $(f \pm g)' = f' \pm g'$.`],
+    ex: R`$(4x^3 - 5x^2 + 7x - 2)' = 12x^2 - 10x + 7$.`,
+    trap: R`$(\cos x)' = -\sin x$ (минус). $(x^n)' = nx^{n - 1}$ — не путать с интегралом $\frac{x^{n + 1}}{n + 1}$.` },
+  dd_p: { t: 'Производные: практика',
+    s: [R`**Порядок:** 1) разбить на слагаемые; 2) вынести числа; 3) каждое — по таблице; 4) число без $x$ даёт $0$.`,
+        R`**Если внутри $kx$ — умножаем на $k$:** $(e^{kx})' = ke^{kx}$, $(\sin kx)' = k\cos kx$, $(\cos kx)' = -k\sin kx$.`,
+        R`**Значение в точке:** сначала найти $f'(x)$, потом подставить число.`],
+    ex: R`$(3e^{2x})' = 6e^{2x}$; $(\sin 5x)' = 5\cos 5x$; $f = x^2 - 4x$, $f'(x) = 2x - 4$, $f'(3) = 2$.`,
+    trap: R`При дифференцировании на $k$ умножают, при интегрировании — делят.` },
+  dd_r: { t: 'Производные: правила',
+    s: [R`**Произведение:** $(uv)' = u'v + uv'$. Пример: $(x^2e^x)' = 2xe^x + x^2e^x$.`,
+        R`**Частное:** $\left(\frac uv\right)' = \frac{u'v - uv'}{v^2}$. Пример: $\left(\frac x{x + 1}\right)' = \frac{1\cdot(x + 1) - x\cdot1}{(x + 1)^2} = \frac1{(x + 1)^2}$.`,
+        R`**Сложная функция:** $\big(f(g(x))\big)' = f'(g(x))\cdot g'(x)$ — производная внешней (внутренняя остаётся как есть), умноженная на производную внутренней. Примеры: $(e^{x^2})' = 2xe^{x^2}$; $\big(\ln(x^2 + 1)\big)' = \frac{2x}{x^2 + 1}$; $\big((2x + 1)^5\big)' = 5(2x + 1)^4\cdot2$.`],
+    ex: R`$\big(\sin(x^2)\big)' = \cos(x^2)\cdot2x$.`,
+    trap: R`$(uv)' \ne u'v'$. В сложной функции не забыть множитель — производную внутренней.` }
+});
+Object.assign(HINT, {
+  ii_t: R`Первообразная — то, что при дифференцировании даёт функцию. Сумма разбивается, число выносится. Таблица — в шпаргалке сбоку.`,
+  ii_p: R`Разбей на слагаемые, вынеси числа, каждое возьми по таблице. Если внутри $kx$ — раздели на $k$. Проверь дифференцированием.`,
+  ii_parts: R`$\int u\,dv = uv - \int v\,du$. $u$ — по ЛИАТЭ (Логарифм, обратные тригонометрИческие, Алгебраические, Тригонометрические, Экспонента — что раньше). $du$ — продифференцировать $u$, $v$ — проинтегрировать $dv$ без $C$.`,
+  dd_t: R`Вспомни таблицу производных — она в шпаргалке сбоку.`,
+  dd_p: R`Разбей на слагаемые, каждое — по таблице. Если внутри $kx$ — умножь на $k$. Число без $x$ даёт $0$.`,
+  dd_r: R`Произведение: $u'v + uv'$. Частное: $\frac{u'v - uv'}{v^2}$. Сложная: производная внешней × производная внутренней.`
+});
+Object.assign(ALGO, {
+  ii_t: ['Таблица интегралов и свойства', [INT_TABLE, R`$\int(f \pm g) = \int f \pm \int g$; $\int kf = k\int f$.`, R`Проверка — продифференцировать ответ. Не забыть $+C$.`]],
+  ii_p: ['Как брать интеграл', [R`Разбить на слагаемые, вынести числа.`, R`Каждое — по таблице.`, R`Внутри $kx$ — разделить на $k$.`, R`$\int\frac{f'}f dx = \ln|f|$; рядом стоит производная внутренности — замена $t$.`, R`$+C$ и проверка дифференцированием.`]],
+  ii_parts: ['По частям', [R`$\int u\,dv = uv - \int v\,du$.`, R`$u$ — по ЛИАТЭ: **Л**огарифм, обратные тригонометр**И**ческие, **А**лгебраические, **Т**ригонометрические, **Э**кспонента (что раньше — то $u$).`, R`$du$ — продифференцировать $u$; $v$ — проинтегрировать $dv$, без $C$.`, R`Записать $uv - \int v\,du$, взять новый интеграл, $+C$.`, R`$x^n$ — по частям $n$ раз; $\ln x$, $\arctg x$ — $dv = dx$.`]],
+  dd_t: ['Таблица производных', [DER_TABLE, R`$(C)' = 0$, $(kf)' = kf'$, $(f \pm g)' = f' \pm g'$.`]],
+  dd_p: ['Как брать производную', [R`Разбить на слагаемые, вынести числа.`, R`Каждое — по таблице; число без $x$ → $0$.`, R`Внутри $kx$ — умножить на $k$.`, R`Значение в точке — сначала $f'(x)$, потом подставить.`]],
+  dd_r: ['Правила дифференцирования', [R`$(uv)' = u'v + uv'$.`, R`$\left(\frac uv\right)' = \frac{u'v - uv'}{v^2}$.`, R`$\big(f(g(x))\big)' = f'(g(x))\cdot g'(x)$.`]]
+});
+const INT_ORDER = ['ii_t', 'ii_p', 'ii_parts'], DER_ORDER = ['dd_t', 'dd_p', 'dd_r'];
+let FAM = null;
+const IBLOCKS = [{ n: 'Интенсив: интегралы', t: INT_ORDER }, { n: 'Интенсив: производные', t: DER_ORDER }];
+const INTENS = {
+  int: { name: 'Интенсив: интегралы', levels: [
+    { n: 'I1', name: 'Теория', sub: 'первообразная, свойства, таблица интегралов', topic: 'ii_t', size: 8 },
+    { n: 'I2', name: 'Практика', sub: 'табличные интегралы, $kx$ внутри, подведение под дифференциал', topic: 'ii_p', size: 10 },
+    { n: 'I3', name: 'Интегрирование по частям', sub: 'урок с примерами, ЛИАТЭ, $du$ и $v$, ответы', topic: 'ii_parts', size: 10 }] },
+  der: { name: 'Интенсив: производные', levels: [
+    { n: 'D1', name: 'Теория', sub: 'смысл производной, таблица, простые правила', topic: 'dd_t', size: 8 },
+    { n: 'D2', name: 'Практика', sub: 'таблица, $kx$ внутри, значение в точке', topic: 'dd_p', size: 10 },
+    { n: 'D3', name: 'Правила', sub: 'произведение, частное, сложная функция', topic: 'dd_r', size: 10 }] }
+};
+function intens(fam) {
+  FAM = fam; CUR = null; const I = INTENS[fam];
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div><div class="hand">отдельно от диффуров</div><h1>${I.name}</h1></div>
+    <p class="foot" style="text-align:left">Три блока. В каждом сначала откроется теория — прочитай её, потом нажми «Начать». Задания с числами каждый раз новые.</p>
+    <div class="path">${I.levels.map((l, i) => `<button class="lvl ${P.stars[l.n] ? 'done' : ''}" data-n="${i + 1}" data-il="${i}"><b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small></button>`).join('')}</div>`;
+  document.getElementById('bk').onclick = home;
+  app.querySelectorAll('[data-il]').forEach((b) => b.onclick = () => introI(fam, +b.dataset.il));
+}
+function intLevel(fam, i) {
+  const l = INTENS[fam].levels[i], nx = INTENS[fam].levels[i + 1];
+  return { n: l.n, name: l.name, custom: () => intRound(l.topic, l.size), nextL: nx ? () => introI(fam, i + 1) : null, back: () => intens(fam) };
+}
+function introI(fam, i) {
+  FAM = fam; const l = INTENS[fam].levels[i];
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← ${INTENS[fam].name}</button></div>
+    <div><div class="hand">блок ${i + 1}</div><h1>${M(l.name)}</h1></div>
+    ${theoryHtml(l.topic, true, 'Теория блока — прочитай перед тренировкой')}
+    <button class="go" id="go">Начать (${l.size} заданий)</button>`;
+  document.getElementById('bk').onclick = () => intens(fam);
+  document.getElementById('go').onclick = () => play(intLevel(fam, i));
 }
 
 const PRAISE = ['Точно!', 'Да, так!', 'Верно!', 'Отлично!', 'Именно!', 'Так держать!'];
@@ -1325,7 +1706,7 @@ const starHtml = (n) => `<span class="stars">${[1, 2, 3].map((i) => `<i class="$
 
 // ---------- главный экран ----------
 function home() {
-  CUR = null;
+  CUR = null; FAM = null;
   const done = LEVELS.filter((l) => (P.stars[l.n] || 0) > 0).length;
   const next = LEVELS.find((l) => !(P.stars[l.n] > 0));
   app.innerHTML = `
@@ -1338,6 +1719,10 @@ function home() {
     <button class="lvl theory" id="th"><b>Что я знаю и где пробелы</b><small>${(() => { const w = weakList(); return w.length ? 'путаешься: ' + w.slice(0, 3).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, мои ошибки по блокам'; })()}</small><span class="stars">${weakList().length ? '<i class="on">!</i>' : ''}</span></button>
     <button class="lvl theory" id="faq"><b>Мои вопросы и разборы</b><small>ответы на то, что ты спрашивала, по темам</small><span class="stars"></span></button>
     <button class="bolt" id="bolt"><span class="big">60</span><span><b>Молния</b><small>за минуту узнать вид у как можно большего числа уравнений · рекорд ${P.best}</small></span></button>
+    <p class="ftop">Интенсивы — отдельно от диффуров</p>
+    <button class="lvl theory" id="iint"><b>Интенсив: интегралы</b><small>теория · практика · по частям</small>${starHtml(Math.min(3, ['I1', 'I2', 'I3'].filter((k) => P.stars[k]).length))}</button>
+    <button class="lvl theory" id="ider"><b>Интенсив: производные</b><small>теория · практика · правила</small>${starHtml(Math.min(3, ['D1', 'D2', 'D3'].filter((k) => P.stars[k]).length))}</button>
+    <p class="ftop">Дифференциальные уравнения — уровни</p>
     <div class="path">${LEVELS.map((l) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
         <b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
@@ -1347,6 +1732,8 @@ function home() {
   document.getElementById('bolt').onclick = bolt;
   document.getElementById('th').onclick = topics;
   document.getElementById('faq').onclick = faqScreen;
+  document.getElementById('iint').onclick = () => intens('int');
+  document.getElementById('ider').onclick = () => intens('der');
 }
 
 function intro(L) {
