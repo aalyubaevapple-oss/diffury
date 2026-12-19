@@ -123,6 +123,10 @@ math { font-size: 1.12em; }
 .err p { margin: 4px 0; } .err .eq { font-size: 1rem; }
 .eh { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: var(--muted); }
 .err .chip { color: var(--bad); border-color: var(--bad); } .err.fx .chip { color: var(--good); border-color: var(--good); }
+.faq { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq ol { margin: 8px 0 2px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 0.93rem; }
+.ftop { margin: 4px 0 0; font-size: 0.8rem; color: var(--pen); text-transform: uppercase; letter-spacing: 0.04em; }
 .tlabel { margin: 0 0 4px; font-size: 0.78rem; color: var(--pen); text-transform: uppercase; letter-spacing: 0.04em; }
 .tlabel b { text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
 .hint .th { margin-top: 8px; }
@@ -153,7 +157,7 @@ math { font-size: 1.12em; }
 
 <script>
 const R = String.raw;
-const APP_VERSION = '2026-12-19-172127';
+const APP_VERSION = '2026-12-19-173426';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -634,6 +638,7 @@ function topic(tp) {
     <div><div class="hand">${s.n ? 'верно ' + s.ok + ' из ' + s.n + ' · ' + STLABEL[s.st] : 'тема'}</div><h1>${M(T.t)}</h1></div>
     ${s.st === 'bad' || s.st === 'mid' ? `<p class="warn">В этой теме ты пока путаешься — прочитай объяснение ниже, оно специально простое.</p>` : ''}
     ${theoryHtml(tp, true)}
+    ${FAQ.some((f) => f[0] === tp) ? `<p class="ftop">Мои вопросы по теме</p>${faqHtml(FAQ.filter((f) => f[0] === tp))}` : ''}
     ${(() => { const o = errsOf([tp]).filter((e) => !e.fixed); return o.length ? `<details class="el" open><summary>Мои ошибки в этой теме (${o.length})</summary>${o.map(errHtml).join('')}</details><button class="ghost" id="re">Перерешать эти ошибки</button>` : ''; })()}
     <button class="go" id="tr">Потренировать эту тему (6 вопросов)</button>`;
   document.getElementById('bk').onclick = topics;
@@ -701,6 +706,9 @@ const DXDY = [
     [R`Потерян минус при переносе через «=».`, R`Дробь перевёрнута — это $\frac{dx}{dy}$.`, R`На скобку $(x^2 + 1)$ нужно делить, а не умножать.`]]
 ];
 BANK[2].push(...DXDY);
+BANK[2].push(['$\\ln|v| = -\\ln|x|$. Чему равно $v$?', R`$v' + \frac vx = 0$`, [R`$v = \frac1x$`, R`$v = -x$`, R`$v = x$`, R`$v = -\frac1x$`], R`Минус перед логарифмом — это множитель $-1$, его заносим в степень: $-\ln|x| = \ln|x|^{-1} = \ln\frac1{|x|}$. Логарифмы равны — равны и числа под ними: $v = \frac1x$.`, 'integ',
+  [R`Минус перед логарифмом не переходит в знак числа: $-\ln|x| = \ln\frac1{|x|}$, а не $\ln(-x)$.`, R`Минус потерян: $-\ln|x|$ — это не $\ln|x|$.`, R`Минус уходит в степень ($x^{-1}$), а не в знак: $-\ln|x| = \ln\frac1{|x|}$.`],
+  R`Вспомни правило $k\ln a = \ln a^k$ и примени его с $k = -1$.`]);
 TOPICS.dxdy = { t: R`Как обращаться с $dx$ и $dy$`,
   s: [R`$\frac{dy}{dx}$ — это и есть $y'$. С $dx$ и $dy$ можно обращаться **как с обычными множителями**: переносить, умножать и делить на них обе части.`,
       R`**Чтобы получить $\frac{dy}{dx}$:** 1) все слагаемые с $dy$ — в одну сторону, с $dx$ — в другую (при переносе через «=» знак меняется); 2) делим обе части на $dx$ — рядом с $dy$ появляется $\frac{dy}{dx}$; 3) делим на всё, что стоит множителем рядом с $\frac{dy}{dx}$.`,
@@ -715,7 +723,7 @@ TORDER.unshift('dxdy');
 const ALGO = {
   vid: ['Как узнать вид', [R`Выразить $y'$.`, R`Разделяются переменные ($f(x)\cdot g(y)$)? → разделяющиеся.`, R`$x$ и $y$ везде парой $ax + by$? → замена $z = ax + by$.`, R`Все слагаемые одной степени (всё через $\frac yx$)? → однородное; дробь линейных выражений со свободными числами → приводящееся к однородному.`, R`$y$, $y'$ в первой степени → линейное; справа ещё $y^n$ → Бернулли; линейно по $x$ → «переворот».`, R`$M\,dx + N\,dy = 0$ и $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$ → полные дифференциалы.`, R`2-й порядок: линейное с числами → характеристическое; иначе — какой буквы нет.`]],
   dxdy: ['dx и dy', [R`Слагаемые с $dy$ — в одну сторону, с $dx$ — в другую (при переносе знак меняется).`, R`Разделить обе части на $dx$ — появится $\frac{dy}{dx} = y'$.`, R`Разделить на множитель рядом с $\frac{dy}{dx}$.`]],
-  integ: ['Интегралы', [R`$\int\frac{dx}x = \ln|x|$; $\int\frac{dx}{1 - x} = -\ln|1 - x|$.`, R`$\int\frac{f'}f\,dx = \ln|f|$; $\int\frac{x\,dx}{x^2 + a^2} = \frac12\ln(x^2 + a^2)$.`, R`$\int\frac{dx}{x^2 + a^2} = \frac1a\arctg\frac xa$; $\int e^{kx}dx = \frac1ke^{kx}$.`, R`$\int\tg x\,dx = -\ln|\cos x|$; $\int\ctg x\,dx = \ln|\sin x|$.`, R`Дробь с произведением внизу — разложить: $\frac1{y(y - 1)} = \frac1{y - 1} - \frac1y$.`]],
+  integ: ['Интегралы', [R`$k\ln a = \ln a^k$: $-\ln|x| = \ln\frac1{|x|}$, $2\ln|x| = \ln x^2$.`, R`$\int\frac{dx}x = \ln|x|$; $\int\frac{dx}{1 - x} = -\ln|1 - x|$.`, R`$\int\frac{f'}f\,dx = \ln|f|$; $\int\frac{x\,dx}{x^2 + a^2} = \frac12\ln(x^2 + a^2)$.`, R`$\int\frac{dx}{x^2 + a^2} = \frac1a\arctg\frac xa$; $\int e^{kx}dx = \frac1ke^{kx}$.`, R`$\int\tg x\,dx = -\ln|\cos x|$; $\int\ctg x\,dx = \ln|\sin x|$.`, R`Дробь с произведением внизу — разложить: $\frac1{y(y - 1)} = \frac1{y - 1} - \frac1y$.`]],
   sep: ['Разделяющиеся', [R`$y' = \frac{dy}{dx}$.`, R`$y$ с $dy$ — влево, $x$ с $dx$ — вправо (делением).`, R`Интегрировать обе части, $C$ одна (удобно $\ln|C|$).`, R`Проверить потерянные $y = \text{const}$ (на что делили).`]],
   fab: ['Замена z = ax + by', [R`$z = ax + by$, $z = z(x)$.`, R`$z' = a + by'$, отсюда $y' = \frac{z' - a}b$.`, R`Подставить — разделяющиеся для $z$.`, R`Вернуть $z = ax + by$.`]],
   hom: ['Однородное', [R`Замена $z = \frac yx$: $y = zx$, $y' = z'x + z$.`, R`$z$ слева и справа сокращается.`, R`Разделить переменные: $\frac{dz}{f(z) - z} = \frac{dx}x$, интегрировать.`, R`Вернуть $z = \frac yx$; проверить корни $f(z) - z = 0$.`]],
@@ -809,6 +817,68 @@ function hintFor(q) {
   return HINT[q.topic] || '';
 }
 
+
+// ---------- мои вопросы: разборы по темам ----------
+const FAQ = [
+  ['integ', R`Почему из $\ln|v| = -\ln|x|$ получается $v = \frac1x$?`, [
+    R`Правило: число перед логарифмом можно занести в степень: $k\ln a = \ln a^k$.`,
+    R`Минус — это множитель $-1$: $-\ln|x| = (-1)\cdot\ln|x| = \ln|x|^{-1} = \ln\frac1{|x|}$.`,
+    R`Получаем $\ln|v| = \ln\frac1{|x|}$. Если логарифмы равны, равны и числа под ними: $|v| = \frac1{|x|}$, берём $v = \frac1x$.`,
+    R`Так же: $2\ln|x| = \ln x^2$; $-2\ln|x - 1| = \ln\frac1{(x - 1)^2}$; $\frac12\ln|x^2 - 1| = \ln\sqrt{|x^2 - 1|}$.`]],
+  ['integ', R`Как взять $\int\frac{2\,dy}{1 - y^2}$?`, [
+    R`Разложить знаменатель: $1 - y^2 = (1 - y)(1 + y)$.`,
+    R`Разбить дробь на две: $\frac2{(1 - y)(1 + y)} = \frac1{1 - y} + \frac1{1 + y}$ (проверка — сложить обратно).`,
+    R`$\int\frac{dy}{1 + y} = \ln|1 + y|$; $\int\frac{dy}{1 - y} = -\ln|1 - y|$ — минус, потому что перед $y$ стоит минус.`,
+    R`Итого $\ln|1 + y| - \ln|1 - y| = \ln\left|\frac{1 + y}{1 - y}\right|$.`]],
+  ['dxdy', R`Как из записи с $dx$ и $dy$ получить дробь $\frac{dy}{dx}$?`, [
+    R`С $dx$ и $dy$ обращаемся как с множителями.`,
+    R`Слагаемые с $dy$ — в одну сторону, с $dx$ — в другую (при переносе через «=» знак меняется).`,
+    R`Делим обе части на $dx$ — появляется $\frac{dy}{dx}$.`,
+    R`Делим на то, что стоит рядом с $\frac{dy}{dx}$.`,
+    R`Пример: $(x + y^2)\,dy = y\,dx$ → $(x + y^2)\frac{dy}{dx} = y$ → $\frac{dy}{dx} = \frac y{x + y^2}$.`]],
+  ['linx', R`Что такое «переворот»?`, [
+    R`Обычно неизвестная функция — $y(x)$, производная $\frac{dy}{dx}$. «Перевернуть» — считать неизвестной $x(y)$ и писать $\frac{dx}{dy}$. Это просто перевёрнутая дробь: $\frac{dx}{dy} = 1/y'$.`,
+    R`Зачем: некоторые уравнения «кривые» для $y(x)$, но линейные для $x(y)$.`,
+    R`Пример: $(x + y^2)\,dy = y\,dx$ → делим на $y\,dy$: $\frac{dx}{dy} = \frac xy + y$ → $x' - \frac xy = y$ — линейное для $x(y)$.`]],
+  ['ber', R`Чем «метод Бернулли» отличается от «уравнения Бернулли»?`, [
+    R`**Уравнение** Бернулли — это **вид**: $y' + p(x)y = q(x)y^n$.`,
+    R`**Метод** Бернулли — это **способ** решения: $y = u\cdot v$. Им решают и линейные, и уравнения Бернулли.`,
+    R`Уравнение Бернулли методом Бернулли решать правильно — так и надо.`]],
+  ['ber', R`Полное решение $y' + \frac yx = xy^2$ методом $y = uv$`, [
+    R`$y = uv$, $y' = u'v + uv'$: $u'v + u\left(v' + \frac vx\right) = x(uv)^2$.`,
+    R`Скобку в ноль: $v' + \frac vx = 0$ → $\frac{dv}v = -\frac{dx}x$ → $\ln|v| = -\ln|x|$ → $v = \frac1x$.`,
+    R`Остаётся $u'v = xu^2v^2$: $\frac{u'}x = \frac{u^2}x$ → $u' = u^2$ → $\frac{du}{u^2} = dx$ → $-\frac1u = x + C$ → $u = -\frac1{x + C}$.`,
+    R`$y = uv = -\frac1{x(x + C)}$; и $y = 0$ (теряется при делении на $y^2$).`,
+    R`Буквы: в лекции скобку обнуляет $u$, у тебя — $v$. Это только названия, метод тот же.`]],
+  ['ber', R`Что делать с $y = 0$ в уравнении Бернулли?`, [
+    R`Решать уравнение не нужно. Подставить $y = 0$: если равенство верное — это решение.`,
+    R`Проверить, может ли общая формула дать ноль. Если нет — дописать $y = 0$ в ответ отдельно.`]],
+  ['hb', R`Как отличить Бернулли от однородного?`, [
+    R`**Однородное** — смотрим на **степени**: все слагаемые одной степени, всё выражается через $\frac yx$, нет $e^x$, $\sin x$, $\ln x$, свободных чисел.`,
+    R`**Бернулли** — смотрим на **форму**: $y$ стоит только множителем ($y$ и $y^n$), коэффициенты любые от $x$, слагаемого без $y$ нет.`,
+    R`$y^2$ сам по себе ничего не решает: в $\frac{x^2 + y^2}{x^2 - y^2}$ он в сумме с $x^2$ — это однородное.`]],
+  ['fab', R`Что за вид $y' = f(ax + by)$? Был ли он в лекциях и в курсовой?`, [
+    R`В лекции 1: «Уравнения, приводящиеся к уравнениям с разделяющимися переменными путём замены переменных». В курсовой отдельного номера не было.`,
+    R`Признак: $x$ и $y$ везде парой $ax + by$. Замена $z = ax + by$, $z' = a + by'$ — получаются разделяющиеся.`]],
+  ['rhom', R`Что делать, если определитель $a_1b_2 - a_2b_1 = 0$?`, [
+    R`Значит, прямые параллельны, переносить начало координат некуда.`,
+    R`Зато в числителе и знаменателе одна пара: $2x + 2y = 2(x + y)$. Замена $z = x + y$ — вид из лекции 1.`]],
+  ['hom', R`Что спрашивает вопрос «Какая замена?»`, [
+    R`С какой подстановки начинают решение. Вид часто подсказан в скобках.`,
+    R`Однородное → $y = zx$, $y' = z'x + z$; пара $ax + by$ → $z = ax + by$; линейное и Бернулли → $y = uv$; 2-й порядок без $x$ → $y' = p(y)$; без $y$ → $y' = p(x)$.`]]
+];
+function faqHtml(list) {
+  return list.map((f) => `<details class="faq"><summary>${M(f[1])}</summary><ol>${f[2].map((x) => `<li>${M(md(x))}</li>`).join('')}</ol></details>`).join('');
+}
+function faqScreen() {
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div><div class="hand">то, что ты спрашивала</div><h1>Мои вопросы и разборы</h1></div>
+    <p class="foot" style="text-align:left">Ответы на твои вопросы, разложенные по блокам и темам. Новые вопросы буду добавлять сюда же.</p>
+    ${BLOCKS.map((B) => { const l = FAQ.filter((f) => B.t.includes(f[0])); return l.length ? `<section class="blk"><h2>${B.n}</h2>${B.t.filter((t) => l.some((f) => f[0] === t)).map((t) => `<p class="ftop">${M(TOPICS[t].t)}</p>${faqHtml(l.filter((f) => f[0] === t))}`).join('')}</section>` : ''; }).join('')}`;
+  document.getElementById('bk').onclick = home;
+}
+
 const PRAISE = ['Точно!', 'Да, так!', 'Верно!', 'Отлично!', 'Именно!', 'Так держать!'];
 const OOPS = ['Не совсем', 'Почти', 'Мимо'];
 const app = document.getElementById('app');
@@ -828,6 +898,7 @@ function home() {
       <div class="stat"><b>${streak()}</b><span>дней подряд</span></div>
     </div>
     <button class="lvl theory" id="th"><b>Что я знаю и где пробелы</b><small>${(() => { const w = weakList(); return w.length ? 'путаешься: ' + w.slice(0, 3).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, мои ошибки по блокам'; })()}</small><span class="stars">${weakList().length ? '<i class="on">!</i>' : ''}</span></button>
+    <button class="lvl theory" id="faq"><b>Мои вопросы и разборы</b><small>ответы на то, что ты спрашивала, по темам</small><span class="stars"></span></button>
     <button class="bolt" id="bolt"><span class="big">60</span><span><b>Молния</b><small>за минуту узнать вид у как можно большего числа уравнений · рекорд ${P.best}</small></span></button>
     <div class="path">${LEVELS.map((l) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
@@ -837,6 +908,7 @@ function home() {
   app.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => intro(LEVELS[b.dataset.l - 1]));
   document.getElementById('bolt').onclick = bolt;
   document.getElementById('th').onclick = topics;
+  document.getElementById('faq').onclick = faqScreen;
 }
 
 function intro(L) {
