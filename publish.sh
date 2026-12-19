@@ -1,0 +1,8 @@
+#!/bin/bash
+# Выложить тренажёр: igra.html → index.html (с новой версией для автообновления) → GitHub Pages.
+set -e; cd "$(dirname "$0")"; F=/home/vibe/Work/Claudie/.src/du_zashchita/igra.html
+V=$(date +%Y-%m-%d-%H%M%S)
+{ printf '<!doctype html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'; sed -n '1,/^<\/style>/p' $F; printf '</head>\n<body>\n'; sed -n '/^<\/style>/,$p' $F | tail -n +2; printf '</body>\n</html>\n'; } | sed "s/const APP_VERSION = '[^']*'/const APP_VERSION = '$V'/" > index.html
+git add index.html publish.sh && git -c user.name="aalyubaevapple-oss" -c user.email="aalyubaevapple-oss@users.noreply.github.com" commit -qm "${1:-Обновление}"
+gh auth switch -u aalyubaevapple-oss >/dev/null; git push -q || true; gh auth switch -u Lumba228 >/dev/null
+for i in $(seq 1 20); do curl -s "https://aalyubaevapple-oss.github.io/diffury/?x=$RANDOM" | grep -q "$V" && { echo "live $V"; exit 0; }; sleep 10; done; echo "не дождалась"
