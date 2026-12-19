@@ -115,6 +115,14 @@ math { font-size: 1.12em; }
 .th p { margin: 8px 0 0; line-height: 1.6; }
 .exm { padding-top: 6px; border-top: 1px dashed var(--line); }
 .trap { color: var(--bad); }
+.blk { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; border-top: 2px solid var(--margin); }
+.bsum { margin: 0; font-size: 0.92rem; color: var(--muted); }
+.el { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.el summary { cursor: pointer; font-weight: 600; color: var(--pen); }
+.err { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; font-size: 0.92rem; }
+.err p { margin: 4px 0; } .err .eq { font-size: 1rem; }
+.eh { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: var(--muted); }
+.err .chip { color: var(--bad); border-color: var(--bad); } .err.fx .chip { color: var(--good); border-color: var(--good); }
 .why p { margin: 0 0 8px; } .why p:last-child { margin: 0; }
 .tlink { display: flex; flex-direction: column; gap: 6px; }
 .warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bad-bg); border: 1px solid var(--bad); }
@@ -150,15 +158,15 @@ const GROUP = { 1: ['sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'full', '
 // [группа, верный вид, уравнение, почему именно этот вид (на этом уравнении), {неверный вид: почему не он}]
 const TI = [
   [1, 'sep', R`$xy' + y = y^2$`, R`Выразим $y'$: $y' = \frac1x\cdot(y^2 - y)$ — множитель только с $x$ умножить на множитель только с $y$. Первый шаг: $\frac{dy}{y^2 - y} = \frac{dx}x$.`,
-    { hom: R`Однородное — когда все слагаемые одной степени. Здесь в $y' = \frac{y^2 - y}x$ есть $y^2$ (вторая степень) и $y$ (первая) — степени разные.`, lin: R`В линейном $y$ только в первой степени, а здесь есть $y^2$.`, full: R`Запишем $(y - y^2)\,dx + x\,dy = 0$: $\frac{\partial P}{\partial y} = 1 - 2y$, $\frac{\partial Q}{\partial x} = 1$ — не равны.` }],
+    { hom: R`Однородное — когда все слагаемые одной степени. Здесь в $y' = \frac{y^2 - y}x$ есть $y^2$ (вторая степень) и $y$ (первая) — степени разные.`, lin: R`В линейном $y$ только в первой степени, а здесь есть $y^2$.`, full: R`Запишем $(y - y^2)\,dx + x\,dy = 0$: $\frac{\partial M}{\partial y} = 1 - 2y$, $\frac{\partial N}{\partial x} = 1$ — не равны.` }],
   [1, 'sep', R`$2xy' + y^2 = 1$`, R`$y' = \frac1{2x}\cdot(1 - y^2)$ — произведение «только $x$» на «только $y$». Первый шаг: $\frac{2\,dy}{1 - y^2} = \frac{dx}x$.`,
     { lin: R`Есть $y^2$ — в линейном $y$ только в первой степени.`, ber: R`В Бернулли есть $y$ в первой степени и справа $y^n$: $y' + p(x)y = q(x)y^n$. Здесь $y$ в первой степени нет, зато есть свободное $1$.`, hom: R`Степени разные: $y^2$ — вторая, $1$ — нулевая.` }],
   [1, 'sep', R`$(1 - x^2)\,dy + xy\,dx = 0$`, R`$y' = \frac{x}{x^2 - 1}\cdot y$ — множитель с $x$ на $y$. Первый шаг: $\frac{dy}y = \frac{x\,dx}{x^2 - 1}$.`,
-    { hom: R`В скобке $1 - x^2$ слагаемые разной степени ($0$ и $2$) — однородности нет.`, full: R`$P = xy$ (при $dx$), $Q = 1 - x^2$ (при $dy$): $\frac{\partial P}{\partial y} = x$, $\frac{\partial Q}{\partial x} = -2x$ — не равны.`, ber: R`Справа нет $y^n$ — Бернулли тут нет.` }],
+    { hom: R`В скобке $1 - x^2$ слагаемые разной степени ($0$ и $2$) — однородности нет.`, full: R`$M = xy$ (при $dx$), $N = 1 - x^2$ (при $dy$): $\frac{\partial M}{\partial y} = x$, $\frac{\partial N}{\partial x} = -2x$ — не равны.`, ber: R`Справа нет $y^n$ — Бернулли тут нет.` }],
   [1, 'sep', R`$y' = e^{x + y}$`, R`$e^{x + y} = e^x\cdot e^y$ — произведение. Первый шаг: $e^{-y}dy = e^x dx$. (Можно и заменой $z = x + y$, но разделение проще.)`,
     { hom: R`Однородное — если справа функция от $\frac yx$. $e^{x + y}$ через $\frac yx$ не выражается.`, lin: R`$y$ стоит в показателе экспоненты — это не первая степень, не линейное.`, ber: R`$y$ внутри $e^{y}$ — это не $y^n$, Бернулли не подходит.` }],
   [1, 'sep', R`$x^2y' - 2xy = 3y$`, R`Соберём: $x^2y' = y(2x + 3)$, $y' = y\cdot\frac{2x + 3}{x^2}$ — произведение. Первый шаг: $\frac{dy}y = \frac{2x + 3}{x^2}dx$.`,
-    { hom: R`Слагаемые разной степени: $x^2y'$ и $2xy$ — вторая, а $3y$ — первая. Одно «лишнее» слагаемое — и однородности нет.`, ber: R`Справа нет $y^n$ с $n \ne 1$.`, full: R`$-(2xy + 3y)\,dx + x^2dy = 0$: $\frac{\partial P}{\partial y} = -2x - 3$, $\frac{\partial Q}{\partial x} = 2x$ — не равны.` }],
+    { hom: R`Слагаемые разной степени: $x^2y'$ и $2xy$ — вторая, а $3y$ — первая. Одно «лишнее» слагаемое — и однородности нет.`, ber: R`Справа нет $y^n$ с $n \ne 1$.`, full: R`$-(2xy + 3y)\,dx + x^2dy = 0$: $\frac{\partial M}{\partial y} = -2x - 3$, $\frac{\partial N}{\partial x} = 2x$ — не равны.` }],
   [1, 'fab', R`$y' = (x + y)^2$`, R`$x$ и $y$ стоят только в паре $x + y$. Замена $z = x + y$, $z' = 1 + y'$, то есть $y' = z' - 1$.`,
     { hom: R`Чтобы было однородное, справа должна быть функция от $\frac yx$. А $(x + y)^2 = x^2\left(1 + \frac yx\right)^2$ — лишний множитель $x^2$.`, sep: R`$(x + y)^2 = x^2 + 2xy + y^2$ — сумма, на «только $x$» × «только $y$» не раскладывается.`, ber: R`Раскроем: $y' = x^2 + 2xy + y^2$. Есть свободное $x^2$ без $y$ — в Бернулли такого не бывает.` }],
   [1, 'fab', R`$y' = \cos(x - y)$`, R`$x$ и $y$ только в паре $x - y$. Замена $z = x - y$, $z' = 1 - y'$, $y' = 1 - z'$.`,
@@ -168,7 +176,7 @@ const TI = [
   [1, 'hom', R`$x^2y' = y(x + y)$`, R`$y' = \frac{xy + y^2}{x^2}$ — все слагаемые второй степени. Делим на $x^2$: $y' = \frac yx + \left(\frac yx\right)^2$. Замена $y = zx$. (Это уравнение — ещё и Бернулли.)`,
     { sep: R`$y' = \frac yx + \frac{y^2}{x^2}$ — сумма, на произведение «только $x$» × «только $y$» не раскладывается.`, lin: R`Есть $y^2$ — не линейное.`, fab: R`Одной пары $ax + by + c$ нет: есть $xy$, $y^2$, $x^2$.` }],
   [1, 'hom', R`$(x^2 + y^2)\,dx - 2xy\,dy = 0$`, R`$x^2$, $y^2$, $xy$ — все второй степени. $y' = \frac{x^2 + y^2}{2xy} = \frac{1 + z^2}{2z}$, где $z = \frac yx$.`,
-    { full: R`$P = x^2 + y^2$, $Q = -2xy$: $\frac{\partial P}{\partial y} = 2y$, $\frac{\partial Q}{\partial x} = -2y$ — знаки разные, не равны.`, sep: R`$x^2 + y^2$ — сумма, переменные не разделить.`, lin: R`Есть $y^2$ и деление на $y$ — не линейное.` }],
+    { full: R`$M = x^2 + y^2$, $N = -2xy$: $\frac{\partial M}{\partial y} = 2y$, $\frac{\partial N}{\partial x} = -2y$ — знаки разные, не равны.`, sep: R`$x^2 + y^2$ — сумма, переменные не разделить.`, lin: R`Есть $y^2$ и деление на $y$ — не линейное.` }],
   [1, 'hom', R`$y' = \frac yx + \sin\frac yx$`, R`Справа функция только от $\frac yx$. Замена $z = \frac yx$: $z'x + z = z + \sin z$.`,
     { lin: R`$\sin\frac yx$ — $y$ внутри синуса, не линейное.`, sep: R`Сумма $\frac yx + \sin\frac yx$ на произведение не раскладывается.`, fab: R`Внутри не сумма $ax + by + c$, а отношение $\frac yx$.` }],
   [1, 'hom', R`$xy' = y + \sqrt{x^2 - y^2}$`, R`Делим на $x$: $y' = \frac yx + \sqrt{1 - \left(\frac yx\right)^2}$ — функция от $\frac yx$. Замена $y = zx$.`,
@@ -176,13 +184,13 @@ const TI = [
   [1, 'rhom', R`$y' = \frac{x + y - 2}{x - y + 4}$`, R`Дробь из двух линейных выражений со свободными числами $-2$ и $4$. Определитель $\begin{vmatrix}1 & 1\\ 1 & -1\end{vmatrix} = -2 \ne 0$. Переносим начало в $(-1;\,3)$.`,
     { hom: R`Мешают свободные числа $-2$ и $4$: у них степень $0$, а у $x$, $y$ — $1$. Сначала сдвиг начала координат, и только потом однородное.`, fab: R`Числитель и знаменатель — разные пары ($x + y$ и $x - y$), одной буквой $z$ их не заменить.`, lin: R`$y$ стоит в знаменателе — не линейное.` }],
   [1, 'rhom', R`$(2x - y + 1)\,dx + (x + y - 4)\,dy = 0$`, R`$y' = -\frac{2x - y + 1}{x + y - 4}$ — дробь из линейных выражений со свободными числами. Определитель $\begin{vmatrix}2 & -1\\ 1 & 1\end{vmatrix} = 3 \ne 0$.`,
-    { full: R`$P = 2x - y + 1$, $Q = x + y - 4$: $\frac{\partial P}{\partial y} = -1$, $\frac{\partial Q}{\partial x} = 1$ — не равны.`, hom: R`Свободные числа $1$ и $-4$ мешают — сначала перенос начала координат.`, sep: R`В скобках $x$ и $y$ складываются — переменные не разделить.` }],
-  [1, 'lin', R`$y' + \frac yx = 3x$`, R`$y$ и $y'$ в первой степени, при $y$ стоит $\frac1x$, справа только $x$: $p = \frac1x$, $q = 3x$. Решаем $y = uv$.`,
+    { full: R`$M = 2x - y + 1$, $N = x + y - 4$: $\frac{\partial M}{\partial y} = -1$, $\frac{\partial N}{\partial x} = 1$ — не равны.`, hom: R`Свободные числа $1$ и $-4$ мешают — сначала перенос начала координат.`, sep: R`В скобках $x$ и $y$ складываются — переменные не разделить.` }],
+  [1, 'lin', R`$y' + \frac yx = 3x$`, R`$y$ и $y'$ в первой степени, при $y$ стоит $\frac1x$, справа только $x$: $p = \frac1x$, $q = 3x$. По лекции решаем вариацией постоянной (или $y = uv$).`,
     { ber: R`Справа нет $y$ в степени — только $3x$. Это обычное линейное.`, hom: R`$y'$ и $\frac yx$ зависят только от $\frac yx$, а $3x$ — нет. Оно и мешает.`, sep: R`$y' = 3x - \frac yx$ — разность, на произведение не раскладывается.` }],
-  [1, 'lin', R`$y' + 2xy = xe^{-x^2}$`, R`$y$, $y'$ в первой степени: $p = 2x$, $q = xe^{-x^2}$. Решаем $y = uv$.`,
-    { sep: R`$y' = x(e^{-x^2} - 2y)$ — во второй скобке и $x$, и $y$, разделить нельзя.`, ber: R`Справа нет $y$ — только функция от $x$.`, full: R`$(2xy - xe^{-x^2})\,dx + dy = 0$: $\frac{\partial P}{\partial y} = 2x$, $\frac{\partial Q}{\partial x} = 0$ — не равны.` }],
+  [1, 'lin', R`$y' + 2xy = xe^{-x^2}$`, R`$y$, $y'$ в первой степени: $p = 2x$, $q = xe^{-x^2}$. Решаем вариацией постоянной.`,
+    { sep: R`$y' = x(e^{-x^2} - 2y)$ — во второй скобке и $x$, и $y$, разделить нельзя.`, ber: R`Справа нет $y$ — только функция от $x$.`, full: R`$(2xy - xe^{-x^2})\,dx + dy = 0$: $\frac{\partial M}{\partial y} = 2x$, $\frac{\partial N}{\partial x} = 0$ — не равны.` }],
   [1, 'lin', R`$y\sin x + y'\cos x = 1$`, R`Делим на $\cos x$: $y' + y\tg x = \frac1{\cos x}$ — $y$, $y'$ в первой степени.`,
-    { sep: R`$y' = \frac{1 - y\sin x}{\cos x}$ — в числителе $1 - y\sin x$, переменные не разделить.`, full: R`$(y\sin x - 1)\,dx + \cos x\,dy = 0$: $\frac{\partial P}{\partial y} = \sin x$, $\frac{\partial Q}{\partial x} = -\sin x$ — знаки разные.`, ber: R`Справа нет $y$ в степени.` }],
+    { sep: R`$y' = \frac{1 - y\sin x}{\cos x}$ — в числителе $1 - y\sin x$, переменные не разделить.`, full: R`$(y\sin x - 1)\,dx + \cos x\,dy = 0$: $\frac{\partial M}{\partial y} = \sin x$, $\frac{\partial N}{\partial x} = -\sin x$ — знаки разные.`, ber: R`Справа нет $y$ в степени.` }],
   [1, 'lin', R`$x(x - 1)y' + 2xy = 1$`, R`Делим на $x(x - 1)$: $y' + \frac2{x - 1}y = \frac1{x(x - 1)}$ — линейное.`,
     { sep: R`$y' = \frac{1 - 2xy}{x(x - 1)}$ — числитель $1 - 2xy$ не раскладывается.`, hom: R`Слагаемые разной степени: $1$ — нулевая, $2xy$ — вторая.`, ber: R`Справа только $1$, $y$ в степени нет.` }],
   [1, 'linx', R`$(x + y^2)\,dy = y\,dx$`, R`Для $y(x)$ мешает $y^2$ рядом с $dy$. Переворачиваем: $\frac{dx}{dy} = \frac xy + y$, то есть $x' - \frac xy = y$ — линейное для $x(y)$.`,
@@ -191,24 +199,24 @@ const TI = [
     { lin: R`Для $y(x)$: $y^2$ в знаменателе — не линейное.`, sep: R`$\frac1{x - y^2}$ не раскладывается на произведение.`, fab: R`В знаменателе $x - y^2$ — это не линейная пара $ax + by$: $y$ в квадрате.` }],
   [1, 'linx', R`$(x + 2y^3)y' = y$`, R`$\frac{dx}{dy} = \frac xy + 2y^2$, то есть $x' - \frac xy = 2y^2$ — линейное для $x(y)$.`,
     { ber: R`Для $y(x)$: $y' = \frac y{x + 2y^3}$ — $y^3$ в знаменателе вместе с $x$, это не вид $y' + py = qy^n$.`, lin: R`Для $y(x)$ не линейное из-за $y^3$.`, hom: R`$x$ и $y^3$ — разные степени.` }],
-  [1, 'ber', R`$y' + \frac yx = xy^2$`, R`Слева как в линейном ($y' + \frac yx$), справа $y^2$ — Бернулли, $n = 2$. Решаем $y = uv$.`,
+  [1, 'ber', R`$y' + \frac yx = xy^2$`, R`Слева как в линейном ($y' + \frac yx$), справа $y^2$ — Бернулли, $n = 2$. Замена $z = y^{-1}$ или $y = uv$.`,
     { lin: R`Мешает $y^2$ справа — в линейном $y$ только в первой степени.`, sep: R`$y' = y\left(xy - \frac1x\right)$ — во второй скобке и $x$, и $y$.`, hom: R`$xy^2$ — третьей степени, а $\frac yx$ — нулевой.` }],
   [1, 'ber', R`$y' - y = e^x\sqrt y$`, R`Справа $\sqrt y = y^{1/2}$ — Бернулли, $n = \frac12$.`,
     { lin: R`$\sqrt y$ — $y$ не в первой степени.`, sep: R`$y' = y + e^x\sqrt y$ — сумма, не разделить.`, fab: R`Нет пары $ax + by + c$: $e^x$ и $\sqrt y$ стоят отдельно.` }],
   [1, 'ber', R`$(2xy^2 - y)\,dx + x\,dy = 0$`, R`Делим на $x\,dx$: $y' = \frac yx - 2y^2$, то есть $y' - \frac yx = -2y^2$. Слева как в линейном, справа $y^2$ — Бернулли, $n = 2$.`,
-    { hom: R`Посчитаем степени: $2xy^2$ — третья ($x^1y^2$), $y$ — первая, $x\,dy$ — первая. Степени разные — не однородное.`, fab: R`Одной пары $ax + by + c$ нет: есть $xy^2$, $y$, $x$.`, full: R`$P = 2xy^2 - y$, $Q = x$: $\frac{\partial P}{\partial y} = 4xy - 1$, $\frac{\partial Q}{\partial x} = 1$ — не равны.` }],
+    { hom: R`Посчитаем степени: $2xy^2$ — третья ($x^1y^2$), $y$ — первая, $x\,dy$ — первая. Степени разные — не однородное.`, fab: R`Одной пары $ax + by + c$ нет: есть $xy^2$, $y$, $x$.`, full: R`$M = 2xy^2 - y$, $N = x$: $\frac{\partial M}{\partial y} = 4xy - 1$, $\frac{\partial N}{\partial x} = 1$ — не равны.` }],
   [1, 'ber', R`$xy' + y = y^2\ln x$`, R`Делим на $x$: $y' + \frac yx = \frac{\ln x}x\,y^2$ — Бернулли, $n = 2$.`,
     { lin: R`$y^2$ справа — не линейное.`, sep: R`$y' = \frac{y(y\ln x - 1)}x$ — скобка $y\ln x - 1$ смешивает $x$ и $y$.`, hom: R`$\ln x$ — не степень, функции от $\frac yx$ не получается.` }],
-  [1, 'full', R`$(2xy + \cos x)\,dx + (x^2 - 3y^2)\,dy = 0$`, R`$P = 2xy + \cos x$, $Q = x^2 - 3y^2$: $\frac{\partial P}{\partial y} = 2x = \frac{\partial Q}{\partial x}$. Ищем $U = x^2y + \sin x + \varphi(y)$.`,
+  [1, 'full', R`$(2xy + \cos x)\,dx + (x^2 - 3y^2)\,dy = 0$`, R`$M = 2xy + \cos x$, $N = x^2 - 3y^2$: $\frac{\partial M}{\partial y} = 2x = \frac{\partial N}{\partial x}$. Ищем $F = x^2y + \sin x + \varphi(y)$.`,
     { hom: R`$\cos x$ — не степенная функция, степени разные.`, sep: R`$2xy + \cos x$ — сумма, не разделить.`, lin: R`Для $y(x)$: $y' = -\frac{2xy + \cos x}{x^2 - 3y^2}$ — $y^2$ в знаменателе, не линейное.` }],
-  [1, 'full', R`$(3x^2y^2 + 7)\,dx + 2x^3y\,dy = 0$`, R`$\frac{\partial P}{\partial y} = 6x^2y$, $\frac{\partial Q}{\partial x} = 6x^2y$ — равны. $U = x^3y^2 + 7x$.`,
+  [1, 'full', R`$(3x^2y^2 + 7)\,dx + 2x^3y\,dy = 0$`, R`$\frac{\partial M}{\partial y} = 6x^2y$, $\frac{\partial N}{\partial x} = 6x^2y$ — равны. $F = x^3y^2 + 7x$.`,
     { hom: R`Степени разные: $3x^2y^2$ — четвёртая, $7$ — нулевая.`, sep: R`$3x^2y^2 + 7$ — сумма, переменные не разделить.`, lin: R`$y^2$ и $y$ в знаменателе — не линейное.` }],
-  [1, 'full', R`$(\sin x + y)\,dy + (y\cos x - x^2)\,dx = 0$`, R`При $dx$: $P = y\cos x - x^2$, при $dy$: $Q = \sin x + y$. $\frac{\partial P}{\partial y} = \cos x = \frac{\partial Q}{\partial x}$.`,
+  [1, 'full', R`$(\sin x + y)\,dy + (y\cos x - x^2)\,dx = 0$`, R`При $dx$: $M = y\cos x - x^2$, при $dy$: $N = \sin x + y$. $\frac{\partial M}{\partial y} = \cos x = \frac{\partial N}{\partial x}$.`,
     { lin: R`Для $y(x)$: $y' = \frac{x^2 - y\cos x}{\sin x + y}$ — $y$ в знаменателе, не линейное.`, sep: R`$\sin x + y$ — сумма, не разделить.`, hom: R`$\sin x$, $\cos x$ — не степени, однородности нет.` }],
   [1, 'clr', R`$y = xy' + (y')^2$`, R`$y'$ в квадрате, вид $y = xy' + \psi(y')$ — Клеро. Общее решение: $y' \to C$, $y = Cx + C^2$.`,
     { lin: R`$(y')^2$ — $y'$ во второй степени, не линейное.`, sep: R`$y'$ из квадратного уравнения выражать неудобно, и разделения не будет. Это вид Клеро.`, ber: R`В Бернулли $y'$ в первой степени, здесь $(y')^2$.` }],
   [1, 'clr', R`$y = xy' - \ln y'$`, R`Вид $y = xy' + \psi(y')$, где $\psi(p) = -\ln p$ — уравнение Клеро.`,
-    { lin: R`$\ln y'$ — $y'$ внутри логарифма, не линейное.`, sep: R`$y'$ из такого уравнения явно не выражается.`, full: R`Здесь нет записи $P\,dx + Q\,dy = 0$: $y'$ стоит под логарифмом.` }],
+    { lin: R`$\ln y'$ — $y'$ внутри логарифма, не линейное.`, sep: R`$y'$ из такого уравнения явно не выражается.`, full: R`Здесь нет записи $M\,dx + N\,dy = 0$: $y'$ стоит под логарифмом.` }],
   [2, 'dn', R`$y'' = xe^x$`, R`Слева только старшая производная $y''$, справа только $x$ — интегрируем два раза.`,
     { nox: R`$x$ здесь есть ($xe^x$).`, lodu: R`Справа $xe^x$, а не $0$ — уравнение не однородное.`, lag: R`Лагранж здесь лишний: достаточно дважды проинтегрировать.` }],
   [2, 'dn', R`$y''' = \sin x$`, R`Слева только $y'''$, справа только $x$ — интегрируем три раза (три постоянные).`,
@@ -269,10 +277,11 @@ const BANK = {
     ['Какая замена?', R`$x^2y' = y(x + y)$ (однородное)`, [R`$y = zx$, $y' = z'x + z$`, R`$z = x + y$`, R`$y = uv$`, R`$y' = p(y)$`], R`Однородное — всегда $z = \frac yx$. Не забыть «$+z$» в производной.`],
     ['После замены $y = zx$ уравнение $y\' = \\frac{x^2 + y^2}{2xy}$ станет…', '', [R`$z'x = \frac{1 - z^2}{2z}$`, R`$z'x = \frac{1 + z^2}{2z}$`, R`$z' = \frac{1 - z^2}{2z}$`, R`$z'x + z = 1 + z^2$`], R`$z'x + z = \frac{1 + z^2}{2z}$, переносим $z$: $\frac{1 + z^2 - 2z^2}{2z} = \frac{1 - z^2}{2z}$.`],
     ['Замена $z = x + y$. Чему равно $y\'$?', R`$y' = (x + y)^2$`, [R`$z' - 1$`, R`$z' + 1$`, R`$z'$`, R`$1 - z'$`], R`$z' = 1 + y'$, значит, $y' = z' - 1$.`],
-    ['Метод $y = uv$. Чему равно $v$?', R`$y' + \frac yx = 3x$`, [R`$v = \frac1x$`, R`$v = x$`, R`$v = e^x$`, R`$v = \frac1x + C$`], R`$v' + \frac vx = 0$, $\frac{dv}v = -\frac{dx}x$, $v = \frac1x$. Постоянную в $v$ не пишем.`],
+    ['Метод Бернулли $y = uv$ (как в лекции). Чему равно $u$?', R`$y' + \frac yx = 3x$`, [R`$u = \frac1x$`, R`$u = x$`, R`$u = e^x$`, R`$u = \frac1x + C$`], R`По лекции $u$ находим из $u' + \frac ux = 0$: $\frac{du}u = -\frac{dx}x$, $u = \frac1x$. Постоянную в $u$ не пишем — она появится в $v$.`],
+    ['Вариация постоянной (как в лекции). Однородное дало $y = \\frac Cx$. Что дальше?', R`$y' + \frac yx = 3x$`, [R`Считаем $C = C(x)$ и подставляем $y = \frac{C(x)}x$ в исходное`, R`Подставляем $x = 1$ и находим $C$`, R`Сразу пишем ответ $y = \frac Cx + 3x$`, R`Делим уравнение на $C$`], R`Постоянная становится функцией. После подстановки останется $\frac{C'}x = 3x$, $C = x^3 + C_1$, $y = x^2 + \frac{C_1}x$.`],
     ['Что делать с $y = 0$?', R`$y' + \frac yx = xy^2$ (Бернулли)`, [R`Это решение, дописать в ответ отдельно`, R`Это не решение`, R`Оно уже входит в общее при $C = 0$`, R`Проверять не нужно`], R`При делении на $y^2$ теряется $y = 0$. Подставляем: $0 = 0$ — решение, а в формулу $-\frac1{x(x + C)}$ оно не входит.`],
     ['Центр для переноса начала координат:', R`$y' = \frac{x + y - 2}{x - y + 4}$`, [R`$(-1;\,3)$`, R`$(1;\,-3)$`, R`$(2;\,-4)$`, R`$(3;\,-1)$`], R`$x + y = 2$, $x - y = -4$. Складываем: $2x = -2$, $x_0 = -1$, $y_0 = 3$.`],
-    ['Чему равно $U = \\int P\\,dx$?', R`$(2xy + \cos x)\,dx + (x^2 - 3y^2)\,dy = 0$`, [R`$x^2y + \sin x + \varphi(y)$`, R`$x^2y + \sin x + C$`, R`$2y + \varphi(x)$`, R`$x^2y - \sin x + \varphi(y)$`], R`Интегрируем по $x$, $y$ — число. Вместо постоянной — $\varphi(y)$, её найдём из $U'_y = Q$.`],
+    ['Чему равно $F = \\int M\\,dx$?', R`$(2xy + \cos x)\,dx + (x^2 - 3y^2)\,dy = 0$`, [R`$x^2y + \sin x + \varphi(y)$`, R`$x^2y + \sin x + C$`, R`$2y + \varphi(x)$`, R`$x^2y - \sin x + \varphi(y)$`], R`Интегрируем по $x$, $y$ — число. Вместо постоянной — $\varphi(y)$, её найдём из $U'_y = Q$.`],
     ['Чему равен интеграл?', R`$\int\frac{dy}{1 - y}$`, [R`$-\ln|1 - y|$`, R`$\ln|1 - y|$`, R`$\ln|1 + y|$`, R`$-\frac1{(1 - y)^2}$`], R`Перед $y$ минус, поэтому по формуле $\frac1a\ln|ax + b|$ с $a = -1$ выходит минус перед логарифмом.`],
     ['Чему равен интеграл?', R`$\int\frac{2\,dy}{1 - y^2}$`, [R`$\ln\left|\frac{1 + y}{1 - y}\right|$`, R`$2\ln|1 - y^2|$`, R`$\ln|1 - y^2|$`, R`$2\arctg y$`], R`$\frac2{1 - y^2} = \frac1{1 - y} + \frac1{1 + y}$, интегралы: $-\ln|1 - y| + \ln|1 + y|$.`],
     ['Чему равен интеграл?', R`$\int\frac{dy}{y^2 - y}$`, [R`$\ln\left|\frac{y - 1}y\right|$`, R`$\ln|y^2 - y|$`, R`$\ln\left|\frac y{y - 1}\right|$`, R`$\frac1{y^2 - y}$`], R`$\frac1{y(y - 1)} = \frac1{y - 1} - \frac1y$.`],
@@ -358,9 +367,9 @@ function bankQ(b) {
 
 const LEVELS = [
   { n: 1, name: 'Узнай вид: первый порядок', sub: 'разделяющиеся, однородные, линейные…',
-    rule: [R`Выразите $y'$ и задавайте вопросы по порядку: разделяются ли переменные → одно выражение $ax + by + c$ → все слагаемые одной степени → линейное ($y$, $y'$ в первой степени) → есть $y^n$ (Бернулли) → $P_y' = Q_x'$.`],
+    rule: [R`Выразите $y'$ и задавайте вопросы по порядку: разделяются ли переменные → одно выражение $ax + by + c$ → все слагаемые одной степени → линейное ($y$, $y'$ в первой степени) → есть $y^n$ (Бернулли) → $M_y' = N_x'$.`],
     make: () => shuffle(TI.filter((t) => t[0] === 1)).slice(0, 8).map(typeQ) },
-  { n: 2, name: 'Первый ход', sub: 'какая замена, как взять интеграл', rule: [R`Однородное — $y = zx$. Линейное и Бернулли — $y = uv$, $v$ без $C$. Полные — $U = \int P\,dx + \varphi(y)$. После деления — проверить потерянные решения.`], bank: 2 },
+  { n: 2, name: 'Первый ход', sub: 'какая замена, как взять интеграл', rule: [R`Однородное — $y = zx$. Линейное — вариация постоянной (или $y = uv$, $u$ без $C$). Бернулли — $z = y^{1-n}$ или $y = uv$. Полные — $F = \int M\,dx + \varphi(y)$. После деления — проверить потерянные решения.`], bank: 2 },
   { n: 3, name: 'Понижение порядка', sub: R`нет $y$ или нет $x$`, rule: [R`Нет $y$ — $y' = p(x)$, $y'' = p'$. Нет $x$ — $y' = p(y)$, $y'' = p\frac{dp}{dy}$. Линейное с числами — понижать не надо.`], bank: 3, types: 2 },
   { n: 4, name: 'Характеристическое уравнение', sub: R`корни → $y_{\text{о.о.}}$`, rule: [R`Разные $k$: $C_1e^{k_1x} + C_2e^{k_2x}$. Двойной: $(C_1 + C_2x)e^{kx}$. Комплексные $\alpha \pm i\beta$: $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`], bank: 4 },
   { n: 5, name: 'Метод подбора', sub: R`$\chi$, $r$ и проект`, rule: [R`$\chi = \alpha + i\beta$. $r$ — сколько раз $\chi$ среди корней. Проект: $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$, косинус и синус — оба.`], bank: 5 },
@@ -383,7 +392,7 @@ function makeRound(L) {
 
 // ---------- прогресс (только в этом браузере) ----------
 const KEY = 'du-igra-v1';
-let P = { stars: {}, xp: 0, best: 0, days: [], topics: {} };
+let P = { stars: {}, xp: 0, best: 0, days: [], topics: {}, err: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) P = Object.assign(P, s); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -407,7 +416,7 @@ BANK[7].push(
   ['Подбор для системы, $\\chi$ — корень кратности $s$. Что меняется?', '', [R`Степень многочленов повышаем на $s$`, R`Умножаем только первую строку на $t^s$`, R`Ничего`, R`Берём $s = 0$`], R`В системе (в отличие от одного уравнения) берут многочлены степени $m + s$ с неизвестными коэффициентами.`]
 );
 const BTOP = {
-  2: ['hom', 'hom', 'fab', 'lin', 'ber', 'rhom', 'full', 'integ', 'integ', 'integ', 'linx', 'integ', 'clr', 'sep', 'integ', 'integ', 'rhom'],
+  2: ['hom', 'hom', 'fab', 'lin', 'lin', 'ber', 'rhom', 'full', 'integ', 'integ', 'integ', 'linx', 'integ', 'clr', 'sep', 'integ', 'integ', 'rhom'],
   3: 'pon', 4: 'char', 5: 'pod',
   6: ['pl', 'pl', 'pl', 'pl', 'pl', 'pl', 'pl', 'pl', 'pl', 'lag', 'lag', 'lag', 'lag'],
   7: ['sys', 'sys', 'sys', 'sys', 'sys', 'sys', 'sys', 'sysn', 'sys', 'sys', 'sys', 'sysn', 'sysn', 'sysn', 'sysn']
@@ -434,31 +443,32 @@ const TOPICS = {
     trap: R`Самая частая ошибка — написать $y' = z'x$ без «$+z$». Это производная произведения: $(zx)' = z'x + z\cdot1$.` },
   rhom: { t: 'Приводящиеся к однородным',
     s: [R`Это «почти однородное»: дробь из двух выражений вида $ax + by + c$, но мешают свободные числа $c$. Сдвинем начало координат в точку, где обе прямые пересекаются, — числа исчезнут, и получится обычное однородное.`,
-        R`**Шаги:** решить систему $a_1x + b_1y + c_1 = 0$, $a_2x + b_2y + c_2 = 0$ → точка $(x_0;\,y_0)$ → $x = t + x_0$, $y = z + y_0$ → однородное для $z(t)$ → замена $z = ut$ → в конце $t = x - x_0$, $z = y - y_0$.`],
-    ex: R`$y' = \frac{x + y - 2}{x - y + 4}$: из $x + y = 2$, $x - y = -4$ получаем $(-1;\,3)$. После замены $x = t - 1$, $y = z + 3$: $\frac{dz}{dt} = \frac{t + z}{t - z}$ — однородное.`,
+        R`**Шаги:** решить систему $a_1x + b_1y + c_1 = 0$, $a_2x + b_2y + c_2 = 0$ → точка $(x_0;\,y_0)$ → $x = X + x_0$, $y = Y + y_0$ → однородное для $Y(X)$ → замена $Y = ZX$ → в конце $X = x - x_0$, $Y = y - y_0$.`],
+    ex: R`$y' = \frac{x + y - 2}{x - y + 4}$: из $x + y = 2$, $x - y = -4$ получаем $(-1;\,3)$. После замены $x = X - 1$, $y = Y + 3$: $\frac{dY}{dX} = \frac{X + Y}{X - Y}$ — однородное, дальше $Y = ZX$.`,
     trap: R`Если прямые параллельны (определитель $0$), точки нет — тогда это вид $y' = f(ax + by + c)$.` },
   lin: { t: 'Линейные',
     s: [R`$y$ и $y'$ стоят «в чистом виде»: без квадратов, корней, не перемножаются, не сидят внутри $\sin$ или $e$. Вид $y' + p(x)y = q(x)$.`,
-        R`**Хитрость $y = uv$:** вместо одной неизвестной функции берём две. Одну ($v$) выбираем так, чтобы мешающая скобка обратилась в ноль, вторую ($u$) находим потом. Каждый раз получается простое разделяющееся уравнение.`,
-        R`**Шаги:** $y = uv$, $y' = u'v + uv'$ → сгруппировать $u'v + u(v' + pv) = q$ → $v' + pv = 0$, найти $v$ **без** $C$ → $u'v = q$, найти $u$ **с** $C$ → $y = uv$.`],
-    ex: R`$y' + \frac yx = 3x$: $v' + \frac vx = 0$ → $v = \frac1x$; $u'\cdot\frac1x = 3x$ → $u = x^3 + C$; $y = x^2 + \frac Cx$.`,
-    trap: R`Сначала привести к виду, где при $y'$ стоит 1 (поделить). И $C$ в $v$ не писать.` },
+        R`**По лекции — метод вариации постоянной.** 1) Решаем однородное $y' + p(x)y = 0$ (разделяющиеся) и получаем $y = C\cdot y_1(x)$. 2) Считаем $C$ функцией: $y = C(x)\,y_1(x)$, подставляем в исходное — слагаемые с $C$ сокращаются, остаётся $C'y_1 = q$. 3) Находим $C(x)$, в нём появляется новая постоянная.`,
+        R`**Второй способ из лекции — метод Бернулли** $y = u\cdot v$: из $u' + p(x)u = 0$ находим $u$ (без постоянной), из $u\cdot v' = q(x)$ находим $v$ (с постоянной).`],
+    ex: R`$y' + \frac yx = 3x$. Однородное: $\frac{dy}y = -\frac{dx}x$, $y = \frac Cx$. Вариация: $y = \frac{C(x)}x$, $y' = \frac{C'}x - \frac C{x^2}$. Подставляем: $\frac{C'}x - \frac C{x^2} + \frac C{x^2} = 3x$, $C' = 3x^2$, $C = x^3 + C_1$. Ответ: $y = x^2 + \frac{C_1}x$.`,
+    trap: R`Сначала привести к виду, где при $y'$ стоит 1 (поделить). После подстановки $C(x)$ слагаемые без $C'$ обязаны сократиться — если не сократились, где-то ошибка.` },
   linx: { t: R`Линейные относительно $x(y)$`,
     s: [R`Для $y$ уравнение «кривое», но если посмотреть с другой стороны — считать $x$ функцией от $y$, — оно становится линейным.`,
         R`**Признак:** рядом с $y'$ стоит $y^2$, $y^3$, $\ln y$, а $x$ — только в первой степени. **Переворачиваем:** $\frac{dx}{dy} = \frac1{y'}$, получаем $x' + p(y)x = q(y)$ и решаем $x = uv$, где всё зависит от $y$.`],
-    ex: R`$(x + y^2)\,dy = y\,dx$ → $\frac{dx}{dy} = \frac xy + y$ → $x' - \frac xy = y$ → $v = y$, $u = y + C$ → $x = y^2 + Cy$; и $y = 0$.`,
+    ex: R`$(x + y^2)\,dy = y\,dx$ → $\frac{dx}{dy} = \frac xy + y$ → $x' - \frac xy = y$ → $u = y$, $v = y + C$ → $x = y^2 + Cy$; и $y = 0$.`,
     trap: R`Ответ записан как $x$ через $y$ — это нормально, выражать $y$ не нужно.` },
   ber: { t: 'Бернулли',
-    s: [R`Это линейное уравнение, к правой части которого «прилип» $y$ в степени: $y' + p(x)y = q(x)y^n$.`,
-        R`Решаем тем же $y = uv$. Для $v$ — всё как в линейном. Для $u$ получается разделяющееся уравнение (с $u^n$).`],
-    ex: R`$y' + \frac yx = xy^2$: $v = \frac1x$; $u'\cdot\frac1x = x\cdot u^2\cdot\frac1{x^2}$ → $u' = u^2$ → $-\frac1u = x + C$ → $y = -\frac1{x(x + C)}$; и $y = 0$.`,
+    s: [R`Это линейное уравнение, к правой части которого «прилип» $y$ в степени: $y' + p(x)y = q(x)y^n$, $n \ne 0$, $n \ne 1$. При $n > 0$ всегда есть решение $y = 0$.`,
+        R`**Способ 1 из лекции:** замена $z = y^{1 - n}$ — уравнение становится линейным для $z$, дальше вариация постоянной.`,
+        R`**Способ 2 из лекции (метод Бернулли):** $y = u\cdot v$; из $u' + p(x)u = 0$ находим $u$, из $u\cdot v' = q(x)u^nv^n$ — $v$ (там получаются разделяющиеся переменные).`],
+    ex: R`$y' + \frac yx = xy^2$ ($n = 2$): $u' + \frac ux = 0$ → $u = \frac1x$; $\frac1x\,v' = x\cdot\frac1{x^2}\,v^2$ → $v' = v^2$ → $-\frac1v = x + C$ → $y = uv = -\frac1{x(x + C)}$; и $y = 0$.`,
     trap: R`Всегда дописать $y = 0$ — оно теряется и в формулу обычно не входит.` },
   full: { t: 'В полных дифференциалах',
-    s: [R`Левая часть $P\,dx + Q\,dy$ — это «готовый» дифференциал какой-то функции $U(x, y)$. Как будто кто-то уже взял производную, а нам надо найти исходную функцию. Ответ: $U = C$.`,
-        R`**Признак (проверка крест-накрест):** $\frac{\partial P}{\partial y} = \frac{\partial Q}{\partial x}$. Производная по $y$ — значит $x$ считаем числом.`,
-        R`**Шаги:** $U = \int P\,dx + \varphi(y)$ → $\frac{\partial U}{\partial y} = Q$ → найти $\varphi'$, потом $\varphi$ → ответ $U = C$.`],
-    ex: R`$(2xy + \cos x)dx + (x^2 - 3y^2)dy = 0$: $P_y' = 2x = Q_x'$. $U = x^2y + \sin x + \varphi(y)$, $x^2 + \varphi' = x^2 - 3y^2$, $\varphi = -y^3$. Ответ: $x^2y + \sin x - y^3 = C$.`,
-    trap: R`Вместо обычной постоянной после $\int P\,dx$ пишем $\varphi(y)$ — функцию, а не число.` },
+    s: [R`Левая часть $M\,dx + N\,dy$ — это «готовый» дифференциал какой-то функции $F(x, y)$. Как будто кто-то уже взял производную, а нам надо найти исходную функцию. Ответ: $F = C$.`,
+        R`**Признак (проверка крест-накрест):** $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$. Производная по $y$ — значит $x$ считаем числом.`,
+        R`**Шаги:** $F = \int M\,dx + \varphi(y)$ → $\frac{\partial F}{\partial y} = N$ → найти $\varphi'$, потом $\varphi$ → ответ $F = C$.`],
+    ex: R`$(2xy + \cos x)dx + (x^2 - 3y^2)dy = 0$: $M_y' = 2x = N_x'$. $F = x^2y + \sin x + \varphi(y)$, $x^2 + \varphi' = x^2 - 3y^2$, $\varphi = -y^3$. Ответ: $x^2y + \sin x - y^3 = C$.`,
+    trap: R`Вместо обычной постоянной после $\int M\,dx$ пишем $\varphi(y)$ — функцию, а не число.` },
   clr: { t: R`Не разрешённые относительно $y'$`,
     s: [R`$y'$ нельзя выразить «как обычно» — он в квадрате или внутри функции. Самый частый случай — **Клеро**: $y = xy' + \psi(y')$.`,
         R`**Правило для Клеро:** общее решение — заменить $y'$ на $C$. Ещё бывает особое решение: из $x + \psi'(p) = 0$.`],
@@ -544,19 +554,33 @@ function theoryHtml(tp, open, head) {
 const md = (s) => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 function topics() {
-  const rows = TORDER.map((t) => ({ t, ...stat(t) }));
   const weak = weakList();
+  const blockHtml = (B, bi) => {
+    const rows = B.t.map((t) => ({ t, ...stat(t) }));
+    const known = rows.filter((r) => r.st === 'good').length;
+    const errs = errsOf(B.t); const open = errs.filter((e) => !e.fixed); const fixed = errs.filter((e) => e.fixed);
+    const gaps = rows.filter((r) => r.st === 'bad' || r.st === 'mid');
+    return `<section class="blk">
+      <h2>${B.n}</h2>
+      <p class="bsum">Знаю ${known} из ${rows.length} ${rows.length === 1 ? 'темы' : 'тем'}${gaps.length ? ' · пробелы: ' + gaps.map((g) => M(TOPICS[g.t].t)).join(', ') : ''} · ошибок не исправлено: <b>${open.length}</b>${fixed.length ? ', исправлено: ' + fixed.length : ''}</p>
+      ${open.length ? `<button class="go" data-rb="${bi}">Перерешать ошибки блока (${Math.min(open.length, 8)})</button>` : ''}
+      <div class="tl">${rows.map((r) => `<button class="tp ${r.st}" data-t="${r.t}">
+        <span class="tn">${M(TOPICS[r.t].t)}</span><span class="chip">${STLABEL[r.st]}</span>
+        <span class="tb"><i style="width:${r.n ? r.pct : 0}%"></i></span><small>${r.n ? r.ok + ' из ' + r.n + ' верно' : 'ещё не отвечала'}${errsOf([r.t]).filter((e) => !e.fixed).length ? ' · ошибок: ' + errsOf([r.t]).filter((e) => !e.fixed).length : ''}</small></button>`).join('')}</div>
+      ${open.length ? `<details class="el"><summary>Мои ошибки в блоке (${open.length})</summary>${open.map(errHtml).join('')}</details>` : ''}
+      ${fixed.length ? `<details class="el"><summary>Уже исправила (${fixed.length})</summary>${fixed.map(errHtml).join('')}</details>` : ''}
+    </section>`;
+  };
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div><div class="hand">теория и мои темы</div><h1>Что я понимаю</h1></div>
-    <p class="foot" style="text-align:left">Оценка — по последним ответам с первой попытки в каждой теме. Нажми на тему, чтобы прочитать объяснение.</p>
-    ${weak.length ? `<button class="go" id="wk">Тренировать слабые места (${weak.slice(0, 3).map((w) => M(TOPICS[w.t].t)).join(', ')})</button>` : ''}
-    <div class="tl">${rows.map((r) => `<button class="tp ${r.st}" data-t="${r.t}">
-      <span class="tn">${M(TOPICS[r.t].t)}</span><span class="chip">${STLABEL[r.st]}</span>
-      <span class="tb"><i style="width:${r.n ? r.pct : 0}%"></i></span><small>${r.n ? r.ok + ' из ' + r.n + ' верно' : 'ещё не отвечала'}</small></button>`).join('')}</div>`;
+    <div><div class="hand">теория, ошибки, пробелы</div><h1>Что я знаю и где пробелы</h1></div>
+    <p class="foot" style="text-align:left">Темы оцениваются по последним ответам с первой попытки. Ошибки сохраняются, а когда ты потом отвечаешь на тот же вопрос верно, ошибка переходит в «исправила». Нажми на тему — откроется объяснение.</p>
+    ${weak.length ? `<button class="ghost" id="wk">Тренировать слабые темы: ${weak.slice(0, 3).map((w) => M(TOPICS[w.t].t)).join(', ')}</button>` : ''}
+    ${BLOCKS.map(blockHtml).join('')}`;
   document.getElementById('bk').onclick = home;
   const wk = document.getElementById('wk'); if (wk) wk.onclick = () => play({ n: 0, name: 'Слабые места', custom: topicRound(weak.slice(0, 3).map((w) => w.t), 8) });
   app.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => topic(b.dataset.t));
+  app.querySelectorAll('[data-rb]').forEach((b) => b.onclick = () => { const B = BLOCKS[b.dataset.rb]; retry(errsOf(B.t), 'Ошибки: ' + B.n); });
 }
 function topic(tp) {
   const s = stat(tp); const T = TOPICS[tp];
@@ -565,9 +589,45 @@ function topic(tp) {
     <div><div class="hand">${s.n ? 'верно ' + s.ok + ' из ' + s.n + ' · ' + STLABEL[s.st] : 'тема'}</div><h1>${M(T.t)}</h1></div>
     ${s.st === 'bad' || s.st === 'mid' ? `<p class="warn">В этой теме ты пока путаешься — прочитай объяснение ниже, оно специально простое.</p>` : ''}
     ${theoryHtml(tp, true)}
+    ${(() => { const o = errsOf([tp]).filter((e) => !e.fixed); return o.length ? `<details class="el" open><summary>Мои ошибки в этой теме (${o.length})</summary>${o.map(errHtml).join('')}</details><button class="ghost" id="re">Перерешать эти ошибки</button>` : ''; })()}
     <button class="go" id="tr">Потренировать эту тему (6 вопросов)</button>`;
   document.getElementById('bk').onclick = topics;
   document.getElementById('tr').onclick = () => play({ n: 0, name: TOPICS[tp].t, custom: topicRound([tp], 6) });
+  const re = document.getElementById('re'); if (re) re.onclick = () => retry(errsOf([tp]), 'Ошибки: ' + TOPICS[tp].t);
+}
+
+// ---------- журнал ошибок по блокам ----------
+const BLOCKS = [
+  { n: 'Первый порядок', t: ['integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'full', 'clr'] },
+  { n: 'Понижение порядка', t: ['pon'] },
+  { n: 'Линейные с постоянными коэффициентами', t: ['char', 'pod', 'pl', 'lag'] },
+  { n: 'Системы', t: ['sys', 'sysn'] }
+];
+const qKey = (q) => q.ask + '|' + q.eq;
+let KEYMAP = null;
+function keyMap() {
+  if (KEYMAP) return KEYMAP; KEYMAP = {};
+  TI.forEach((it) => { KEYMAP['Какой это вид?|' + it[2]] = () => typeQ(it); });
+  for (const k in BANK) BANK[k].forEach((b) => { KEYMAP[b[0] + '|' + b[1]] = () => bankQ(b); });
+  return KEYMAP;
+}
+function logAnswer(q, i) {
+  if (!q.topic) return; P.err = P.err || {}; const k = qKey(q); const e = P.err[k];
+  if (i === q.a) { if (e && !e.fixed) { e.fixed = true; e.fd = today(); } }
+  else P.err[k] = { k, t: q.topic, ask: q.ask, eq: q.eq, my: q.opts[i], right: q.opts[q.a], why: q.why,
+    no: q.no && q.optT ? q.no[q.optT[i]] : '', n: (e ? e.n : 0) + 1, fixed: false, d: today() };
+  save();
+}
+const errsOf = (tps) => Object.values(P.err || {}).filter((e) => tps.includes(e.t));
+function errHtml(e) {
+  return `<div class="err ${e.fixed ? 'fx' : ''}"><div class="eh"><span>${M(e.ask)}</span><span class="chip">${e.fixed ? 'исправлено' : 'ошибок: ' + e.n}</span></div>
+    ${e.eq ? `<div class="eq">${M(e.eq)}</div>` : ''}
+    <p><b>Ты ответила:</b> ${M(e.my)}</p><p><b>Верно:</b> ${M(e.right)}</p>
+    ${e.no ? `<p><b>Почему не твой ответ:</b> ${M(md(e.no))}</p>` : ''}<p><b>Почему так:</b> ${M(md(e.why))}</p></div>`;
+}
+function retry(errs, name) {
+  const km = keyMap();
+  play({ n: 0, name, custom: () => shuffle(errs.filter((e) => !e.fixed)).slice(0, 8).map((e) => km[e.k] && km[e.k]()).filter(Boolean) });
 }
 
 const PRAISE = ['Точно!', 'Да, так!', 'Верно!', 'Отлично!', 'Именно!', 'Так держать!'];
@@ -587,7 +647,7 @@ function home() {
       <div class="stat"><b>${done}/8</b><span>уровни</span></div>
       <div class="stat"><b>${streak()}</b><span>дней подряд</span></div>
     </div>
-    <button class="lvl theory" id="th"><b>Теория и мои темы</b><small>${(() => { const w = weakList(); return w.length ? 'путаешься: ' + w.slice(0, 3).map((x) => M(TOPICS[x.t].t)).join(', ') : 'какие темы понимаю, а где путаюсь; объяснения простыми словами'; })()}</small><span class="stars">${weakList().length ? '<i class="on">!</i>' : ''}</span></button>
+    <button class="lvl theory" id="th"><b>Что я знаю и где пробелы</b><small>${(() => { const w = weakList(); return w.length ? 'путаешься: ' + w.slice(0, 3).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, мои ошибки по блокам'; })()}</small><span class="stars">${weakList().length ? '<i class="on">!</i>' : ''}</span></button>
     <button class="bolt" id="bolt"><span class="big">60</span><span><b>Молния</b><small>за минуту узнать вид у как можно большего числа уравнений · рекорд ${P.best}</small></span></button>
     <div class="path">${LEVELS.map((l) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
@@ -628,7 +688,7 @@ function play(L) {
     const ok = i === q.a;
     app.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
     queue.shift();
-    if (!q.tries) rec(q.topic, ok);
+    if (!q.tries) { rec(q.topic, ok); logAnswer(q, i); }
     if (ok) {
       if (!q.tries) { firstOk++; combo++; const p = 10 * Math.min(Math.max(combo, 1), 3); gained += p; } else { combo = 1; gained += 5; }
       solved++;
@@ -679,7 +739,7 @@ function bolt() {
     const op = document.getElementById('op');
     op.innerHTML = q.opts.map((o, i) => `<button class="opt" data-i="${i}">${M(o)}</button>`).join('');
     op.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
-      if (locked) return; locked = true; const i = +b.dataset.i; rec(q.topic, i === q.a);
+      if (locked) return; locked = true; const i = +b.dataset.i; rec(q.topic, i === q.a); logAnswer(q, i);
       op.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
       if (i === q.a) { score++; document.getElementById('sc').textContent = score + ' верно'; setTimeout(next, 350); } else setTimeout(next, 1300);
     });
