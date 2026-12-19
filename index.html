@@ -375,13 +375,14 @@ const LEVELS = [
   { n: 5, name: 'Метод подбора', sub: R`$\chi$, $r$ и проект`, rule: [R`$\chi = \alpha + i\beta$. $r$ — сколько раз $\chi$ среди корней. Проект: $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$, косинус и синус — оба.`], bank: 5 },
   { n: 6, name: 'Подбор или Лагранж', sub: 'и система для C′', rule: [R`Экспонента, многочлен, синус, косинус и их произведения — подбор. Всё остальное ($\frac1{\sin x}$, $\tg x$, $\ln x$, $\sqrt x$) — Лагранж: $C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f$.`], bank: 6 },
   { n: 7, name: 'Системы', sub: 'λ, векторы, ответ', rule: [R`$|A - \lambda E| = 0$ → $\lambda$ → вектор из $(a_{11} - \lambda)a + a_{12}b = 0$ → $X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$. Комплексные — Re и Im, двойной — присоединённый вектор.`], bank: 7, types: 3 },
-  { n: 8, name: 'Финал: всё вперемешку', sub: 'как на защите', rule: ['Вопросы из всех уровней. Здесь проверяется, что вы узнаёте вид без подсказки.'], mix: true }
+  { n: 8, name: 'Бернулли или однородное', sub: '20 уравнений: однородное, Бернулли, оба или ни то ни другое', rule: [R`**Однородное** — все слагаемые одной степени, $y'$ зависит только от $\frac yx$; нет $e^x$, $\sin x$, $\ln x$, свободных чисел.`, R`**Бернулли** — $y' + p(x)y = q(x)y^n$: $y$ стоит только **множителем** ($y$ и $y^n$), коэффициенты — любые функции $x$, слагаемого без $y$ нет.`], make: () => shuffle(HB).slice(0, 10).map(hbQ) },
+  { n: 9, name: 'Финал: всё вперемешку', sub: 'как на защите', rule: ['Вопросы из всех уровней. Здесь проверяется, что вы узнаёте вид без подсказки.'], mix: true }
 ];
 function makeRound(L) {
   if (L.custom) return L.custom();
   if (L.make) return L.make();
   if (L.mix) {
-    const t = shuffle(TI).slice(0, 4).map(typeQ);
+    const t = shuffle(TI).slice(0, 3).map(typeQ).concat(shuffle(HB).slice(0, 1).map(hbQ));
     const b = shuffle([2, 3, 4, 5, 6, 7].flatMap((k) => BANK[k])).slice(0, 6).map(bankQ);
     return shuffle(t.concat(b));
   }
@@ -394,6 +395,7 @@ function makeRound(L) {
 const KEY = 'du-igra-v1';
 let P = { stars: {}, xp: 0, best: 0, days: [], topics: {}, err: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) P = Object.assign(P, s); } catch (e) {}
+if (!P.v) { if (P.stars && P.stars[8]) { P.stars[9] = P.stars[8]; delete P.stars[8]; } P.v = 2; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
 const today = () => new Date().toISOString().slice(0, 10);
 function markDay() { const d = today(); if (!P.days.includes(d)) { P.days.push(d); P.days = P.days.slice(-60); } save(); }
@@ -526,6 +528,7 @@ const TORDER = ['integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'ful
 function topicPool(tp) {
   const a = TI.filter((it) => (TTOP[it[1]] || it[1]) === tp).map((it) => () => typeQ(it));
   for (const k in BANK) BANK[k].forEach((b) => { if (b[4] === tp) a.push(() => bankQ(b)); });
+  if (tp === 'hb' || tp === 'hom' || tp === 'ber') HB.filter((it) => tp === 'hb' || it[1] === tp || it[1] === 'both').forEach((it) => a.push(() => hbQ(it)));
   return a;
 }
 function stat(tp) {
@@ -596,9 +599,54 @@ function topic(tp) {
   const re = document.getElementById('re'); if (re) re.onclick = () => retry(errsOf([tp]), 'Ошибки: ' + TOPICS[tp].t);
 }
 
+// ---------- Бернулли или однородное ----------
+// [уравнение, ответ (hom | ber | both | none), проверка на однородность, проверка на Бернулли]
+const HB = [
+  [R`$y' = \frac{x + y}{x - y}$`, 'hom', R`да: все слагаемые первой степени, делим на $x$: $y' = \frac{1 + z}{1 - z}$, где $z = \frac yx$.`, R`нет: $y$ стоит в сумме ($x - y$ в знаменателе), это не вид $p(x)y + q(x)y^n$.`],
+  [R`$y' = \frac yx + e^{y/x}$`, 'hom', R`да: правая часть зависит только от $\frac yx$.`, R`нет: $e^{y/x}$ — $y$ внутри экспоненты, это не степень $y^n$.`],
+  [R`$xy' = y + \sqrt{x^2 + y^2}$`, 'hom', R`да: делим на $x$: $y' = \frac yx + \sqrt{1 + \left(\frac yx\right)^2}$.`, R`нет: $y^2$ под корнем в сумме с $x^2$ — так в Бернулли не бывает.`],
+  [R`$y' = 1 + \frac yx + \frac{y^2}{x^2}$`, 'hom', R`да: всё выражается через $\frac yx$: $1 + z + z^2$.`, R`нет: есть слагаемое $1$ без $y$, а в Бернулли каждое слагаемое содержит $y$.`],
+  [R`$(x - y)\,dx + (x + y)\,dy = 0$`, 'hom', R`да: все слагаемые первой степени, $y' = \frac{y - x}{x + y}$.`, R`нет: $y$ в знаменателе в сумме с $x$.`],
+  [R`$xy' = y\ln\frac yx$`, 'hom', R`да: $y' = \frac yx\ln\frac yx$ — функция от $\frac yx$.`, R`нет: $y$ стоит под логарифмом, это не степень.`],
+  [R`$y' = \frac{2x - y}{x + 3y}$`, 'hom', R`да: числитель и знаменатель первой степени, свободных чисел нет.`, R`нет: $y$ в сумме в знаменателе.`],
+  [R`$y' = \frac{x^2 + y^2}{x^2 - y^2}$`, 'hom', R`да: всё второй степени, делим на $x^2$: $\frac{1 + z^2}{1 - z^2}$.`, R`нет: есть $y^2$, но он стоит в сумме с $x^2$, а не множителем. Сам по себе квадрат ещё не делает уравнение Бернулли.`],
+  [R`$y' + y = xy^3$`, 'ber', R`нет: слагаемые разной степени — $y$ первой, $xy^3$ четвёртой.`, R`да: $y$ в первой степени слева, $y^3$ справа, коэффициенты от $x$: $n = 3$.`],
+  [R`$y' - y\tg x = y^4\cos x$`, 'ber', R`нет: $\tg x$ и $\cos x$ — не степени $x$, через $\frac yx$ не выразить.`, R`да: $y\cdot(-\tg x)$ и $y^4\cdot\cos x$ — $n = 4$.`],
+  [R`$y' + 2y = e^xy^2$`, 'ber', R`нет: $e^x$ — не степень $x$.`, R`да: $y$ и $y^2$ с коэффициентами от $x$, $n = 2$.`],
+  [R`$y' - \frac4xy = x\sqrt y$`, 'ber', R`нет: $\frac{4y}x$ — степень $0$, а $x\sqrt y$ — степень $1\frac12$.`, R`да: $\sqrt y = y^{1/2}$, $n = \frac12$.`],
+  [R`$y' + y = \frac{e^x}y$`, 'ber', R`нет: $e^x$ — не степень.`, R`да: $\frac1y = y^{-1}$, $n = -1$.`],
+  [R`$2xyy' = y^2 - x$`, 'ber', R`нет: $y' = \frac y{2x} - \frac1{2y}$: $\frac y{2x}$ — степень $0$, $\frac1{2y}$ — степень $-1$.`, R`да: $y' - \frac1{2x}y = -\frac12y^{-1}$, $n = -1$.`],
+  [R`$y' + \frac yx = xy^2$`, 'ber', R`нет: $\frac yx$ — степень $0$, $xy^2$ — степень $3$.`, R`да: $y$ и $y^2$ с коэффициентами от $x$, $n = 2$.`],
+  [R`$(2xy^2 - y)\,dx + x\,dy = 0$`, 'ber', R`нет: $2xy^2$ — третья степень, $y$ и $x\,dy$ — первая.`, R`да: $y' - \frac yx = -2y^2$, $n = 2$.`],
+  [R`$x^2y' = y(x + y)$`, 'both', R`да: $y' = \frac yx + \left(\frac yx\right)^2$.`, R`да: $y' - \frac yx = \frac1{x^2}y^2$, $n = 2$. Решать можно любым способом — ответ один.`],
+  [R`$y' = \frac xy + \frac yx$`, 'both', R`да: $y' = \frac1z + z$, $z = \frac yx$.`, R`да: $y' - \frac yx = x\cdot y^{-1}$, $n = -1$.`],
+  [R`$y' = (x + y)^2$`, 'none', R`нет: $(x + y)^2 = x^2\left(1 + \frac yx\right)^2$ — лишний множитель $x^2$.`, R`нет: раскроем — $x^2 + 2xy + y^2$, есть $x^2$ без $y$. Это вид $y' = f(x + y)$.`],
+  [R`$y' + \frac yx = 3x$`, 'none', R`нет: $3x$ не выражается через $\frac yx$.`, R`нет: справа нет $y^n$ — это обычное линейное.`]
+];
+const HBL = { hom: 'Однородное', ber: 'Бернулли', both: 'И то, и другое', none: 'Ни то, ни другое' };
+function hbQ(it) {
+  const [eq, ans, H, B] = it;
+  const optT = ['hom', 'ber', 'both', 'none'];
+  const no = {
+    hom: R`**Однородное?** ` + H, ber: R`**Бернулли?** ` + B,
+    both: ans === 'hom' ? R`**Бернулли?** ` + B : ans === 'ber' ? R`**Однородное?** ` + H : R`**Однородное?** ` + H + R` **Бернулли?** ` + B,
+    none: (ans === 'ber' ? '' : R`**Однородное?** ` + H + ' ') + (ans === 'hom' ? '' : R`**Бернулли?** ` + B)
+  };
+  return { ask: 'Однородное или Бернулли?', eq, opts: optT.map((x) => HBL[x]), optT, no, a: optT.indexOf(ans),
+    why: R`**Однородное?** ` + H + R` **Бернулли?** ` + B, H, B, topic: 'hb' };
+}
+TOPICS.hb = { t: 'Бернулли или однородное',
+  s: [R`**Однородное — смотрим на степени.** Степень слагаемого: $x$, $y$ — первая; $x^2$, $xy$, $y^2$ — вторая; $y'$ — нулевая (это $\frac{dy}{dx}$, степени сокращаются); число — нулевая. Однородное, если после выражения $y'$ правая часть зависит только от $\frac yx$. Внутри не должно быть $e^x$, $\sin x$, $\ln x$ и лишних свободных чисел.`,
+      R`**Бернулли — смотрим на форму:** $y' + p(x)\,y = q(x)\,y^n$. Каждое слагаемое — «функция от $x$» умножить на «$y$ в степени»: одно с $y^1$, другое с $y^n$. Коэффициенты могут быть любыми: $e^x$, $\ln x$, $\cos x$. Слагаемого **без** $y$ быть не должно, и $y$ не стоит в сумме с $x$.`,
+      R`**Проверка за 20 секунд.** 1) Выразите $y'$. 2) Есть $e^x$, $\sin x$, $\ln x$, свободное число или слагаемые разной степени? — **не однородное**. 3) Есть слагаемое без $y$, или $y$ стоит в сумме ($x + y$, $\sqrt{x^2 + y^2}$, $e^{y/x}$, $\ln y$)? — **не Бернулли**.`,
+      R`Бывает, что подходят оба вида: $x^2y' = y(x + y)$. Тогда решайте любым способом.`],
+  ex: R`$y' + y = xy^3$: степени разные ($y$ — первая, $xy^3$ — четвёртая), не однородное; $y$ и $y^3$ множителями с коэффициентами от $x$ — Бернулли, $n = 3$. А $y' = \frac{x + y}{x - y}$: делим на $x$ — $\frac{1 + z}{1 - z}$, однородное; $y$ в сумме в знаменателе — не Бернулли.`,
+  trap: R`«Есть $y^2$» ещё не значит Бернулли: в $\frac{x^2 + y^2}{x^2 - y^2}$ тоже $y^2$, но в сумме с $x^2$ — это однородное. Решает не квадрат, а **как** стоит $y$: множителем (Бернулли) или в сумме с $x$ (однородное).` };
+TORDER.splice(TORDER.indexOf('full'), 0, 'hb');
+
 // ---------- журнал ошибок по блокам ----------
 const BLOCKS = [
-  { n: 'Первый порядок', t: ['integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'full', 'clr'] },
+  { n: 'Первый порядок', t: ['integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr'] },
   { n: 'Понижение порядка', t: ['pon'] },
   { n: 'Линейные с постоянными коэффициентами', t: ['char', 'pod', 'pl', 'lag'] },
   { n: 'Системы', t: ['sys', 'sysn'] }
@@ -609,6 +657,7 @@ function keyMap() {
   if (KEYMAP) return KEYMAP; KEYMAP = {};
   TI.forEach((it) => { KEYMAP['Какой это вид?|' + it[2]] = () => typeQ(it); });
   for (const k in BANK) BANK[k].forEach((b) => { KEYMAP[b[0] + '|' + b[1]] = () => bankQ(b); });
+  HB.forEach((it) => { KEYMAP['Однородное или Бернулли?|' + it[0]] = () => hbQ(it); });
   return KEYMAP;
 }
 function logAnswer(q, i) {
@@ -644,7 +693,7 @@ function home() {
     <div><div class="hand">к защите в понедельник</div><h1>Тренажёр по диффурам</h1></div>
     <div class="stats">
       <div class="stat"><b>${P.xp}</b><span>очки</span></div>
-      <div class="stat"><b>${done}/8</b><span>уровни</span></div>
+      <div class="stat"><b>${done}/${LEVELS.length}</b><span>уровни</span></div>
       <div class="stat"><b>${streak()}</b><span>дней подряд</span></div>
     </div>
     <button class="lvl theory" id="th"><b>Что я знаю и где пробелы</b><small>${(() => { const w = weakList(); return w.length ? 'путаешься: ' + w.slice(0, 3).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, мои ошибки по блокам'; })()}</small><span class="stars">${weakList().length ? '<i class="on">!</i>' : ''}</span></button>
@@ -698,7 +747,7 @@ function play(L) {
       if (q.tries < 3) { const r = { ...q }; const idx = shuffle(r.opts.map((_, k) => k)); r.opts = idx.map((k) => q.opts[k]); r.a = idx.indexOf(q.a); queue.push(r); } else solved++;
     }
     const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${!ok && q.optT ? `<div class="why"><p><b>Ты выбрала «${M(q.opts[i])}».</b> Почему нет: ${M(md(q.no[q.optT[i]]))}</p><p><b>Почему «${M(q.opts[q.a])}»:</b> ${M(md(q.why))}</p></div>` : `<div>${M(md(q.why))}</div>`}${!ok && q.topic ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${!ok && q.H ? `<div class="why"><p><b>Ты выбрала «${q.opts[i]}», а верно «${q.opts[q.a]}».</b> Две проверки на этом уравнении:</p><p><b>1. Однородное?</b> ${M(q.H)}</p><p><b>2. Бернулли?</b> ${M(q.B)}</p></div>` : !ok && q.optT ? `<div class="why"><p><b>Ты выбрала «${M(q.opts[i])}».</b> Почему нет: ${M(md(q.no[q.optT[i]]))}</p><p><b>Почему «${M(q.opts[q.a])}»:</b> ${M(md(q.why))}</p></div>` : `<div>${M(md(q.why))}</div>`}${!ok && q.topic ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
     const nx = document.getElementById('nx'); nx.onclick = show; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
@@ -711,7 +760,7 @@ function play(L) {
       ${mistakes.length ? `<div class="mist"><b>Повторить перед сном:</b>${mistakes.map((m) => `<div>${m.eq ? M(m.eq) + '<br>' : ''}${M(m.opts[m.a])}<br><small>${M(m.why)}</small></div>`).join('')}</div>` : ''}
       ${badT.length ? `<div class="mist"><b>Разобрать темы:</b>${badT.map((t) => `<button class="ghost" data-tt="${t}" style="width:100%;text-align:left">${M(TOPICS[t].t)} → объяснение</button>`).join('')}</div>` : ''}
       <button class="go" id="again" style="width:100%">Ещё раунд</button>
-      ${L.n && L.n < 8 ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
+      ${L.n && L.n < LEVELS.length ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
       <button class="ghost" id="hm" style="width:100%">К уровням</button></div>`;
     document.getElementById('again').onclick = () => play(L);
     const n = document.getElementById('nxt'); if (n) n.onclick = () => intro(LEVELS[L.n]);
