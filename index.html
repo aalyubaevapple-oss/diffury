@@ -8,23 +8,26 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=Caveat:wght@600&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <style>
-/* Тетрадь в клетку: поля с красной линией, синие чернила; тёмная тема — школьная доска с мелом. Одна колонка под телефон. */
+/* Болото: вода пруда, кувшинки, лягушачья зелень; ночью — тёмное болото со светлячками. Одна колонка под телефон. */
 :root {
-  --paper: #fbfcfe; --grid: #dbe4f0; --ink: #1d2b4f; --muted: #5d6b8a; --pen: #2348c9;
-  --margin: #e0566a; --good: #1f8a5b; --good-bg: #e3f4ec; --bad: #c23a4a; --bad-bg: #fbe8ea;
-  --card: #ffffff; --line: #c9d3e3; --gold: #d99a16;
+  --paper: #e8f2e1; --water: #c9e4dc; --grid: rgba(44, 120, 88, .10); --ink: #16301f; --muted: #52705f; --pen: #2b8a4a; --pen-ink: #ffffff;
+  --margin: #e07a3f; --good: #2a9a56; --good-bg: #dcf2e0; --bad: #c4553a; --bad-bg: #fbe5db;
+  --card: #fbfdf6; --line: #c2dbc4; --gold: #e3b23c; --lily: #ee9fbe; --pad: #4fae5f; --pad2: #3a8b4a; --belly: #d6f0c4;
+  --shell: #8f6c37; --shell2: #c49a56; --skin: #94c977; --lizard: #6fbf5b; --newt: #e8763c; --tadpole: #3d5948; --toad: #a48651; --toadbelly: #eadcbd;
   --f-display: 'Unbounded', 'Arial Black', system-ui, sans-serif;
   --f-body: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
   --f-hand: 'Caveat', 'Comic Sans MS', cursive;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #18201d; --grid: #23302b; --ink: #e9efe9; --muted: #9db0a6; --pen: #8fb8ff;
-  --margin: #f07f8f; --good: #6fd6a0; --good-bg: #1d3a2d; --bad: #ff8c98; --bad-bg: #42232a;
-  --card: #1f2925; --line: #34453e; --gold: #f2c14e; color-scheme: dark } }
+  --paper: #0c1c16; --water: #12302a; --grid: rgba(120, 220, 170, .07); --ink: #e1f0e4; --muted: #92b2a0; --pen: #6fd28e; --pen-ink: #0c1c16;
+  --margin: #f0a062; --good: #7fe0a4; --good-bg: #163a27; --bad: #ff8d6e; --bad-bg: #3c2118;
+  --card: #13271e; --line: #2b4939; --gold: #f2d06a; --lily: #e58bb0; --pad: #3f9a52; --pad2: #2d7a3f; --belly: #b5dea0;
+  --shell: #a6834a; --shell2: #d2ad6c; --skin: #8cc06e; --lizard: #6fc75b; --newt: #f08a4e; --tadpole: #9cc4ac; --toad: #b9985f; --toadbelly: #eadcbd; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --paper: #18201d; --grid: #23302b; --ink: #e9efe9; --muted: #9db0a6; --pen: #8fb8ff;
-  --margin: #f07f8f; --good: #6fd6a0; --good-bg: #1d3a2d; --bad: #ff8c98; --bad-bg: #42232a;
-  --card: #1f2925; --line: #34453e; --gold: #f2c14e; color-scheme: dark }
+  --paper: #0c1c16; --water: #12302a; --grid: rgba(120, 220, 170, .07); --ink: #e1f0e4; --muted: #92b2a0; --pen: #6fd28e; --pen-ink: #0c1c16;
+  --margin: #f0a062; --good: #7fe0a4; --good-bg: #163a27; --bad: #ff8d6e; --bad-bg: #3c2118;
+  --card: #13271e; --line: #2b4939; --gold: #f2d06a; --lily: #e58bb0; --pad: #3f9a52; --pad2: #2d7a3f; --belly: #b5dea0;
+  --shell: #a6834a; --shell2: #d2ad6c; --skin: #8cc06e; --lizard: #6fc75b; --newt: #f08a4e; --tadpole: #9cc4ac; --toad: #b9985f; --toadbelly: #eadcbd; color-scheme: dark }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 body {
@@ -160,6 +163,84 @@ math { font-size: 1.12em; }
 .alg .chip { color: var(--pen); border-color: var(--pen); font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+/* ---- болото: поверх базовых стилей ---- */
+[hidden] { display: none !important; }
+body { background-color: var(--paper);
+  background-image: radial-gradient(circle at 50% 50%, transparent 0 20px, var(--grid) 21px 22px, transparent 23px 36px, var(--grid) 37px 38px, transparent 39px),
+    radial-gradient(circle at 50% 50%, transparent 0 12px, var(--grid) 13px 14px, transparent 15px);
+  background-size: 190px 190px, 120px 120px; background-position: 0 0, 60px 80px; }
+.ico { display: inline-block; vertical-align: middle; flex: none; overflow: visible; }
+h1 { font-size: 1.5rem; }
+.hand { color: var(--pen); }
+.card { border-radius: 22px; border: 1.5px solid var(--line); padding: 16px 64px 16px 18px; box-shadow: 0 2px 0 var(--line); }
+.card::before { display: none; }
+.critter { position: absolute; right: 8px; top: -16px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.08)); }
+.tlabel { color: var(--pen); }
+.opt { border-radius: 18px; border-width: 1.5px; background: var(--card); box-shadow: 0 2px 0 var(--line); transition: transform .12s; }
+.opt:hover:not(:disabled) { transform: translateY(-1px); }
+.opt.ok { background: var(--good-bg); border-color: var(--good); box-shadow: 0 2px 0 var(--good); }
+.opt.no { background: var(--bad-bg); border-color: var(--bad); box-shadow: 0 2px 0 var(--bad); }
+.go { background: var(--pen); color: var(--pen-ink); border-radius: 999px; box-shadow: 0 3px 0 var(--pad2); }
+.ghost { border-radius: 999px; }
+.back { border-radius: 999px; }
+/* полоска прогресса — канал с прыгающей лягушкой */
+.bar { position: relative; overflow: visible; height: 12px; border-radius: 999px; background: var(--water); border: 0;
+  background-image: radial-gradient(circle, var(--pad) 0 3px, transparent 4px); background-size: 22px 12px; background-position: 6px 0; }
+.bar i { border-radius: 999px; background: linear-gradient(90deg, var(--pad2), var(--pad)); }
+.hop { position: absolute; top: -18px; transform: translateX(-50%); transition: left .4s; }
+.combo { display: flex; align-items: center; gap: 2px; color: var(--margin); }
+/* уровни — кувшинки на воде */
+.path { padding-left: 40px; }
+.path::before { left: 17px; border-left: 6px dotted var(--water); }
+.lvl { border-radius: 20px; border-width: 1.5px; box-shadow: 0 2px 0 var(--line); }
+.lvl::before { left: -40px; width: 34px; height: 34px; border: 0; color: #fff; font: 700 0.8rem/34px var(--f-display);
+  background: conic-gradient(from 150deg, transparent 0 34deg, var(--pad) 34deg 360deg); border-radius: 50%; text-shadow: 0 1px 0 var(--pad2); }
+.lvl.done::before { background: conic-gradient(from 150deg, transparent 0 34deg, var(--pad2) 34deg 360deg); color: var(--gold); }
+.lvl.next { border-color: var(--pen); box-shadow: 0 0 0 2px var(--pen) inset, 0 2px 0 var(--pen); }
+.sitter { position: absolute; left: -46px; top: -22px; pointer-events: none; }
+.stars { display: flex; gap: 1px; letter-spacing: 0; }
+.lvl.theory::before { display: none; }
+/* главный экран */
+.hero { display: flex; align-items: flex-end; gap: 10px; }
+.bubble { position: relative; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 8px 12px; font-size: 0.92rem; box-shadow: 0 2px 0 var(--line); }
+.bubble::after { content: ''; position: absolute; left: -8px; bottom: 12px; border: 8px solid transparent; border-right-color: var(--line); border-left: 0; }
+.stat { border-radius: 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; box-shadow: 0 2px 0 var(--line); }
+.stat b { display: flex; align-items: center; gap: 6px; }
+.daily { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 0 var(--line); }
+.daily .dbar { height: 14px; border-radius: 999px; background: var(--water); overflow: hidden; }
+.daily .dbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--pad2), var(--pad)); border-radius: 999px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--card); border: 1.5px solid var(--line);
+  border-radius: 20px; padding: 10px 12px 12px; min-width: 0; box-shadow: 0 2px 0 var(--line); }
+.tile b { font-family: var(--f-display); font-size: 0.86rem; line-height: 1.25; }
+.tile small { color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
+.tile.hot { background: var(--pen); color: var(--pen-ink); border-color: var(--pad2); box-shadow: 0 3px 0 var(--pad2); }
+.tile.hot small { color: var(--pen-ink); opacity: .85; }
+.tile.warn { border-color: var(--margin); box-shadow: 0 2px 0 var(--margin); }
+.ftop { display: flex; align-items: center; gap: 8px; }
+.bolt { border-radius: 22px; box-shadow: 0 3px 0 var(--pad2); }
+/* ответы */
+.fb { border-radius: 22px; position: relative; padding-top: 18px; }
+.fb .critter2 { position: absolute; right: 10px; top: -26px; }
+.th, .rule, .el, .faq, .alg { border-radius: 18px; }
+.blk h2 { display: flex; align-items: center; gap: 8px; }
+.blk { border-top: 6px dotted var(--water); }
+.cheat-tab { background: var(--shell); color: #fff8e6; border-radius: 0 16px 16px 0;
+  background-image: repeating-linear-gradient(60deg, transparent 0 9px, var(--shell2) 9px 11px), repeating-linear-gradient(-60deg, transparent 0 9px, var(--shell2) 9px 11px); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.sheet { border-left: 4px solid var(--shell); }
+/* террариум */
+.zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.zc { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-height: 140px; justify-content: center; }
+.zc b { font-size: 0.9rem; } .zc small { color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
+.zc.lock .ico { filter: grayscale(1) brightness(.6); opacity: .35; }
+.zc.new { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; }
+.newzoo { display: flex; flex-direction: column; gap: 6px; align-items: center; background: var(--card); border: 2px solid var(--gold); border-radius: 20px; padding: 12px; width: 100%; }
+.timer2 { font-family: var(--f-display); font-variant-numeric: tabular-nums; color: var(--margin); min-width: 3.6em; text-align: right; }
+@keyframes hop { 0% { transform: translate(-50%, 0); } 40% { transform: translate(-50%, -10px); } 100% { transform: translate(-50%, 0); } }
+.hop.go2 { animation: hop .45s ease-out; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.hero .ico { animation: bob 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hero .ico, .hop.go2 { animation: none; } .hop { transition: none; } .opt { transition: none; } }
 </style>
 </head>
 <body>
@@ -172,7 +253,7 @@ math { font-size: 1.12em; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-19-185211';
+const APP_VERSION = '2026-12-19-200359';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -440,8 +521,10 @@ let P = { stars: {}, xp: 0, best: 0, days: [], topics: {}, err: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) P = Object.assign(P, s); } catch (e) {}
 if (!P.v) { if (P.stars && P.stars[8]) { P.stars[9] = P.stars[8]; delete P.stars[8]; } P.v = 2; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 try { for (const k in (P.err || {})) { const e = P.err[k]; if (e.my && e.right && sameSumTxt(e.my, e.right)) delete P.err[k]; } } catch (e) {}
+function bump() { P.correct = (P.correct || 0) + 1; const d = today(); if (!P.daily || P.daily.d !== d) P.daily = { d, n: 0 }; P.daily.n++; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
 const today = () => new Date().toISOString().slice(0, 10);
+if (P.correct === undefined) P.correct = Object.values(P.topics || {}).reduce((a, h) => a + h.filter(Boolean).length, 0);
 function markDay() { const d = today(); if (!P.days.includes(d)) { P.days.push(d); P.days = P.days.slice(-60); } save(); }
 function streak() {
   let n = 0; const d = new Date();
@@ -620,7 +703,7 @@ function topics() {
     const errs = errsOf(B.t); const open = errs.filter((e) => !e.fixed); const fixed = errs.filter((e) => e.fixed);
     const gaps = rows.filter((r) => r.st === 'bad' || r.st === 'mid');
     return `<section class="blk">
-      <h2>${B.n}</h2>
+      <h2>${BLOCK_ICON[B.n] ? BLOCK_ICON[B.n]() : ''} ${B.n}</h2>
       <p class="bsum">Знаю ${known} из ${rows.length} ${rows.length === 1 ? 'темы' : 'тем'}${gaps.length ? ' · пробелы: ' + gaps.map((g) => M(TOPICS[g.t].t)).join(', ') : ''} · ошибок не исправлено: <b>${open.length}</b>${fixed.length ? ', исправлено: ' + fixed.length : ''}</p>
       ${open.length ? `<button class="go" data-rb="${bi}">Перерешать ошибки блока (${Math.min(open.length, 8)})</button>` : ''}
       <div class="tl">${rows.map((r) => `<button class="tp ${r.st}" data-t="${r.t}">
@@ -1069,7 +1152,7 @@ function sysCase() {
   }
 }
 const linxy = (c1, c2) => (term(c1, 'x', true) + term(c2, 'y', !c1)) || '0';
-const sysTex = (S) => '\\dot x = ' + linxy(S.a, S.b) + ',\;\; \\dot y = ' + linxy(S.c, S.d);
+const sysTex = (S) => '\\dot x = ' + linxy(S.a, S.b) + ',\\;\\; \\dot y = ' + linxy(S.c, S.d);
 function evec(S, l) { let h1 = S.b, h2 = l - S.a; const g = gcd(h1, h2); h1 /= g; h2 /= g; if (h1 < 0 || (h1 === 0 && h2 < 0)) { h1 = -h1; h2 = -h2; } return [h1, h2]; }
 function gSys() {
   const S = sysCase(); const v = pick(['eig', 'num', 'poly', 'vec', 'vec']);
@@ -1077,7 +1160,7 @@ function gSys() {
   const whyP = `$|A - \\lambda E| = (${S.a} - \\lambda)(${S.d} - \\lambda) - (${S.b})\\cdot(${S.c}) = ${pol(S.tr, S.det).replace(' = 0', '')}$, корни $\\lambda_1 = ${S.l1}$, $\\lambda_2 = ${S.l2}$.`;
   if (v === 'num') return numQ('Найди **больший** корень $\\lambda$ (введи число).', sysTex(S), S.l1, String(S.l1), whyP, 'sys');
   if (v === 'poly') { const right = pol(S.tr, S.det); return choiceQ('Характеристическое уравнение $|A - \\lambda E| = 0$:', sysTex(S), right, uniq(right, [pol(-S.tr, S.det), pol(S.tr, -S.det), pol(S.a - S.d, S.det), pol(S.tr, S.a * S.d + S.b * S.c)]), whyP, 'sys'); }
-  if (v === 'eig') { const f = (x, y) => '\\lambda_1 = ' + x + ',\; \\lambda_2 = ' + y; const right = f(S.l1, S.l2); return choiceQ('Собственные числа матрицы:', sysTex(S), right, uniq(right, [[-S.l2, -S.l1], [S.l1 + 1, S.l2 - 1], [S.tr, S.det], [S.l1 - 1, S.l2 + 1]].filter(([x, y]) => [x, y].sort().join() !== [S.l1, S.l2].sort().join()).map(([x, y]) => f(x, y))), whyP, 'sys'); }
+  if (v === 'eig') { const f = (x, y) => '\\lambda_1 = ' + x + ',\\; \\lambda_2 = ' + y; const right = f(S.l1, S.l2); return choiceQ('Собственные числа матрицы:', sysTex(S), right, uniq(right, [[-S.l2, -S.l1], [S.l1 + 1, S.l2 - 1], [S.tr, S.det], [S.l1 - 1, S.l2 + 1]].filter(([x, y]) => [x, y].sort().join() !== [S.l1, S.l2].sort().join()).map(([x, y]) => f(x, y))), whyP, 'sys'); }
   const [h1, h2] = evec(S, S.l1), [g1, g2] = evec(S, S.l2); const right = vec(h1, h2);
   const nv = (x, y) => { const g = gcd(x, y); x /= g; y /= g; if (x < 0 || (x === 0 && y < 0)) { x = -x; y = -y; } return vec(x, y); };
   const c = [nv(g1, g2), nv(h2, h1), nv(h1, -h2), nv(h1 + 1, h2), nv(h1, h2 + 1)];
@@ -1239,11 +1322,16 @@ const olist = (arr) => '<ol class="ol">' + arr.map((x) => `<li>${M(md(x))}</li>`
 function play(L) {
   const queue = makeRound(L).filter(Boolean).map((q) => ({ ...q, tries: 0 }));
   const total = queue.length; let solved = 0, firstOk = 0, combo = 0, gained = 0; const mistakes = [];
+  const zoo0 = zooHave(); let examLeft = L.exam ? L.exam * 60 : 0; let examT = null;
+  const fmtT = (sec) => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  const cheatBtn = document.getElementById('cheat');
+  const stopX = () => { if (examT) clearInterval(examT); examT = null; if (cheatBtn) cheatBtn.hidden = false; };
+  if (L.exam) { if (cheatBtn) cheatBtn.hidden = true; examT = setInterval(() => { examLeft--; const t = document.getElementById('tmx'); if (t) t.textContent = fmtT(Math.max(0, examLeft)); if (examLeft <= 0) { stopX(); finish(); } }, 1000); }
   function head(q) {
     const tl = q.ask === 'Какой это вид?' || q.vid ? 'как узнать вид уравнения' : M(TOPICS[q.topic].t);
-    const h = hintFor(q);
-    return `<div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${solved / total * 100}%"></i></div><div class="combo">${combo >= 2 ? '×' + Math.min(combo, 3) : ''}</div></div>
-      <div class="card"><p class="tlabel">Тема: <b>${tl}</b></p><p class="ask">${M(md(q.ask))}${q.tries ? ' · повтор' : ''}</p>${q.eq ? `<div class="eq">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}${h ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(h))}</p>${q.ask !== 'Какой это вид?' && !q.vid && TOPICS[q.topic] ? theoryHtml(q.topic, false, 'Открыть тему «' + TOPICS[q.topic].t + '»') : ''}</details>` : ''}</div>`;
+    const h = L.exam ? '' : hintFor(q); const pc = solved / total * 100;
+    return `<div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${pc}%"></i><span class="hop go2" style="left:${pc}%">${ICO.frog(26)}</span></div>${L.exam ? `<div class="timer2" id="tmx">${fmtT(examLeft)}</div>` : `<div class="combo">${combo >= 2 ? ICO.fly(16) + '×' + Math.min(combo, 3) : ''}</div>`}</div>
+      <div class="card"><span class="critter">${q.ask === 'Какой это вид?' || q.vid ? ICO.frog(44) : ANIMAL(q.topic)}</span><p class="tlabel">Тема: <b>${tl}</b></p><p class="ask">${M(md(q.ask))}${q.tries ? ' · повтор' : ''}</p>${q.eq ? `<div class="eq">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}${h ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(h))}</p>${q.ask !== 'Какой это вид?' && !q.vid && TOPICS[q.topic] ? theoryHtml(q.topic, false, 'Открыть тему «' + TOPICS[q.topic].t + '»') : ''}</details>` : ''}</div>`;
   }
   function show() {
     if (!queue.length) return finish();
@@ -1257,7 +1345,7 @@ function play(L) {
     if (kind === 'order') { q._sh = shuffle(q.steps.map((_, i) => i)); q._pick = []; body = `<p class="foot" style="text-align:left">Нажимай шаги в правильном порядке.</p><div id="ordset" class="ordset"></div><div class="opts" id="ordrest"></div><button class="ghost" id="ordreset">Начать заново</button>`; }
     if (kind === 'match') { q._r = shuffle(q.pairs.map((_, i) => i)); q._as = q.pairs.map(() => -1); q._sel = 0; body = `<p class="foot" style="text-align:left">Выбери строку слева (она подсвечена), потом нажми подходящий ответ ниже.</p><div id="mleft" class="opts"></div><p class="ftop">Ответы</p><div id="mright" class="opts"></div><button class="go" id="mok" disabled>Проверить</button>`; }
     app.innerHTML = head(q) + body + '<div id="fb"></div>';
-    document.getElementById('bk').onclick = L.back || home;
+    document.getElementById('bk').onclick = () => { stopX(); (L.back || home)(); };
     if (kind === 'choice') app.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
       const i = +b.dataset.i; app.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
       resolve(q, i === q.a, { i, my: q.opts[i], right: q.opts[q.a], no: q.no && q.optT ? q.no[q.optT[i]] : '' });
@@ -1311,7 +1399,8 @@ function play(L) {
   }
   function resolve(q, ok, info) {
     queue.shift();
-    if (!q.tries) { rec(q.topic, ok); logAnswer(q, ok, info); }
+    if (!q.tries) { rec(q.topic, ok); logAnswer(q, ok, info); if (ok) bump(); }
+    if (L.exam) { if (ok) firstOk++; else mistakes.push({ q, info }); solved++; save(); return show(); }
     if (ok) { if (!q.tries) { firstOk++; combo++; gained += 10 * Math.min(Math.max(combo, 1), 3); } else { combo = 1; gained += 5; } solved++; }
     else { combo = 0; q.tries++; if (q.tries === 1) mistakes.push({ q, info }); if (q.tries < 3) { const r = { ...q }; if (r.opts) { const idx = shuffle(r.opts.map((_, k) => k)); r.opts = idx.map((k) => q.opts[k]); r.a = idx.indexOf(q.a); if (q.optT) r.optT = idx.map((k) => q.optT[k]); } queue.push(r); } else solved++; }
     let det = '';
@@ -1321,19 +1410,24 @@ function play(L) {
     else if (!ok) det = `<div class="why"><p><b>Твой ответ:</b> ${M(info.my)}</p><p><b>Верно:</b> ${M(info.right)}</p><p>${M(md(q.why))}</p>${info.extra || ''}</div>`;
     else det = `<div>${M(md(q.why))}</div>${info.extra || ''}`;
     const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : ICO.turtleHide(58)}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
     const nx = document.getElementById('nx'); nx.onclick = show; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
+    stopX(); if (finish.done) return; finish.done = true;
     const acc = total ? firstOk / total : 0; const st = acc === 1 ? 3 : acc >= 0.75 ? 2 : acc >= 0.5 ? 1 : 0;
-    if (L.n) P.stars[L.n] = Math.max(P.stars[L.n] || 0, st); P.xp += gained; markDay();
+    if (L.n && !L.exam) P.stars[L.n] = Math.max(P.stars[L.n] || 0, st); P.xp += gained;
+    const pct = Math.round(acc * 100); if (L.exam) P.examBest = Math.max(P.examBest || 0, pct); markDay();
+    const fresh0 = zooHave().filter((id) => !zoo0.includes(id)).map((id) => ZOO.find((z) => z.id === id));
     const badT = [...new Set(mistakes.map((m) => m.q.topic).filter((t) => t && TOPICS[t]))];
     app.innerHTML = `
-      <div class="res"><div class="hand">${st === 3 ? 'Без единой ошибки!' : st ? (L.n ? 'Уровень пройден' : 'Раунд пройден') : 'Ещё разок — и получится'}</div>
-      ${starHtml(st)}<h2>${firstOk} из ${total} с первого раза · +${gained} очков</h2>
+      <div class="res">${L.exam ? (pct >= 80 ? ICO.frog(90, 'var(--toad)', 'var(--toadbelly)', true) : pct >= 60 ? ICO.frog(84, 'var(--toad)', 'var(--toadbelly)') : ICO.turtleHide(84)) : st ? ICO.frogEat(110) : ICO.turtleHide(84)}
+      <div class="hand">${L.exam ? (pct >= 80 ? 'Готова к защите!' : pct >= 60 ? 'Почти готова — повтори темы ниже' : 'Надо ещё потренироваться') : st === 3 ? 'Без единой ошибки!' : st ? (L.n ? 'Уровень пройден' : 'Раунд пройден') : 'Ещё разок — и получится'}</div>
+      ${L.exam ? `<h1>${pct}%</h1><h2>${firstOk} из ${total} верно${examLeft <= 0 ? ' · время вышло' : ''} · лучший результат ${P.examBest}%</h2>` : `${starHtml(st)}<h2>${firstOk} из ${total} с первого раза · +${gained} очков</h2>`}
+      ${fresh0.map((z) => `<div class="newzoo">${z.ico()}<b>Новый житель террариума: ${z.name}!</b><small>${z.how}</small></div>`).join('')}
       ${mistakes.length ? `<div class="mist"><b>Повторить перед сном:</b>${mistakes.map((m) => `<div>${m.q.eq ? (m.q.plain ? M(m.q.eq) : M(W$(m.q.eq))) + '<br>' : ''}${M(md(m.q.ask))}<br><small>${M(md(m.q.why))}</small></div>`).join('')}</div>` : ''}
       ${badT.length ? `<div class="mist"><b>Разобрать темы:</b>${badT.map((t) => `<button class="ghost" data-tt="${t}" style="width:100%;text-align:left">${M(TOPICS[t].t)} → объяснение</button>`).join('')}</div>` : ''}
-      <button class="go" id="again" style="width:100%">Ещё раунд</button>
+      <button class="go" id="again" style="width:100%">${L.exam ? 'Ещё одна пробная защита' : 'Ещё раунд'}</button>
       ${L.nextL ? `<button class="ghost" id="nxt2" style="width:100%">Следующий блок</button>` : typeof L.n === 'number' && L.n < LEVELS.length ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
       <button class="ghost" id="hm" style="width:100%">${L.back ? 'К блокам' : 'К уровням'}</button></div>`;
     document.getElementById('again').onclick = () => play(L);
@@ -1702,6 +1796,7 @@ function intens(fam) {
   FAM = fam; CUR = null; const I = INTENS[fam];
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div class="hero">${fam === 'int' ? ICO.turtle(80) : ICO.lizard(96)}<div class="bubble">${fam === 'int' ? 'Черепаха не спешит: сначала теория, потом практика.' : 'Ящерица быстрая, как производная: меняется — считаем скорость.'}</div></div>
     <div><div class="hand">интенсив</div><h1>${I.name}</h1></div>
     <p class="foot" style="text-align:left">Три блока. В каждом сначала откроется теория — прочитай её, потом нажми «Начать». Задания с числами каждый раз новые.</p>
     <div class="path">${I.levels.map((l, i) => `<button class="lvl ${P.stars[l.n] ? 'done' : ''}" data-n="${i + 1}" data-il="${i}"><b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small></button>`).join('')}</div>`;
@@ -1723,47 +1818,154 @@ function introI(fam, i) {
   document.getElementById('go').onclick = () => play(intLevel(fam, i));
 }
 
-const PRAISE = ['Точно!', 'Да, так!', 'Верно!', 'Отлично!', 'Именно!', 'Так держать!'];
-const OOPS = ['Не совсем', 'Почти', 'Мимо'];
+// ---------- болотные иконки (рисованные SVG) ----------
+const svg = (w, vb, body, cls = '') => `<svg class="ico ${cls}" width="${w}" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+const ICO = {
+  frog: (w = 48, body = 'var(--pad)', belly = 'var(--belly)', crown = false) => svg(w, '0 0 64 60',
+    (crown ? '<path d="M20 6 L24 0 L28 5 L32 -1 L36 5 L40 0 L44 6 Z" fill="var(--gold)" transform="translate(0 2)"/>' : '') +
+    `<path d="M10 52 q-6 4 -8 0 q4 -6 10 -4 M54 52 q6 4 8 0 q-4 -6 -10 -4" fill="${body}"/>` +
+    `<ellipse cx="32" cy="39" rx="25" ry="17" fill="${body}"/><ellipse cx="32" cy="45" rx="15" ry="8" fill="${belly}"/>` +
+    `<circle cx="18" cy="19" r="10" fill="${body}"/><circle cx="46" cy="19" r="10" fill="${body}"/>` +
+    '<circle cx="18" cy="18" r="6.2" fill="#fff"/><circle cx="46" cy="18" r="6.2" fill="#fff"/><circle cx="19.3" cy="19" r="3.2" fill="#14241a"/><circle cx="47.3" cy="19" r="3.2" fill="#14241a"/>' +
+    '<circle cx="20.3" cy="17.6" r="1" fill="#fff"/><circle cx="48.3" cy="17.6" r="1" fill="#fff"/>' +
+    '<path d="M21 35 Q32 43 43 35" stroke="#14241a" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="13" cy="34" r="2.8" fill="#f08f8f" opacity=".55"/><circle cx="51" cy="34" r="2.8" fill="#f08f8f" opacity=".55"/>'),
+  frogEat: (w = 64) => svg(w, '0 0 96 60',
+    '<ellipse cx="32" cy="39" rx="25" ry="17" fill="var(--pad)"/><ellipse cx="32" cy="45" rx="15" ry="8" fill="var(--belly)"/><circle cx="18" cy="19" r="10" fill="var(--pad)"/><circle cx="46" cy="19" r="10" fill="var(--pad)"/>' +
+    '<circle cx="18" cy="18" r="6.2" fill="#fff"/><circle cx="46" cy="18" r="6.2" fill="#fff"/><circle cx="20" cy="18" r="3.2" fill="#14241a"/><circle cx="48" cy="17" r="3.2" fill="#14241a"/>' +
+    '<path d="M33 37 Q62 30 82 16" stroke="#e36d7e" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="83" cy="15" r="3.6" fill="#e36d7e"/>' +
+    '<ellipse cx="86" cy="9" rx="4" ry="2.6" fill="#bfe3ff" opacity=".85" transform="rotate(-25 86 9)"/><ellipse cx="80" cy="9" rx="4" ry="2.6" fill="#bfe3ff" opacity=".85" transform="rotate(25 80 9)"/><ellipse cx="83" cy="13" rx="3" ry="3.6" fill="#2b2b2b"/>'),
+  turtle: (w = 56, shell = 'var(--shell)', skin = 'var(--skin)') => svg(w, '0 0 72 52',
+    `<ellipse cx="16" cy="42" rx="7" ry="5" fill="${skin}"/><ellipse cx="50" cy="42" rx="7" ry="5" fill="${skin}"/><path d="M6 36 q-5 2 -4 6" stroke="${skin}" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+    `<circle cx="62" cy="29" r="8.5" fill="${skin}"/><circle cx="65" cy="27" r="2" fill="#14241a"/><path d="M61 33 q3 2 6 0" stroke="#14241a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+    `<path d="M5 39 Q8 7 34 7 Q60 7 62 39 Z" fill="${shell}"/><path d="M19 39 L23 22 L34 15 L45 22 L49 39 M23 22 L11 29 M45 22 L57 29 M34 15 V7" stroke="var(--shell2)" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M4 39 H63" stroke="var(--shell2)" stroke-width="3.4" stroke-linecap="round"/>`),
+  turtleHide: (w = 56) => svg(w, '0 0 72 52',
+    '<path d="M5 41 Q8 9 34 9 Q60 9 62 41 Z" fill="var(--shell)"/><path d="M19 41 L23 24 L34 17 L45 24 L49 41 M23 24 L11 31 M45 24 L57 31 M34 17 V9" stroke="var(--shell2)" stroke-width="2.2" fill="none"/><path d="M4 41 H63" stroke="var(--shell2)" stroke-width="3.4" stroke-linecap="round"/><circle cx="58" cy="38" r="3" fill="var(--skin)"/><circle cx="59" cy="37.4" r=".9" fill="#14241a"/>'),
+  lizard: (w = 64, c = 'var(--lizard)') => svg(w, '0 0 90 44',
+    `<path d="M4 30 Q2 38 10 38 Q18 38 22 30" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+    `<path d="M20 28 Q34 16 50 22 Q64 27 74 17 Q80 12 87 15 Q85 22 76 25 Q64 33 50 32 Q34 31 20 31 Z" fill="${c}"/>` +
+    `<path d="M34 28 l-4 9 M46 31 l2 8 M58 28 l-3 9 M68 26 l4 8" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>` +
+    '<circle cx="80" cy="16.5" r="1.9" fill="#14241a"/><circle cx="44" cy="25" r="1.8" fill="var(--belly)" opacity=".8"/><circle cx="54" cy="26" r="1.6" fill="var(--belly)" opacity=".8"/><circle cx="36" cy="26" r="1.4" fill="var(--belly)" opacity=".8"/>'),
+  newt: (w = 64, c = 'var(--newt)', dot = '#2a1a10') => svg(w, '0 0 90 44',
+    `<path d="M6 26 Q20 20 30 25" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="26" rx="22" ry="7.5" fill="${c}"/><ellipse cx="76" cy="23" rx="10" ry="7" fill="${c}"/>` +
+    `<path d="M38 31 l-5 8 M60 31 l4 8 M40 21 l-5 -7 M62 21 l4 -7" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/><circle cx="80" cy="20.5" r="2" fill="#14241a"/>` +
+    `<circle cx="44" cy="24" r="1.8" fill="${dot}"/><circle cx="54" cy="27" r="1.6" fill="${dot}"/><circle cx="62" cy="23" r="1.5" fill="${dot}"/><circle cx="36" cy="26" r="1.3" fill="${dot}"/>`),
+  axolotl: (w = 64) => svg(w, '0 0 90 50',
+    '<path d="M6 30 Q20 24 30 29" stroke="#f2a7c0" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="30" rx="22" ry="8" fill="#f6b6cb"/><ellipse cx="76" cy="27" rx="12" ry="9" fill="#f6b6cb"/>' +
+    '<path d="M70 18 l-6 -8 M74 17 l-2 -10 M80 17 l3 -9 M70 36 l-6 6 M74 37 l-1 8" stroke="#e56a96" stroke-width="2.6" stroke-linecap="round"/><circle cx="81" cy="25" r="2" fill="#14241a"/><path d="M80 31 q3 2 6 -1" stroke="#14241a" stroke-width="1.4" fill="none"/>'),
+  tadpole: (w = 44) => svg(w, '0 0 64 40', '<path d="M28 20 q10 -10 18 0 t16 0" stroke="var(--tadpole)" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="18" cy="20" r="13" fill="var(--tadpole)"/><circle cx="13" cy="16" r="3.6" fill="#fff"/><circle cx="12.4" cy="16.4" r="1.8" fill="#14241a"/><path d="M8 25 q5 3 9 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>'),
+  fly: (w = 20) => svg(w, '0 0 24 20', '<ellipse cx="7" cy="6" rx="6" ry="3.6" fill="#cfe9ff" opacity=".9" transform="rotate(-20 7 6)"/><ellipse cx="17" cy="6" rx="6" ry="3.6" fill="#cfe9ff" opacity=".9" transform="rotate(20 17 6)"/><ellipse cx="12" cy="12" rx="4.6" ry="5.6" fill="#2a2a2a"/><circle cx="10" cy="8.6" r="1.4" fill="#d8484b"/><circle cx="14" cy="8.6" r="1.4" fill="#d8484b"/>'),
+  lily: (w = 20, on = true) => { const c = on ? 'var(--lily)' : 'var(--line)', cc = on ? 'var(--gold)' : 'var(--line)';
+    return svg(w, '0 0 24 24', [0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="12" cy="6.5" rx="3.2" ry="5.6" fill="${c}" transform="rotate(${a} 12 12)" opacity="${on ? 0.95 : 0.8}"/>`).join('') + `<circle cx="12" cy="12" r="3.2" fill="${cc}"/>`, on ? 'on' : 'off'); },
+  pad: (w = 40) => svg(w, '0 0 40 40', '<path d="M20 20 L20 2 A18 18 0 1 1 9 5.6 Z" fill="var(--pad)"/><path d="M20 20 L31 7 M20 20 L36 22 M20 20 L26 36 M20 20 L7 30" stroke="var(--pad2)" stroke-width="1.4"/>'),
+  book: (w = 28) => svg(w, '0 0 32 28', '<path d="M2 4 Q9 1 16 5 Q23 1 30 4 V25 Q23 22 16 26 Q9 22 2 25 Z" fill="var(--card)" stroke="var(--pen)" stroke-width="2"/><path d="M16 5 V26" stroke="var(--pen)" stroke-width="2"/>')
+};
+const ANIMAL = (tp) => {
+  if (!tp) return ICO.frog(40);
+  if (tp.startsWith('ii_')) return ICO.turtle(46);
+  if (tp.startsWith('dd_')) return ICO.lizard(54);
+  if (tp === 'pon') return ICO.tadpole(42);
+  if (['char', 'pod', 'pl', 'lag'].includes(tp)) return ICO.frog(40, 'var(--toad)', 'var(--toadbelly)');
+  if (tp === 'sys' || tp === 'sysn') return ICO.newt(54);
+  return ICO.frog(40);
+};
+const BLOCK_ICON = { 'Первый порядок': () => ICO.frog(34), 'Понижение порядка': () => ICO.tadpole(36), 'Линейные с постоянными коэффициентами': () => ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), 'Системы': () => ICO.newt(44), 'Интенсив: интегралы': () => ICO.turtle(40), 'Интенсив: производные': () => ICO.lizard(44) };
+// жители террариума
+const ZOO = [
+  { id: 'tad', name: 'Головастик', how: 'первый верный ответ', ico: () => ICO.tadpole(48), ok: () => (P.correct || 0) >= 1 },
+  { id: 'frog', name: 'Лягушка-травянка', how: '50 верных ответов', ico: () => ICO.frog(48), ok: () => (P.correct || 0) >= 50 },
+  { id: 'tree', name: 'Квакша', how: 'три цветка на любом уровне', ico: () => ICO.frog(48, '#4fcf5a', '#e6ffd9'), ok: () => Object.values(P.stars || {}).some((v) => v >= 3) },
+  { id: 'toad', name: 'Жаба-мудрец', how: 'пробная защита на 80% и выше', ico: () => ICO.frog(48, 'var(--toad)', 'var(--toadbelly)'), ok: () => (P.examBest || 0) >= 80 },
+  { id: 'newt', name: 'Тритон', how: 'исправить 10 ошибок', ico: () => ICO.newt(60), ok: () => Object.values(P.err || {}).filter((e) => e.fixed).length >= 10 },
+  { id: 'turtle', name: 'Черепаха', how: 'пройти все блоки интенсива по интегралам', ico: () => ICO.turtle(56), ok: () => ['I1', 'I2', 'I3'].every((k) => P.stars[k]) },
+  { id: 'lizard', name: 'Ящерица', how: 'пройти все блоки интенсива по производным', ico: () => ICO.lizard(62), ok: () => ['D1', 'D2', 'D3'].every((k) => P.stars[k]) },
+  { id: 'sal', name: 'Огненная саламандра', how: 'заниматься 3 дня подряд', ico: () => ICO.newt(60, '#2b2b2b', '#f2c230'), ok: () => streak() >= 3 },
+  { id: 'axo', name: 'Аксолотль', how: 'поймать 15 мух в «Охоте на мух»', ico: () => ICO.axolotl(60), ok: () => (P.best || 0) >= 15 },
+  { id: 'cham', name: 'Хамелеон', how: 'пройти все 10 уровней по ДУ', ico: () => ICO.lizard(62, '#3fb6a8'), ok: () => LEVELS.every((l) => P.stars[l.n]) },
+  { id: 'king', name: 'Царевна-лягушка', how: '200 верных ответов', ico: () => ICO.frog(48, 'var(--pad)', 'var(--belly)', true), ok: () => (P.correct || 0) >= 200 }
+];
+const zooHave = () => ZOO.filter((z) => z.ok()).map((z) => z.id);
+
+const PRAISE = ['Ква! Точно!', 'Муха поймана!', 'Прыг — и в цель!', 'Отлично, головастик растёт!', 'Именно так!', 'Болото аплодирует!'];
+const OOPS = ['Плюх… мимо', 'Почти допрыгнула', 'Черепаха шепчет: не спеши'];
 const app = document.getElementById('app');
 const esc = (s) => s;
-const starHtml = (n) => `<span class="stars">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
+const starHtml = (n) => `<span class="stars">${[1, 2, 3].map((i) => ICO.lily(20, i <= n)).join('')}</span>`;
 
 // ---------- главный экран ----------
 function home() {
   CUR = null; FAM = null;
   const done = LEVELS.filter((l) => (P.stars[l.n] || 0) > 0).length;
   const next = LEVELS.find((l) => !(P.stars[l.n] > 0));
+  const have = zooHave(), goal = 20, dn = P.daily && P.daily.d === today() ? P.daily.n : 0;
+  const openErr = Object.values(P.err || {}).filter((e) => !e.fixed);
+  const w = weakList();
   app.innerHTML = `
-    <div><div class="hand">к защите в понедельник</div><h1>Тренажёр по диффурам</h1></div>
+    <div class="hero">${ICO.frog(72)}<div class="bubble">${dn >= goal ? 'Ква! Цель дня выполнена — болото гордится тобой.' : 'Ква! Цель на сегодня — ' + goal + ' верных ответов. Уже ' + dn + '.'}</div></div>
+    <div><div class="hand">болото знаний · к защите в понедельник</div><h1>Тренажёр по диффурам</h1></div>
     <div class="stats">
-      <div class="stat"><b>${P.xp}</b><span>очки</span></div>
-      <div class="stat"><b>${done}/${LEVELS.length}</b><span>уровни</span></div>
-      <div class="stat"><b>${streak()}</b><span>дней подряд</span></div>
+      <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
+      <div class="stat"><b>${ICO.lily(20)}${done}/${LEVELS.length}</b><span>уровни</span></div>
+      <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
-    <button class="lvl theory" id="th"><b>Что я знаю и где пробелы</b><small>${(() => { const w = weakList(); return w.length ? 'путаешься: ' + w.slice(0, 3).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, мои ошибки по блокам'; })()}</small><span class="stars">${weakList().length ? '<i class="on">!</i>' : ''}</span></button>
-    <button class="lvl theory" id="faq"><b>Мои вопросы и разборы</b><small>ответы на то, что ты спрашивала, по темам</small><span class="stars"></span></button>
-    <button class="bolt" id="bolt"><span class="big">60</span><span><b>Молния</b><small>за минуту узнать вид у как можно большего числа уравнений · рекорд ${P.best}</small></span></button>
-    <p class="ftop">Интенсивы: интегралы и производные</p>
-    <button class="lvl theory" id="iint"><b>Интенсив: интегралы</b><small>теория · практика · по частям</small>${starHtml(Math.min(3, ['I1', 'I2', 'I3'].filter((k) => P.stars[k]).length))}</button>
-    <button class="lvl theory" id="ider"><b>Интенсив: производные</b><small>теория · практика · правила</small>${starHtml(Math.min(3, ['D1', 'D2', 'D3'].filter((k) => P.stars[k]).length))}</button>
-    <p class="ftop">Дифференциальные уравнения — уровни</p>
+    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Болото дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
+    <div class="tiles">
+      <button class="tile hot" id="exam">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробная защита</b><small>12 заданий · 20 минут · без подсказок · лучший ${P.examBest || 0}%</small></button>
+      <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на мух</b><small>60 секунд узнавать вид · рекорд ${P.best}</small></button>
+      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.newt(56)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
+      <button class="tile" id="th">${ICO.tadpole(44)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
+      <button class="tile" id="zoo">${ICO.turtle(48)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
+      <button class="tile" id="faq">${ICO.book(30)}<b>Мои вопросы</b><small>разборы по темам</small></button>
+    </div>
+    <p class="ftop">${ICO.turtle(28)} Интенсивы</p>
+    <div class="tiles">
+      <button class="tile" id="iint">${ICO.turtle(48)}<b>Интегралы</b><small>теория · практика · по частям</small>${starHtml(['I1', 'I2', 'I3'].filter((k) => P.stars[k]).length)}</button>
+      <button class="tile" id="ider">${ICO.lizard(58)}<b>Производные</b><small>теория · практика · правила</small>${starHtml(['D1', 'D2', 'D3'].filter((k) => P.stars[k]).length)}</button>
+    </div>
+    <p class="ftop">${ICO.pad(24)} Дифференциальные уравнения — прыгай по кувшинкам</p>
     <div class="path">${LEVELS.map((l) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
-        <b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
+        ${next === l ? `<span class="sitter">${ICO.frog(34)}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
-    <p class="foot">Раунд — 8–15 вопросов в разных форматах: выбор, число, порядок шагов, пары, «найди ошибку». Вопросы не повторяются, пока не пройдены остальные; задания с числами каждый раз новые. Ошибочные вопросы возвращаются в конце раунда.</p>`;
+    <p class="foot">Раунд — 8–15 вопросов в разных форматах. Вопросы не повторяются, пока не пройдены остальные; задания с числами каждый раз новые. За достижения в террариуме появляются новые жители.</p>`;
   app.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => intro(LEVELS[b.dataset.l - 1]));
   document.getElementById('bolt').onclick = bolt;
   document.getElementById('th').onclick = topics;
   document.getElementById('faq').onclick = faqScreen;
+  document.getElementById('zoo').onclick = zooScreen;
+  document.getElementById('exam').onclick = examIntro;
+  const rp = document.getElementById('rep'); if (rp) rp.onclick = () => retry(openErr, 'Повтор ошибок');
   document.getElementById('iint').onclick = () => intens('int');
   document.getElementById('ider').onclick = () => intens('der');
+}
+function zooScreen() {
+  const have = zooHave();
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div class="hero">${ICO.turtle(70)}<div class="bubble">Каждый житель открывается за достижение. Собери всех!</div></div>
+    <div><div class="hand">мой террариум</div><h1>Жители болота · ${have.length} из ${ZOO.length}</h1></div>
+    <div class="zoo">${ZOO.map((z) => `<div class="zc ${have.includes(z.id) ? '' : 'lock'}">${z.ico()}<b>${have.includes(z.id) ? z.name : 'Пока прячется'}</b><small>${z.how}</small></div>`).join('')}</div>`;
+  document.getElementById('bk').onclick = home;
+}
+function examRound() {
+  return shuffle([...fresh(F.ti(() => true), 4), ...fresh(F.hb(), 1), ...fresh([2, 3, 4, 5, 6, 7].flatMap((k) => F.bank(k)), 3), gSys(), gPod(), gChar(), pick([gCauchy, gPodA, gCharAB])()]);
+}
+const EXAM = { n: 'EX', name: 'Пробная защита', exam: 20, custom: examRound };
+function examIntro() {
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div class="hero">${ICO.frog(70, 'var(--toad)', 'var(--toadbelly)')}<div class="bubble">Я — Жаба-мудрец. Проверю, готова ли ты к защите.</div></div>
+    <div><div class="hand">как на защите</div><h1>Пробная защита</h1></div>
+    <div class="rule"><p><b>Правила</b></p><p>12 заданий из всех тем ДУ, обязательно есть система. 20 минут. Подсказок и шпаргалки нет, правильность не показывается до конца — как на настоящей защите.</p><p>В конце — процент, вердикт и список того, что повторить. 80% и выше — «готова к защите», и в террариуме появится Жаба-мудрец.</p></div>
+    <button class="go" id="go">Начать — время пошло</button>`;
+  document.getElementById('bk').onclick = home;
+  document.getElementById('go').onclick = () => play(EXAM);
 }
 
 function intro(L) {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div class="hero">${ICO.frog(64)}<div class="bubble">Прочитай правило уровня — и прыгаем!</div></div>
     <div><div class="hand">уровень ${L.n}</div><h1>${M(L.name)}</h1></div>
     <div class="rule"><p><b>Правило уровня</b></p>${L.rule.map((r) => `<p>${M(r)}</p>`).join('')}</div>
     <button class="go" id="go">Начать</button>`;
@@ -1778,7 +1980,7 @@ function bolt() {
   let left = 60, score = 0, pool = shuffle(TI), k = 0, locked = false;
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i id="tb" style="width:100%"></i></div><div class="timer" id="tm">60</div></div>
-    <div class="hand" id="sc">0 верно</div>
+    <div class="hand" id="sc">${ICO.fly(20)} поймано мух: 0</div>
     <div class="card"><p class="ask">Какой это вид?</p><div class="eq" id="eq"></div></div>
     <div class="opts" id="op"></div>`;
   const stop = () => { clearInterval(boltTimer); boltTimer = null; };
@@ -1792,12 +1994,13 @@ function bolt() {
     op.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
       if (locked) return; locked = true; const i = +b.dataset.i; rec(q.topic, i === q.a); logAnswer(q, i === q.a, { i, my: q.opts[i], right: q.opts[q.a], no: q.no && q.optT ? q.no[q.optT[i]] : '' });
       op.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
-      if (i === q.a) { score++; document.getElementById('sc').textContent = score + ' верно'; setTimeout(next, 350); } else setTimeout(next, 1300);
+      if (i === q.a) { score++; bump(); document.getElementById('sc').innerHTML = ICO.fly(20) + ' поймано мух: ' + score; setTimeout(next, 350); } else setTimeout(next, 1300);
     });
   }
   function end() {
-    stop(); const rec = score > P.best; if (rec) P.best = score; P.xp += score * 5; markDay();
-    app.innerHTML = `<div class="res"><div class="hand">${rec ? 'Новый рекорд!' : 'Время вышло'}</div><h1>${score}</h1><h2>верных за минуту · рекорд ${P.best}</h2>
+    stop(); const z0 = zooHave(); const rec = score > P.best; if (rec) P.best = score; P.xp += score * 5; markDay();
+    const nz = zooHave().filter((id) => !z0.includes(id)).map((id) => ZOO.find((z) => z.id === id));
+    app.innerHTML = `<div class="res">${ICO.frogEat(110)}<div class="hand">${rec ? 'Новый рекорд охоты!' : 'Время вышло'}</div><h1>${score}</h1><h2>мух поймано за минуту · рекорд ${P.best}</h2>${nz.map((z) => `<div class="newzoo">${z.ico()}<b>Новый житель террариума: ${z.name}!</b><small>${z.how}</small></div>`).join('')}
       <button class="go" id="again" style="width:100%">Ещё раз</button><button class="ghost" id="hm" style="width:100%">К уровням</button></div>`;
     document.getElementById('again').onclick = bolt; document.getElementById('hm').onclick = home;
   }
