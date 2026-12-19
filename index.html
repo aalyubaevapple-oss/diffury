@@ -171,7 +171,7 @@ math { font-size: 1.12em; }
 
 <script>
 const R = String.raw;
-const APP_VERSION = '2026-12-19-182838';
+const APP_VERSION = '2026-12-19-183813';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -470,6 +470,7 @@ for (const k in BTOP) BANK[k].forEach((b, i) => { b[4] = typeof BTOP[k] === 'str
 const TTOP = { dn: 'pon', noy: 'pon', nox: 'pon', lodu: 'char', sys0: 'sys', sys1: 'sysn' };
 
 const PON_TABLE = String.raw`<table class="zt"><tr><th>Что в уравнении</th><th>Замена</th></tr><tr><td>только $y^{(n)}$ и $x$</td><td>замена не нужна — интегрировать $n$ раз</td></tr><tr><td>есть $x$, нет $y$</td><td>$y' = p(x)$, $y'' = p'$</td></tr><tr><td>есть $y$, нет $x$</td><td>$y' = p(y)$, $y'' = p\frac{dp}{dy}$</td></tr><tr><td>нет ни $x$, ни $y$</td><td>подходят обе, удобнее $y' = p(x)$</td></tr><tr><td>есть и $x$, и $y$</td><td>эти замены не помогают; линейное с числами → характеристическое</td></tr></table>`;
+const CHAR_TABLE = String.raw`<table class="zt"><tr><th>Дискриминант</th><th>Корни</th><th>Общее решение $y_{\text{о.о.}}$</th></tr><tr><td>$D > 0$</td><td>два разных: $k_1 \ne k_2$</td><td>$C_1e^{k_1x} + C_2e^{k_2x}$</td></tr><tr><td>$D = 0$</td><td>один двойной: $k = -\frac b{2a}$</td><td>$(C_1 + C_2x)e^{kx}$</td></tr><tr><td>$D < 0$</td><td>комплексные: $k = \alpha \pm i\beta$</td><td>$e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$</td></tr></table>`;
 const TOPICS = {
   sep: { t: 'Разделяющиеся переменные',
     s: [R`Уравнение можно «рассортировать»: всё, где есть $y$, — в одну сторону вместе с $dy$, всё, где есть $x$, — в другую вместе с $dx$. Как разложить вещи по двум ящикам. Потом просто интегрируем каждую сторону.`,
@@ -546,6 +547,11 @@ const TOPICS = {
   char: { t: 'Характеристическое уравнение',
     s: [R`**Где в лекциях:** лекция 8 «ЛОДУ с постоянными коэффициентами». Это тема про **линейные однородные** уравнения, у которых при $y''$, $y'$, $y$ стоят **числа**, а справа $0$: например $y'' - 5y' + 6y = 0$.`,
         R`**Откуда оно берётся (как в лекции):** ищем решение в виде $y = e^{kx}$. Тогда $y' = ke^{kx}$, $y'' = k^2e^{kx}$. Подставляем: $k^2e^{kx} - 5ke^{kx} + 6e^{kx} = 0$, делим на $e^{kx} \ne 0$: $k^2 - 5k + 6 = 0$. Это обычное квадратное уравнение — оно и называется **характеристическим**.`,
+        R`**Три случая корней** (для $ak^2 + bk + c = 0$, $D = b^2 - 4ac$):`, CHAR_TABLE,
+        R`**Случай 1, $D > 0$ — два разных корня.** $k_{1,2} = \frac{-b \pm \sqrt D}{2a}$. Пример: $y'' - 5y' + 6y = 0$, $k^2 - 5k + 6 = 0$, $D = 1$, $k_1 = 2$, $k_2 = 3$ → $y = C_1e^{2x} + C_2e^{3x}$. Если один корень $0$ — вместо $e^{0x}$ пишем просто $C_1$.`,
+        R`**Случай 2, $D = 0$ — один двойной корень** $k = -\frac b{2a}$. Второе решение получают умножением на $x$. Пример: $y'' - 6y' + 9y = 0$, $(k - 3)^2 = 0$, $k = 3$ → $y = (C_1 + C_2x)e^{3x}$.`,
+        R`**Случай 3, $D < 0$ — комплексные корни.** Корень из отрицательного: $\sqrt D = i\sqrt{|D|}$ ($i^2 = -1$). Формула: $k = \frac{-b \pm i\sqrt{|D|}}{2a} = \underbrace{-\frac b{2a}}_{\alpha} \pm i\,\underbrace{\frac{\sqrt{|D|}}{2a}}_{\beta}$. **На $2a$ делим обе части** — и $-b$, и $\sqrt{|D|}$. $\alpha$ идёт в экспоненту, $\beta$ — под косинус и синус.`,
+        R`**Пример случая 3:** $y'' + 4y' + 5y = 0$: $k^2 + 4k + 5 = 0$, $D = 16 - 20 = -4$, $\sqrt{-4} = 2i$, $k = \frac{-4 \pm 2i}2 = -2 \pm i$. Значит, $\alpha = -2$, $\beta = 1$: $y = e^{-2x}(C_1\cos x + C_2\sin x)$.`,
         R`**Как выглядит:** то же уравнение, только $y''$ заменили на $k^2$, $y'$ — на $k$, $y$ — на $1$. Для $y'' + 4y = 0$ — $k^2 + 4 = 0$; для $y''' - y' = 0$ — $k^3 - k = 0$. Его корни $k$ подсказывают ответ.`,
         R`Для линейного уравнения с **числами** при $y''$, $y'$, $y$ ищем решение вида $e^{kx}$. При подстановке $e^{kx}$ сокращается, и остаётся обычное квадратное уравнение на $k$: $y'' \to k^2$, $y' \to k$, $y \to 1$.`,
         R`**Ответ по корням:** разные $k_1$, $k_2$ — $C_1e^{k_1x} + C_2e^{k_2x}$; один двойной $k$ ($D = 0$) — $(C_1 + C_2x)e^{kx}$; комплексные $\alpha \pm i\beta$ — $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$; корень $0$ даёт просто $C$.`],
@@ -594,7 +600,7 @@ function rec(tp, ok) {
   h.push(ok ? 1 : 0); if (h.length > 12) h.shift(); save();
 }
 function weakList() {
-  return TORDER.map((t) => ({ t, ...stat(t) })).filter((x) => x.st === 'bad' || x.st === 'mid').sort((a, b) => a.pct - b.pct);
+  return TORDER.concat(typeof INT_ORDER !== 'undefined' ? INT_ORDER.concat(DER_ORDER) : []).map((t) => ({ t, ...stat(t) })).filter((x) => x.st === 'bad' || x.st === 'mid').sort((a, b) => a.pct - b.pct);
 }
 function theoryHtml(tp, open, head) {
   const T = TOPICS[tp];
@@ -766,7 +772,7 @@ const ALGO = {
   full: ['Полные дифференциалы', [R`$M$ — при $dx$, $N$ — при $dy$.`, R`Проверить $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$.`, R`$F = \int M\,dx + \varphi(y)$.`, R`$\frac{\partial F}{\partial y} = N$ → $\varphi'(y)$ → $\varphi(y)$.`, R`Ответ $F(x, y) = C$.`]],
   clr: ['Клеро (лекция 4)', [R`Вид $y = xy' + \psi(y')$.`, R`Общее: $y' \to C$: $y = Cx + \psi(C)$.`, R`Особое: $y' = p$, $x + \psi'(p) = 0$, выразить и подставить.`]],
   pon: ['Понижение порядка', [PON_TABLE, R`$y^{(n)} = f(x)$ → интегрировать $n$ раз.`, R`Нет $y$: $y' = p(x)$, $y'' = p'$ (нет и $y'$: $y'' = p(x)$).`, R`Нет $x$: $y' = p(y)$, $y'' = p\frac{dp}{dy}$.`, R`Найти $p$, потом $y$; проверить $p = 0$.`]],
-  char: ['Характеристическое уравнение', [R`$y'' \to k^2$, $y' \to k$, $y \to 1$.`, R`Разные $k_1$, $k_2$: $C_1e^{k_1x} + C_2e^{k_2x}$.`, R`Двойной $k$: $(C_1 + C_2x)e^{kx}$.`, R`$k = \alpha \pm i\beta$: $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`]],
+  char: ['Характеристическое уравнение', [CHAR_TABLE, R`$D < 0$: $k = -\frac b{2a} \pm i\frac{\sqrt{|D|}}{2a}$, то есть $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`, R`$y'' \to k^2$, $y' \to k$, $y \to 1$.`, R`Разные $k_1$, $k_2$: $C_1e^{k_1x} + C_2e^{k_2x}$.`, R`Двойной $k$: $(C_1 + C_2x)e^{kx}$.`, R`$k = \alpha \pm i\beta$: $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`]],
   pod: ['Метод подбора', [R`$y_{\text{о.о.}}$ по корням $k$.`, R`$\chi = \alpha + i\beta$ из правой части.`, R`$r$ — сколько раз $\chi$ среди корней; $m$ — степень многочлена.`, R`Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$ — косинус и синус оба.`, R`Подставить, сравнить коэффициенты; $y = y_{\text{о.о.}} + y_{\text{ч}}$.`]],
   pl: ['Подбор или Лагранж', [R`Многочлен, $e^{\alpha x}$, $\sin$, $\cos$ и их произведения → подбор.`, R`Всё остальное ($\frac1{\sin x}$, $\tg x$, $\ln x$, $\sqrt x$, $\frac{e^x}x$) → Лагранж.`]],
   lag: ['Метод Лагранжа', [R`$y_{\text{о.о.}} = C_1y_1 + C_2y_2$ (при $y''$ коэффициент 1).`, R`$C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f(x)$.`, R`Крамер: $C_1' = \frac{\Delta_1}\Delta$, $C_2' = \frac{\Delta_2}\Delta$.`, R`Интегрировать с $c_1$, $c_2$ и подставить.`]],
@@ -853,6 +859,11 @@ function hintFor(q) {
 
 // ---------- мои вопросы: разборы по темам ----------
 const FAQ = [
+  ['char', R`$k^2 + 4k + 5 = 0$: почему $\beta = 1$, а не $2$?`, [
+    R`$D = 16 - 4\cdot5 = -4$, $\sqrt{-4} = 2i$ — это верно.`,
+    R`$k = \frac{-4 \pm 2i}2$. На 2 делим **обе** части числителя: $\frac{-4}2 = -2$ и $\frac{2i}2 = i$.`,
+    R`$k = -2 \pm i$: $\alpha = -2$, $\beta = 1$. Ответ: $y = e^{-2x}(C_1\cos x + C_2\sin x)$.`,
+    R`Формула: $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$. И корни обозначаются $k_{1,2}$ — буква $x$ занята в самом уравнении.`]],
   ['clr', R`Что такое уравнение Клеро? Было ли оно в лекциях?`, [
     R`Было: лекция 4 «Уравнения, не разрешённые относительно производной», раздел II «Уравнения Лагранжа и Клеро». В курсовой такого номера не было.`,
     R`Вид: $y = x\cdot y' + \psi(y')$ — $y$ выражен, справа $x$ на $y'$ плюс функция от $y'$. Например $y = xy' + (y')^2$.`,
@@ -980,6 +991,12 @@ function gChar() {
   else c = [E(R.be) + '(C_1' + tcos(Math.abs(R.al) || 2) + ' + C_2' + tsin(Math.abs(R.al) || 2) + ')', E(-R.al) + '(C_1' + tcos(R.be) + ' + C_2' + tsin(R.be) + ')', Cs(R.al + R.be, R.al - R.be), E(R.al) + '(C_1' + tcos(R.be + 1) + ' + C_2' + tsin(R.be + 1) + ')'];
   return choiceQ('Общее решение однородного уравнения:', ode(R.p, R.q, '0'), right, uniq(right, c).map((x) => x), charWhy(R), 'char');
 }
+function gCharAB() {
+  let al, be; do { al = ri(-3, 3); be = ri(1, 4); } while (false);
+  const p = -2 * al, q = al * al + be * be, D = p * p - 4 * q; const w = pick(['al', 'be']);
+  return numQ(w === 'be' ? 'Корни комплексные. Найди $\\beta$ (введи число).' : 'Корни комплексные. Найди $\\alpha$ (введи число).', ode(p, q, '0'), w === 'be' ? be : al, String(w === 'be' ? be : al),
+    `$k^2${term(p, 'k')}${term(q, '')} = 0$, $D = ${p * p} - ${4 * q} = ${D}$, $\\sqrt D = ${2 * be}i$. $k = \\frac{${-p} \\pm ${2 * be}i}{2}$ — делим **обе** части на 2: $k = ${al} \\pm ${be === 1 ? '' : be}i$. Значит, $\\alpha = ${al}$, $\\beta = ${be}$.`, 'char');
+}
 function gCharNum() {
   const R = rootsCase('d'); return numQ('Найди **больший** корень характеристического уравнения (введи число).', ode(R.p, R.q, '0'), R.k2, String(R.k2), charWhy(R), 'char');
 }
@@ -1067,6 +1084,9 @@ function gSys() {
 
 // верно / неверно: [утверждение, верно?, почему, тема]
 const TF = [
+  [R`Если $D < 0$, то $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$.`, true, R`На $2a$ делят обе части числителя.`, 'char'],
+  [R`Если $D = 0$, общее решение: $C_1e^{kx} + C_2e^{kx}$.`, false, R`Это одна и та же функция дважды. Правильно: $(C_1 + C_2x)e^{kx}$.`, 'char'],
+  [R`Для корней $k = 3 \pm 2i$ общее решение: $e^{3x}(C_1\cos 2x + C_2\sin 2x)$.`, true, R`$\alpha = 3$ — в экспоненту, $\beta = 2$ — под косинус и синус.`, 'char'],
   [R`В уравнении Бернулли при $n > 0$ всегда есть решение $y = 0$.`, true, R`Подставим $y = 0$: обе части равны нулю. Оно теряется при делении на $y^n$, его дописывают отдельно.`, 'ber'],
   [R`В методе $y = uv$ постоянную $C$ пишут уже при нахождении первой функции (той, что обнуляет скобку).`, false, R`Первую функцию берут **без** $C$ — нужна одна любая. Постоянная появляется во второй функции.`, 'lin'],
   [R`$y'' + 9y = 0$ решают понижением порядка, потому что в нём нет $x$.`, false, R`Уравнение линейное с числами — сразу характеристическое: $k^2 + 9 = 0$.`, 'char'],
@@ -1110,6 +1130,7 @@ const ORD = [
 const ordQ = (o) => ({ kind: 'order', ask: o[0], steps: o[1], why: 'Правильный порядок: ' + o[1].map((s, i) => (i + 1) + ') ' + s).join('; ') + '.', topic: o[2], k: 'ord|' + o[0] });
 // найди ошибку: [уравнение, [строки], номер неверной, почему, тема]
 const BUG = [
+  [R`y'' + 4y' + 5y = 0`, [R`$k^2 + 4k + 5 = 0$`, R`$D = 16 - 20 = -4$, $\sqrt D = 2i$`, R`$k = \frac{-4 \pm 2i}2 = -2 \pm 2i$`, R`$y = e^{-2x}(C_1\cos 2x + C_2\sin 2x)$`], 2, R`На 2 делят обе части: $\frac{2i}2 = i$, поэтому $k = -2 \pm i$, $\beta = 1$ и ответ $e^{-2x}(C_1\cos x + C_2\sin x)$.`, 'char'],
   [R`y' = 1 + \frac yx`, [R`Однородное, замена $y = zx$`, R`$y' = z'x$`, R`$z'x = 1 + z$`, R`$\frac{dz}{1 + z} = \frac{dx}x$`], 1, R`Потеряно «$+z$»: $(zx)' = z'x + z$. Правильно: $z'x + z = 1 + z$, то есть $z'x = 1$.`, 'hom'],
   [R`v' + \frac vx = 0`, [R`$\frac{dv}v = -\frac{dx}x$`, R`$\ln|v| = -\ln|x|$`, R`$v = -x$`], 2, R`$-\ln|x| = \ln\frac1{|x|}$, поэтому $v = \frac1x$. Минус уходит в степень, а не в знак.`, 'integ'],
   [R`\frac{dy}{1 - y} = dx`, [R`$\int\frac{dy}{1 - y} = \int dx$`, R`$\ln|1 - y| = x + C$`, R`$1 - y = Ce^x$`], 1, R`Перед $y$ минус: $\int\frac{dy}{1 - y} = -\ln|1 - y|$.`, 'integ'],
@@ -1167,7 +1188,7 @@ const F = {
   gen: (fn, n) => Array.from({ length: n }, () => fn())
 };
 const inT = (...ts) => (x) => ts.includes(x[x.length - 1]);
-const GENS = { char: [gChar, gChar, gCharNum, gCauchy, gMatchChar], pod: [gPod, gPod, gPodR, gPodA], sys: [gSys, gSys, gSys], hb: [gMultiHB], pl: [gMultiPL], pon: [gMatchPon] };
+const GENS = { char: [gChar, gChar, gCharNum, gCharAB, gCauchy, gMatchChar], pod: [gPod, gPod, gPodR, gPodA], sys: [gSys, gSys, gSys], hb: [gMultiHB], pl: [gMultiPL], pon: [gMatchPon] };
 function makeRound(L) {
   if (L.custom) return L.custom();
   const g = (fn, n = 1) => F.gen(fn, n);
@@ -1176,7 +1197,7 @@ function makeRound(L) {
     case 1: q = [...fresh(F.ti((t) => t[0] === 1), 6), ...g(() => gMatchTypes(1)), ...g(gMultiTypes)]; break;
     case 2: q = [...fresh(F.bank(2), 5), ...fresh(F.ord(inT('hom', 'lin', 'full', 'rhom', 'ber', 'sep')), 1), ...fresh(F.bug(inT('hom', 'integ', 'full', 'ber')), 1), ...fresh(F.tf(inT('integ', 'hom', 'lin', 'ber', 'full', 'sep', 'linx', 'rhom')), 1)]; break;
     case 3: q = [...fresh(F.bank(3), 4), ...fresh(F.ti((t) => ['dn', 'noy', 'nox', 'lodu'].includes(t[1])), 1), ...g(gMatchPon), ...fresh(F.ord(inT('pon')), 1), ...fresh(F.bug(inT('pon')).concat(F.tf(inT('pon'))), 1)]; break;
-    case 4: q = [...fresh(F.bank(4), 2), ...g(gChar, 2), ...g(gCharNum), ...g(gCauchy), ...g(gMatchChar), ...fresh(F.tf(inT('char')).concat(F.bug(inT('char'))), 1)]; break;
+    case 4: q = [...fresh(F.bank(4), 2), ...g(gChar, 2), ...g(() => pick([gCharNum, gCharAB])()), ...g(gCauchy), ...g(gMatchChar), ...fresh(F.tf(inT('char')).concat(F.bug(inT('char'))), 1)]; break;
     case 5: q = [...fresh(F.bank(5), 3), ...g(gPod, 2), ...g(gPodR), ...g(gPodA), ...fresh(F.tf(inT('pod')).concat(F.bug(inT('pod'))), 1)]; break;
     case 6: q = [...fresh(F.bank(6), 4), ...g(gMultiPL), ...fresh(F.ord(inT('lag')), 1), ...fresh(F.bug(inT('lag')).concat(F.tf(inT('lag'))), 1)]; break;
     case 7: q = [...fresh(F.bank(7), 3), ...g(gSys, 3), ...fresh(F.ord(inT('sys', 'sysn')), 1), ...fresh(F.bug(inT('sys')).concat(F.tf(inT('sys'))), 1)]; break;
@@ -1184,7 +1205,8 @@ function makeRound(L) {
     case 9: q = [...fresh(F.ti(() => true), 2), ...fresh(F.hb(), 1), ...fresh([2, 3, 4, 5, 6, 7].flatMap((k) => F.bank(k)), 3), ...g(() => pick([gChar, gPod, gSys, gPodA, gCauchy])(), 2), ...g(() => gMatchTypes(pick([1, 2]))), ...fresh(F.ord(), 1), ...fresh(F.bug(), 1), ...fresh(F.tf(), 1)]; break;
     default: {
       const stat = [...F.ti(() => true), ...F.hb(), ...[2, 3, 4, 5, 6, 7].flatMap((k) => F.bank(k)), ...F.tf(), ...F.ord(), ...F.bug()];
-      q = [...fresh(stat, 9), ...g(() => pick([gChar, gCharNum, gCauchy, gMatchChar, gPod, gPodR, gPodA, gSys, gSys, gMultiHB, gMultiTypes, gMultiPL, gMatchPon, () => gMatchTypes(1), () => gMatchTypes(2)])(), 6)];
+      const intS = [...INT_ORDER, ...DER_ORDER].flatMap((t) => INT_POOL(t).filter((x) => !x.k.startsWith('g|')));
+      q = [...fresh(stat, 6), ...fresh(intS, 2), ...g(() => pick([giPow, giTrigExp, giSubst, gpFinal, gpDuV, gdTable, gdRule, gdNum])(), 2), ...g(() => pick([gChar, gCharNum, gCauchy, gMatchChar, gPod, gPodR, gPodA, gSys, gSys, gMultiHB, gMultiTypes, gMultiPL, gMatchPon, () => gMatchTypes(1), () => gMatchTypes(2), gCharAB, gCharAB])(), 5)];
     }
   }
   return shuffle(q);
@@ -1201,7 +1223,7 @@ function topicPool(tp) {
 function topicRound(tps, n) {
   return () => { const per = Math.ceil(n / tps.length) + 1; let qs = []; tps.forEach((t) => { qs = qs.concat(fresh(topicPool(t), per)); }); return shuffle(qs).slice(0, n); };
 }
-LEVELS.push({ n: 10, name: 'Большая тренировка', sub: 'всё вперемешку во всех форматах, без повторов', rule: ['15 вопросов из всех тем: выбор ответа, ввод числа, порядок шагов, пары, «найди ошибку», «отметь все», «верно или неверно». Сначала идут вопросы, которых ты ещё не видела; задания с числами каждый раз новые.'] });
+LEVELS.push({ n: 10, name: 'Большая тренировка', sub: 'всё вперемешку во всех форматах, без повторов', rule: ['15 вопросов из всех тем (и из интенсивов по интегралам и производным): выбор ответа, ввод числа, порядок шагов, пары, «найди ошибку», «отметь все», «верно или неверно». Сначала идут вопросы, которых ты ещё не видела; задания с числами каждый раз новые.'] });
 
 const W$ = (s) => (String(s).includes('$') ? s : '$' + s + '$');
 function parseNum(s) {
@@ -1677,7 +1699,7 @@ function intens(fam) {
   FAM = fam; CUR = null; const I = INTENS[fam];
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div><div class="hand">отдельно от диффуров</div><h1>${I.name}</h1></div>
+    <div><div class="hand">интенсив</div><h1>${I.name}</h1></div>
     <p class="foot" style="text-align:left">Три блока. В каждом сначала откроется теория — прочитай её, потом нажми «Начать». Задания с числами каждый раз новые.</p>
     <div class="path">${I.levels.map((l, i) => `<button class="lvl ${P.stars[l.n] ? 'done' : ''}" data-n="${i + 1}" data-il="${i}"><b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small></button>`).join('')}</div>`;
   document.getElementById('bk').onclick = home;
@@ -1719,7 +1741,7 @@ function home() {
     <button class="lvl theory" id="th"><b>Что я знаю и где пробелы</b><small>${(() => { const w = weakList(); return w.length ? 'путаешься: ' + w.slice(0, 3).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, мои ошибки по блокам'; })()}</small><span class="stars">${weakList().length ? '<i class="on">!</i>' : ''}</span></button>
     <button class="lvl theory" id="faq"><b>Мои вопросы и разборы</b><small>ответы на то, что ты спрашивала, по темам</small><span class="stars"></span></button>
     <button class="bolt" id="bolt"><span class="big">60</span><span><b>Молния</b><small>за минуту узнать вид у как можно большего числа уравнений · рекорд ${P.best}</small></span></button>
-    <p class="ftop">Интенсивы — отдельно от диффуров</p>
+    <p class="ftop">Интенсивы: интегралы и производные</p>
     <button class="lvl theory" id="iint"><b>Интенсив: интегралы</b><small>теория · практика · по частям</small>${starHtml(Math.min(3, ['I1', 'I2', 'I3'].filter((k) => P.stars[k]).length))}</button>
     <button class="lvl theory" id="ider"><b>Интенсив: производные</b><small>теория · практика · правила</small>${starHtml(Math.min(3, ['D1', 'D2', 'D3'].filter((k) => P.stars[k]).length))}</button>
     <p class="ftop">Дифференциальные уравнения — уровни</p>
