@@ -123,6 +123,7 @@ math { font-size: 1.12em; }
 .err p { margin: 4px 0; } .err .eq { font-size: 1rem; }
 .eh { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: var(--muted); }
 .err .chip { color: var(--bad); border-color: var(--bad); } .err.fx .chip { color: var(--good); border-color: var(--good); }
+.hint { margin-top: 8px; font-size: 0.92rem; } .hint summary { cursor: pointer; color: var(--pen); } .hint p { margin: 6px 0 0; }
 .why p { margin: 0 0 8px; } .why p:last-child { margin: 0; }
 .tlink { display: flex; flex-direction: column; gap: 6px; }
 .warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bad-bg); border: 1px solid var(--bad); }
@@ -274,7 +275,8 @@ function typeQ(it) {
 // [вопрос, уравнение, [верный, неверные…], почему]
 const BANK = {
   2: [
-    ['Какая замена?', R`$x^2y' = y(x + y)$ (однородное)`, [R`$y = zx$, $y' = z'x + z$`, R`$z = x + y$`, R`$y = uv$`, R`$y' = p(y)$`], R`Однородное — всегда $z = \frac yx$. Не забыть «$+z$» в производной.`],
+    ['Какая замена?', R`$y' = \frac{x + y}{x - y}$ (однородное)`, [R`$y = zx$, $y' = z'x + z$`, R`$z = x + y$`, R`$y = uv$`, R`$y' = p(y)$`], R`Для однородного уравнения первый шаг всегда один — замена $z = \frac yx$, то есть $y = zx$. Производная произведения: $y' = z'x + z$. Здесь получится $z'x + z = \frac{1 + z}{1 - z}$.`, null,
+      [R`$z = x + y$ — для вида $y' = f(ax + by)$, когда $x$ и $y$ везде стоят одной парой. Здесь в числителе $x + y$, а в знаменателе $x - y$ — пары разные.`, R`$y = uv$ — метод Бернулли для линейных уравнений и уравнений Бернулли. Здесь $y$ стоит в знаменателе — уравнение не линейное.`, R`$y' = p(y)$ — понижение порядка для уравнений **второго** порядка без $x$. Здесь первый порядок.`]],
     ['После замены $y = zx$ уравнение $y\' = \\frac{x^2 + y^2}{2xy}$ станет…', '', [R`$z'x = \frac{1 - z^2}{2z}$`, R`$z'x = \frac{1 + z^2}{2z}$`, R`$z' = \frac{1 - z^2}{2z}$`, R`$z'x + z = 1 + z^2$`], R`$z'x + z = \frac{1 + z^2}{2z}$, переносим $z$: $\frac{1 + z^2 - 2z^2}{2z} = \frac{1 - z^2}{2z}$.`],
     ['Замена $z = x + y$. Чему равно $y\'$?', R`$y' = (x + y)^2$`, [R`$z' - 1$`, R`$z' + 1$`, R`$z'$`, R`$1 - z'$`], R`$z' = 1 + y'$, значит, $y' = z' - 1$.`],
     ['Метод Бернулли $y = uv$ (как в лекции). Чему равно $u$?', R`$y' + \frac yx = 3x$`, [R`$u = \frac1x$`, R`$u = x$`, R`$u = e^x$`, R`$u = \frac1x + C$`], R`По лекции $u$ находим из $u' + \frac ux = 0$: $\frac{du}u = -\frac{dx}x$, $u = \frac1x$. Постоянную в $u$ не пишем — она появится в $v$.`],
@@ -291,10 +293,13 @@ const BANK = {
     ['Какие решения потеряли и надо дописать?', R`$xy' + y = y^2$, ответ $y = \frac1{1 - Cx}$`, [R`$y = 0$`, R`$y = 1$`, R`$y = 0$ и $y = 1$`, R`Никаких`], R`Делили на $y(y - 1)$. $y = 1$ даёт формула при $C = 0$, а $y = 0$ — нет.`]
   ],
   3: [
-    ['Какая замена?', R`$(1 + x^2)y'' = 2xy'$`, [R`$y' = p(x)$, $y'' = p'$`, R`$y' = p(y)$, $y'' = pp'$`, R`$y = zx$`, R`Характеристическое уравнение`], R`Коэффициенты зависят от $x$, а самого $y$ нет.`],
-    ['Какая замена?', R`$2yy'' = 1 + (y')^2$`, [R`$y' = p(y)$, $y'' = p\frac{dp}{dy}$`, R`$y' = p(x)$, $y'' = p'$`, R`$y'' = p(x)$`, R`$z = \frac yx$`], R`$x$ нет, значит, $p$ — функция от $y$.`],
+    ['Какая замена?', R`$(1 + x^2)y'' = 2xy'$`, [R`$y' = p(x)$, $y'' = p'$`, R`$y' = p(y)$, $y'' = pp'$`, R`$y = zx$`, R`Характеристическое уравнение`], R`Коэффициенты зависят от $x$, а самого $y$ нет — замена $y' = p(x)$, $y'' = p'$.`, null,
+      [R`$y' = p(y)$ — когда нет $x$. Здесь $x$ есть ($1 + x^2$, $2x$), а нет как раз $y$.`, R`$y = zx$ — для однородных уравнений первого порядка, а здесь второй порядок.`, R`Характеристическое уравнение — только когда при $y''$, $y'$, $y$ стоят числа. Здесь $1 + x^2$ и $2x$.`]],
+    ['Какая замена?', R`$2yy'' = 1 + (y')^2$`, [R`$y' = p(y)$, $y'' = p\frac{dp}{dy}$`, R`$y' = p(x)$, $y'' = p'$`, R`$y'' = p(x)$`, R`$z = \frac yx$`], R`$x$ нет, значит, $p$ — функция от $y$: $y' = p(y)$, $y'' = p\frac{dp}{dy}$.`, null,
+      [R`$y' = p(x)$ — когда нет $y$. Здесь $y$ есть ($2y$), а нет $x$.`, R`$y'' = p(x)$ — когда нет ни $y$, ни $y'$. Здесь они есть.`, R`$z = \frac yx$ — для однородных уравнений первого порядка.`]],
     ['Как решать?', R`$y'' + 9y = 0$`, [R`Характеристическое уравнение $k^2 + 9 = 0$`, R`$y' = p(y)$`, R`$y' = p(x)$`, R`Интегрировать дважды`], R`Уравнение линейное с числами — сразу характеристическое, понижать порядок не нужно.`],
-    ['Какая замена?', R`$xy''' = y''$`, [R`$y'' = p(x)$, $y''' = p'$`, R`$y' = p(x)$`, R`$y' = p(y)$`, R`$y = uv$`], R`Нет ни $y$, ни $y'$ — младшая производная $y''$, её и заменяем.`],
+    ['Какая замена?', R`$xy''' = y''$`, [R`$y'' = p(x)$, $y''' = p'$`, R`$y' = p(x)$`, R`$y' = p(y)$`, R`$y = uv$`], R`Нет ни $y$, ни $y'$ — младшая из имеющихся производных $y''$, её и заменяем: $y'' = p(x)$, $y''' = p'$.`, null,
+      [R`С $y' = p(x)$ получится уравнение второго порядка для $p$ — замена должна убрать младшую из **имеющихся** производных, а это $y''$.`, R`$y' = p(y)$ — когда нет $x$, а здесь $x$ есть.`, R`$y = uv$ — для линейных уравнений первого порядка.`]],
     ['Если $y\' = p(y)$, то $y\'\'$ равно…', '', [R`$p\frac{dp}{dy}$`, R`$\frac{dp}{dx}$`, R`$p^2$`, R`$\frac{dp}{dy}$`], R`$y'' = \frac{dp}{dx} = \frac{dp}{dy}\cdot\frac{dy}{dx} = \frac{dp}{dy}\cdot p$.`],
     ['Первое интегрирование: $y\'$ = ?', R`$y'' = xe^x$`, [R`$(x - 1)e^x + C_1$`, R`$xe^x + C_1$`, R`$(x + 1)e^x + C_1$`, R`$\frac{x^2}2e^x + C_1$`], R`По частям: $\int xe^x\,dx = xe^x - \int e^x\,dx = (x - 1)e^x$.`],
     ['Сколько постоянных в общем решении?', R`$y''' = \sin x$`, ['3', '1', '2', '0'], R`Порядок 3 — три интегрирования, три постоянные.`],
@@ -360,9 +365,11 @@ const BANK = {
   ]
 };
 function bankQ(b) {
-  const [ask, eq, opts, why, topic] = b;
+  const [ask, eq, opts, why, topic, rs] = b;
   const idx = shuffle(opts.map((_, i) => i));
-  return { ask, eq, opts: idx.map((i) => opts[i]), a: idx.indexOf(0), why, topic };
+  const q = { ask, eq, opts: idx.map((i) => opts[i]), a: idx.indexOf(0), why, topic };
+  if (rs) { q.optT = idx.map(String); q.no = {}; rs.forEach((r, k) => { q.no[String(k + 1)] = r; }); }
+  return q;
 }
 
 const LEVELS = [
@@ -558,6 +565,7 @@ function theoryHtml(tp, open, head) {
 const md = (s) => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 function topics() {
+  cleanErr();
   const weak = weakList();
   const blockHtml = (B, bi) => {
     const rows = B.t.map((t) => ({ t, ...stat(t) }));
@@ -675,9 +683,35 @@ function errHtml(e) {
     <p><b>Ты ответила:</b> ${M(e.my)}</p><p><b>Верно:</b> ${M(e.right)}</p>
     ${e.no ? `<p><b>Почему не твой ответ:</b> ${M(md(e.no))}</p>` : ''}<p><b>Почему так:</b> ${M(md(e.why))}</p></div>`;
 }
+function cleanErr() { const km = keyMap(); for (const k in (P.err || {})) if (!km[k]) delete P.err[k]; }
 function retry(errs, name) {
   const km = keyMap();
   play({ n: 0, name, custom: () => shuffle(errs.filter((e) => !e.fixed)).slice(0, 8).map((e) => km[e.k] && km[e.k]()).filter(Boolean) });
+}
+
+const HINT = {
+  integ: R`Нужно взять интеграл. $\int\frac{dx}x = \ln|x|$; минус перед $x$ в знаменателе даёт минус перед $\ln$; если числитель — производная знаменателя, ответ $\ln|\text{знаменатель}|$; дробь с произведением внизу раскладывается на две.`,
+  sep: R`Нужно понять, как разделить переменные: всё с $y$ — к $dy$, всё с $x$ — к $dx$, потом интегрировать.`,
+  fab: R`Ищи пару $ax + by$, которая повторяется: её заменяют на $z$, тогда $y' = \frac{z' - a}b$.`,
+  hom: R`В однородном уравнении первый шаг всегда один: замена $z = \frac yx$, то есть $y = zx$, $y' = z'x + z$.`,
+  rhom: R`Найди точку пересечения прямых из числителя и знаменателя, потом сдвиг $x = X + x_0$, $y = Y + y_0$.`,
+  lin: R`Линейное: по лекции вариация постоянной ($C \to C(x)$) или метод Бернулли $y = uv$, где $u$ — из $u' + pu = 0$.`,
+  linx: R`Переверни: $\frac{dx}{dy} = \frac1{y'}$ и запиши как $x' + p(y)x = q(y)$.`,
+  ber: R`Бернулли: замена $z = y^{1 - n}$ или $y = uv$. И не забыть решение $y = 0$.`,
+  hb: R`Сделай две проверки: 1) все слагаемые одной степени (всё через $\frac yx$)? 2) $y$ стоит только множителем ($y$ и $y^n$)?`,
+  full: R`Проверь $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$, потом $F = \int M\,dx + \varphi(y)$.`,
+  clr: R`Клеро $y = xy' + \psi(y')$: общее решение — заменить $y'$ на $C$.`,
+  pon: R`Посмотри, какой буквы нет. Нет $y$ — $y' = p(x)$, $y'' = p'$. Нет $x$ — $y' = p(y)$, $y'' = p\frac{dp}{dy}$. Нет $y$ и $y'$ — $y'' = p(x)$.`,
+  char: R`Замени $y'' \to k^2$, $y' \to k$, $y \to 1$, реши уравнение и запиши ответ по виду корней.`,
+  pod: R`По правой части найди $\chi = \alpha + i\beta$, $r$ — сколько раз $\chi$ среди корней, проект $x^re^{\alpha x}(A\cos\beta x + B\sin\beta x)$.`,
+  pl: R`Смотри только на правую часть: многочлен, $e^{\alpha x}$, $\sin$, $\cos$ — подбор; всё остальное — Лагранж.`,
+  lag: R`Система: $C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f(x)$, решается по Крамеру.`,
+  sys: R`Матрица $A$ → $|A - \lambda E| = 0$ → вектор для каждого $\lambda$ → ответ.`,
+  sysn: R`$X = X_{\text{о.о.}} + X_{\text{ч}}$; частное — вариацией ($C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$) или подбором.`
+};
+function hintFor(q) {
+  if (q.ask === 'Какой это вид?') return R`Нужно определить вид уравнения. Вырази $y'$ и проверь по порядку: разделяются ли переменные → пара $ax + by$ → все слагаемые одной степени → $y$, $y'$ в первой степени (линейное) → справа $y^n$ (Бернулли) → $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$. Для 2-го порядка: какой буквы нет, линейное ли с числами.`;
+  return HINT[q.topic] || '';
 }
 
 const PRAISE = ['Точно!', 'Да, так!', 'Верно!', 'Отлично!', 'Именно!', 'Так держать!'];
@@ -728,7 +762,7 @@ function play(L) {
     const q = queue[0];
     app.innerHTML = `
       <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${solved / total * 100}%"></i></div><div class="combo">${combo >= 2 ? '×' + Math.min(combo, 3) : ''}</div></div>
-      <div class="card"><p class="ask">${M(q.ask)}${q.tries ? ' · повтор' : ''}</p>${q.eq ? `<div class="eq">${M(q.eq)}</div>` : ''}</div>
+      <div class="card"><p class="ask">${M(q.ask)}${q.tries ? ' · повтор' : ''}</p>${q.eq ? `<div class="eq">${M(q.eq)}</div>` : ''}${hintFor(q) ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(hintFor(q)))}</p></details>` : ''}</div>
       <div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${M(o)}</button>`).join('')}</div>
       <div id="fb"></div>`;
     document.getElementById('bk').onclick = home;
