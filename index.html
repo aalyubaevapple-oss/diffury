@@ -137,6 +137,10 @@ math { font-size: 1.12em; }
 .mans { display: block; margin-top: 4px; color: var(--pen); font-size: 0.92rem; }
 .ordset { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 6px 12px; min-height: 40px; }
 .ol { margin: 6px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.alg li:has(.zt) { list-style: none; margin-left: -20px; }
+.zt { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin: 4px 0; }
+.zt td, .zt th { border: 1px solid var(--line); padding: 5px 6px; vertical-align: top; text-align: left; }
+.zt th { background: var(--paper); color: var(--pen); }
 .tlabel { margin: 0 0 4px; font-size: 0.78rem; color: var(--pen); text-transform: uppercase; letter-spacing: 0.04em; }
 .tlabel b { text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
 .hint .th { margin-top: 8px; }
@@ -167,7 +171,7 @@ math { font-size: 1.12em; }
 
 <script>
 const R = String.raw;
-const APP_VERSION = '2026-12-19-181418';
+const APP_VERSION = '2026-12-19-181745';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -465,6 +469,7 @@ const BTOP = {
 for (const k in BTOP) BANK[k].forEach((b, i) => { b[4] = typeof BTOP[k] === 'string' ? BTOP[k] : BTOP[k][i]; });
 const TTOP = { dn: 'pon', noy: 'pon', nox: 'pon', lodu: 'char', sys0: 'sys', sys1: 'sysn' };
 
+const PON_TABLE = String.raw`<table class="zt"><tr><th>Что в уравнении</th><th>Замена</th></tr><tr><td>только $y^{(n)}$ и $x$</td><td>замена не нужна — интегрировать $n$ раз</td></tr><tr><td>есть $x$, нет $y$</td><td>$y' = p(x)$, $y'' = p'$</td></tr><tr><td>есть $y$, нет $x$</td><td>$y' = p(y)$, $y'' = p\frac{dp}{dy}$</td></tr><tr><td>нет ни $x$, ни $y$</td><td>подходят обе, удобнее $y' = p(x)$</td></tr><tr><td>есть и $x$, и $y$</td><td>эти замены не помогают; линейное с числами → характеристическое</td></tr></table>`;
 const TOPICS = {
   sep: { t: 'Разделяющиеся переменные',
     s: [R`Уравнение можно «рассортировать»: всё, где есть $y$, — в одну сторону вместе с $dy$, всё, где есть $x$, — в другую вместе с $dx$. Как разложить вещи по двум ящикам. Потом просто интегрируем каждую сторону.`,
@@ -530,6 +535,7 @@ const TOPICS = {
     s: [R`**Где в лекциях:** лекция 5, раздел «Простейшие случаи понижения порядка». Уравнение второго порядка превращаем в уравнение первого, назвав $y'$ новой буквой $p$. Главный вопрос — **какой буквы нет**.`,
         R`**Что значит «нет $y$».** Нет самой буквы $y$ **без штрихов**. $y'$ и $y''$ при этом есть — они не считаются. Пример: $(1 + x^2)y'' = 2xy'$ — есть $x$, $y'$, $y''$, а просто $y$ нигде нет. В лекции: «уравнение не содержит неизвестной функции $y$».`,
         R`**Что значит «нет $x$».** Буквы $x$ нет нигде (кроме как внутри $y'$, $y''$ — там она «спрятана» и не считается). Пример: $2yy'' = 1 + (y')^2$ — есть $y$, $y'$, $y''$, а $x$ нет. В лекции: «не содержит независимого переменного».`,
+        PON_TABLE,
         R`**Замена всегда одна и та же: $y' = p$.** Разница только в том, **от чего зависит $p$** — от той буквы, которая **есть**. Нет $y$, есть $x$ → $p = p(x)$, $y'' = p'$. Нет $x$, есть $y$ → $p = p(y)$, $y'' = p\frac{dp}{dy}$.`,
         R`**Нет ни $x$, ни $y$** (например, $y'' = (y')^2$) — подходят обе замены, удобнее $y' = p(x)$. **Есть и $x$, и $y$** — эти замены не помогают: смотри, не линейное ли уравнение с числами (тогда характеристическое уравнение).`,
         R`**Нет $y$:** $y' = p(x)$, $y'' = p'$. Решаем для $p$, потом $y = \int p\,dx$.`,
@@ -759,7 +765,7 @@ const ALGO = {
   hb: ['Бернулли или однородное', [R`Однородное: все слагаемые одной степени, всё через $\frac yx$, нет $e^x$, $\sin x$, $\ln x$, чисел.`, R`Бернулли: $y$ только множителем ($y$ и $y^n$), коэффициенты любые от $x$, слагаемого без $y$ нет.`]],
   full: ['Полные дифференциалы', [R`$M$ — при $dx$, $N$ — при $dy$.`, R`Проверить $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$.`, R`$F = \int M\,dx + \varphi(y)$.`, R`$\frac{\partial F}{\partial y} = N$ → $\varphi'(y)$ → $\varphi(y)$.`, R`Ответ $F(x, y) = C$.`]],
   clr: ['Клеро (лекция 4)', [R`Вид $y = xy' + \psi(y')$.`, R`Общее: $y' \to C$: $y = Cx + \psi(C)$.`, R`Особое: $y' = p$, $x + \psi'(p) = 0$, выразить и подставить.`]],
-  pon: ['Понижение порядка', [R`$y^{(n)} = f(x)$ → интегрировать $n$ раз.`, R`Нет $y$: $y' = p(x)$, $y'' = p'$ (нет и $y'$: $y'' = p(x)$).`, R`Нет $x$: $y' = p(y)$, $y'' = p\frac{dp}{dy}$.`, R`Найти $p$, потом $y$; проверить $p = 0$.`]],
+  pon: ['Понижение порядка', [PON_TABLE, R`$y^{(n)} = f(x)$ → интегрировать $n$ раз.`, R`Нет $y$: $y' = p(x)$, $y'' = p'$ (нет и $y'$: $y'' = p(x)$).`, R`Нет $x$: $y' = p(y)$, $y'' = p\frac{dp}{dy}$.`, R`Найти $p$, потом $y$; проверить $p = 0$.`]],
   char: ['Характеристическое уравнение', [R`$y'' \to k^2$, $y' \to k$, $y \to 1$.`, R`Разные $k_1$, $k_2$: $C_1e^{k_1x} + C_2e^{k_2x}$.`, R`Двойной $k$: $(C_1 + C_2x)e^{kx}$.`, R`$k = \alpha \pm i\beta$: $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`]],
   pod: ['Метод подбора', [R`$y_{\text{о.о.}}$ по корням $k$.`, R`$\chi = \alpha + i\beta$ из правой части.`, R`$r$ — сколько раз $\chi$ среди корней; $m$ — степень многочлена.`, R`Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$ — косинус и синус оба.`, R`Подставить, сравнить коэффициенты; $y = y_{\text{о.о.}} + y_{\text{ч}}$.`]],
   pl: ['Подбор или Лагранж', [R`Многочлен, $e^{\alpha x}$, $\sin$, $\cos$ и их произведения → подбор.`, R`Всё остальное ($\frac1{\sin x}$, $\tg x$, $\ln x$, $\sqrt x$, $\frac{e^x}x$) → Лагранж.`]],
@@ -773,7 +779,7 @@ function cheatOpen() {
   const sh = document.getElementById('sheet'); const cur = CUR ? (CUR.ask === 'Какой это вид?' ? 'vid' : CUR.topic) : null;
   const order = cur && ALGO[cur] ? [cur, ...ALGO_ORDER.filter((k) => k !== cur)] : ALGO_ORDER;
   sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>
-    ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary><ol>${ALGO[k][1].map((x) => `<li>${M(md(x))}</li>`).join('')}</ol></details>`).join('')}`;
+    ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => M(x)).join('')}<ol>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</ol></details>`).join('')}`;
   sh.classList.add('open'); document.getElementById('shade').hidden = false; sh.scrollTop = 0;
   document.getElementById('shx').onclick = cheatClose;
 }
