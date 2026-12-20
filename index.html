@@ -147,6 +147,12 @@ math { font-size: 1.12em; }
 .zt { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin: 4px 0; }
 .zt td, .zt th { border: 1px solid var(--line); padding: 5px 6px; vertical-align: top; text-align: left; }
 .zt th { background: var(--paper); color: var(--pen); }
+.more { background: var(--card); border: 1.5px dashed var(--pad); border-radius: 18px; padding: 10px 12px; }
+.more summary { cursor: pointer; font-weight: 600; color: var(--pen); display: flex; align-items: center; gap: 6px; }
+.stp { border-top: 1px dashed var(--line); padding: 6px 0; display: flex; flex-direction: column; gap: 4px; }
+.stl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.92rem; }
+.ghost.sm { padding: 4px 12px; font-size: 0.82rem; flex: none; }
+.ans { overflow-x: auto; background: var(--good-bg); border-radius: 12px; padding: 6px 10px; }
 .tlabel { margin: 0 0 4px; font-size: 0.78rem; color: var(--pen); text-transform: uppercase; letter-spacing: 0.04em; }
 .tlabel b { text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
 .hint .th { margin-top: 8px; }
@@ -256,7 +262,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-082845';
+const APP_VERSION = '2026-12-20-084225';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1118,24 +1124,24 @@ function gChar() {
   if (R.kind === 'd') c = [R.k1 === -R.k2 ? '' : Cs(-R.k1, -R.k2), '(C_1 + C_2x)' + E(R.k1 + R.k2), E(R.k1) + '(C_1' + tcos(Math.abs(R.k2) || 1) + ' + C_2' + tsin(Math.abs(R.k2) || 1) + ')', Cs(R.k1 + 1, R.k2 + 1)];
   else if (R.kind === '2') c = ['C_1' + E(R.k) + ' + C_2' + E(R.k), '(C_1 + C_2x)' + E(-R.k), Cs(R.k, -R.k), '(C_1 + C_2x)' + E(2 * R.k)];
   else c = [E(R.be) + '(C_1' + tcos(Math.abs(R.al) || 2) + ' + C_2' + tsin(Math.abs(R.al) || 2) + ')', E(-R.al) + '(C_1' + tcos(R.be) + ' + C_2' + tsin(R.be) + ')', Cs(R.al + R.be, R.al - R.be), E(R.al) + '(C_1' + tcos(R.be + 1) + ' + C_2' + tsin(R.be + 1) + ')'];
-  return choiceQ('Общее решение однородного уравнения:', ode(R.p, R.q, '0'), right, uniq(right, c).map((x) => x), charWhy(R), 'char');
+  const q = choiceQ('Общее решение однородного уравнения:', ode(R.p, R.q, '0'), right, uniq(right, c).map((x) => x), charWhy(R), 'char'); q.extra = charExtra(R); return q;
 }
 function gCharAB() {
   let al, be; do { al = ri(-3, 3); be = ri(1, 4); } while (false);
   const p = -2 * al, q = al * al + be * be, D = p * p - 4 * q; const w = pick(['al', 'be']);
-  return numQ(w === 'be' ? 'Корни комплексные. Найди $\\beta$ (введи число).' : 'Корни комплексные. Найди $\\alpha$ (введи число).', ode(p, q, '0'), w === 'be' ? be : al, String(w === 'be' ? be : al),
-    `$k^2${term(p, 'k')}${term(q, '')} = 0$, $D = ${p * p} - ${4 * q} = ${D}$, $\\sqrt D = ${2 * be}i$. $k = \\frac{${-p} \\pm ${2 * be}i}{2}$ — делим **обе** части на 2: $k = ${al} \\pm ${be === 1 ? '' : be}i$. Значит, $\\alpha = ${al}$, $\\beta = ${be}$.`, 'char');
+  return withX(charExtra({ kind: 'c', al, be, p, q }), numQ(w === 'be' ? 'Корни комплексные. Найди $\\beta$ (введи число).' : 'Корни комплексные. Найди $\\alpha$ (введи число).', ode(p, q, '0'), w === 'be' ? be : al, String(w === 'be' ? be : al),
+    `$k^2${term(p, 'k')}${term(q, '')} = 0$, $D = ${p * p} - ${4 * q} = ${D}$, $\\sqrt D = ${2 * be}i$. $k = \\frac{${-p} \\pm ${2 * be}i}{2}$ — делим **обе** части на 2: $k = ${al} \\pm ${be === 1 ? '' : be}i$. Значит, $\\alpha = ${al}$, $\\beta = ${be}$.`, 'char'));
 }
 function gCharNum() {
-  const R = rootsCase('d'); return numQ('Найди **больший** корень характеристического уравнения (введи число).', ode(R.p, R.q, '0'), R.k2, String(R.k2), charWhy(R), 'char');
+  const R = rootsCase('d'); const q = numQ('Найди **больший** корень характеристического уравнения (введи число).', ode(R.p, R.q, '0'), R.k2, String(R.k2), charWhy(R), 'char'); q.extra = charExtra(R); return q;
 }
 function gCauchy() {
   let k1, k2; do { k1 = ri(-3, 3); k2 = ri(-3, 3); } while (k1 >= k2);
   let C1, C2; do { C1 = ri(-3, 4); C2 = ri(-3, 4); } while (!C1 || !C2);
   const a = C1 + C2, b = k1 * C1 + k2 * C2;
-  return numQ('Задача Коши. Найди $C_1$ (введи число).', 'y = ' + Cs(k1, k2) + ',\\quad y(0) = ' + a + ',\\quad y\'(0) = ' + b, C1, String(C1),
+  return withX(cauchyExtra(k1, k2, C1, C2, a, b), numQ('Задача Коши. Найди $C_1$ (введи число).', 'y = ' + Cs(k1, k2) + ',\\quad y(0) = ' + a + ',\\quad y\'(0) = ' + b, C1, String(C1),
     (() => { const d1 = term(k1, 'C_1' + E(k1), true), d2 = term(k2, 'C_2' + E(k2), !d1), s1 = term(k1, 'C_1', true), s2 = term(k2, 'C_2', !s1);
-      return `Подставляем $x = 0$ ($e^0 = 1$): $C_1 + C_2 = ${a}$. Производная $y' = ${d1}${d2}$, при $x = 0$: $${s1}${s2} = ${b}$. Решаем систему из двух уравнений: $C_1 = ${C1}$, $C_2 = ${C2}$.`; })(), 'char');
+      return `Подставляем $x = 0$ ($e^0 = 1$): $C_1 + C_2 = ${a}$. Производная $y' = ${d1}${d2}$, при $x = 0$: $${s1}${s2} = ${b}$. Решаем систему из двух уравнений: $C_1 = ${C1}$, $C_2 = ${C2}$.`; })(), 'char'));
 }
 function gMatchChar() {
   const Rs = shuffle([rootsCase('d'), rootsCase('2'), rootsCase('c')]);
@@ -1145,23 +1151,24 @@ function gMatchChar() {
 function gPodCase() {
   const RK = pick(['d', 'd', '2', 'c']); let R = rootsCase(RK);
   const T = pick(['poly', 'exp', 'exp', 'trig']);
-  const real = R.kind === 'd' ? [R.k1, R.k2] : R.kind === '2' ? [R.k, R.k] : [];
-  let rhs, chi, r, m, a = 0, be = 0;
+  const realOf = (R) => R.kind === 'd' ? [R.k1, R.k2] : R.kind === '2' ? [R.k, R.k] : [];
+  let rhs, chi, r, m = 0, a = 0, be = 0, P = [], c = 1, fn = 'sin';
   if (T === 'poly') {
     if (R.kind === 'd' && Math.random() < 0.5) { const k2 = pick([1, 2, -1, -2, 3]); R = { kind: 'd', k1: Math.min(0, k2), k2: Math.max(0, k2), p: -k2, q: 0 }; }
-    m = ri(0, 2); rhs = m === 0 ? String(ri(2, 9)) : m === 1 ? ri(2, 5) + 'x' + term(ri(-4, 4), '') : 'x^2' + term(ri(-3, 3), 'x') + term(ri(1, 5), '');
-    chi = '0'; const rr = R.kind === 'd' ? [R.k1, R.k2] : R.kind === '2' ? [R.k, R.k] : []; r = rr.filter((k) => k === 0).length;
+    m = ri(0, 2); P = m === 0 ? [ri(2, 9)] : m === 1 ? [ri(-4, 4), ri(2, 5)] : [ri(1, 5), ri(-3, 3), 1];
+    rhs = ex(P.map((v, k) => tm(v, 1, powT(k), '')).reverse()).tex; chi = '0'; r = realOf(R).filter((k) => k === 0).length;
   } else if (T === 'exp') {
-    a = real.length && Math.random() < 0.6 ? pick(real) : pick([-2, -1, 1, 2, 3, 4].filter((x) => !real.includes(x)));
-    m = pick([0, 0, 1]); const c = ri(1, 6); rhs = (m ? (c === 1 ? '' : c) + 'x' : (c === 1 ? '' : c)) + E(a); if (rhs === '') rhs = '1';
+    const real = realOf(R); a = real.length && Math.random() < 0.6 ? pick(real) : pick([-2, -1, 1, 2, 3, 4].filter((x) => !real.includes(x)));
+    m = pick([0, 0, 1]); c = ri(1, 6); P = m ? [0, c] : [c];
+    rhs = (m ? (c === 1 ? '' : c) + 'x' : (c === 1 && a !== 0 ? '' : c)) + E(a);
     chi = String(a); r = real.filter((k) => k === a).length;
   } else {
     if (R.kind === 'c' && Math.random() < 0.6) R = { kind: 'c', al: 0, be: R.be, p: 0, q: R.be * R.be };
-    be = R.kind === 'c' && R.al === 0 ? R.be : ri(1, 3); m = 0; const c = ri(1, 6);
-    rhs = (c === 1 ? '' : c) + (Math.random() < 0.5 ? tsin(be) : tcos(be));
+    be = R.kind === 'c' && R.al === 0 ? R.be : ri(1, 3); c = ri(1, 6); fn = Math.random() < 0.5 ? 'sin' : 'cos';
+    rhs = (c === 1 ? '' : c) + (fn === 'sin' ? tsin(be) : tcos(be));
     chi = (be === 1 ? '' : be) + 'i'; r = R.kind === 'c' && R.al === 0 && R.be === be ? 1 : 0;
   }
-  return { R, T, rhs, chi, r, m, a, be };
+  return { R, T, rhs, chi, r, m, a, be, P, c, fn };
 }
 function proj(T, m, r, a, be, onlySin) {
   const xr = r === 0 ? '' : r === 1 ? 'x' : 'x^' + r;
@@ -1177,20 +1184,21 @@ function podWhy(C) {
 function gPod() {
   const C = gPodCase(); const right = proj(C.T, C.m, C.r, C.a, C.be);
   const c = [proj(C.T, C.m, C.r + 1, C.a, C.be), C.r ? proj(C.T, C.m, C.r - 1, C.a, C.be) : '', C.T === 'trig' ? proj(C.T, 0, C.r, 0, C.be, true) : proj(C.T, C.m ? C.m - 1 : 1, C.r, C.a, C.be), C.T === 'exp' ? proj(C.T, C.m, C.r, -C.a || 1, C.be) : proj(C.T, C.m, C.r + 2, C.a, C.be)];
-  return choiceQ('Какой вид у частного решения $y_{\\text{ч}}$ («проект»)?', ode(C.R.p, C.R.q, C.rhs), right, uniq(right, c), podWhy(C), 'pod');
+  const q = choiceQ('Какой вид у частного решения $y_{\\text{ч}}$ («проект»)?', ode(C.R.p, C.R.q, C.rhs), right, uniq(right, c), podWhy(C), 'pod'); q.extra = podExtra(C); return q;
 }
 function gPodMul() {
   const C = gPodCase(); const opts = ['Не домножать', 'Домножить на $x$', 'Домножить на $x^2$'];
   const roots = C.R.kind === 'd' ? `$${C.R.k1}$ и $${C.R.k2}$` : C.R.kind === '2' ? `$${C.R.k}$ и $${C.R.k}$ (двойной)` : `$${C.R.al} \\pm ${C.R.be === 1 ? '' : C.R.be}i$`;
   return { ask: 'Нужно ли домножать проект на $x$? Корни характеристического уравнения: ' + roots, eq: ode(C.R.p, C.R.q, C.rhs), opts, a: Math.min(C.r, 2),
-    why: `Правая часть $${C.rhs}$ → $\\chi = ${C.chi}$. Ищем это число среди корней ${roots}: оно встречается **${C.r} раз(а)** → ${C.r === 0 ? 'не домножаем' : C.r === 1 ? 'домножаем на $x$' : 'домножаем на $x^2$'}. Проект: $y_{\\text{ч}} = ${proj(C.T, C.m, C.r, C.a, C.be)}$.`, topic: 'pod', k: 'g|' + Math.random() };
+    extra: podExtra(C), why: `Правая часть $${C.rhs}$ → $\\chi = ${C.chi}$. Ищем это число среди корней ${roots}: оно встречается **${C.r} раз(а)** → ${C.r === 0 ? 'не домножаем' : C.r === 1 ? 'домножаем на $x$' : 'домножаем на $x^2$'}. Проект: $y_{\\text{ч}} = ${proj(C.T, C.m, C.r, C.a, C.be)}$.`, topic: 'pod', k: 'g|' + Math.random() };
 }
-function gPodR() { const C = gPodCase(); return numQ('Чему равно $r$ — сколько раз $\\chi$ встречается среди корней? (введи число)', ode(C.R.p, C.R.q, C.rhs), C.r, String(C.r), podWhy(C), 'pod'); }
+function gPodR() { const C = gPodCase(); return withX(podExtra(C), numQ('Чему равно $r$ — сколько раз $\\chi$ встречается среди корней? (введи число)', ode(C.R.p, C.R.q, C.rhs), C.r, String(C.r), podWhy(C), 'pod')); }
+const withX = (x, q) => { q.extra = x; return q; };
 function gPodA() {
   const R = rootsCase('d'); let a; do { a = ri(-3, 4); } while (a === R.k1 || a === R.k2 || a === 0);
   const c = ri(1, 6), D = a * a + R.p * a + R.q;
-  return numQ('$y_{\\text{ч}} = A' + E(a) + '$. Найди $A$ (можно дробью, например 1/5).', ode(R.p, R.q, (c === 1 ? '' : c) + E(a)), c / D, fracT(c, D),
-    `$y_{\\text{ч}}' = ${a}A${E(a)}$, $y_{\\text{ч}}'' = ${a * a}A${E(a)}$. Подставляем и делим на $${E(a)}$: $(${a * a}${term(R.p * a, '')}${term(R.q, '')})A = ${c}$, то есть $${D}A = ${c}$, $A = ${fracT(c, D)}$.`, 'pod');
+  return withX(podExtra({ R, T: 'exp', m: 0, a, c, P: [c], r: 0, chi: String(a), be: 0 }), numQ('$y_{\\text{ч}} = A' + E(a) + '$. Найди $A$ (можно дробью, например 1/5).', ode(R.p, R.q, (c === 1 ? '' : c) + E(a)), c / D, fracT(c, D),
+    `$y_{\\text{ч}}' = ${a}A${E(a)}$, $y_{\\text{ч}}'' = ${a * a}A${E(a)}$. Подставляем и делим на $${E(a)}$: $(${a * a}${term(R.p * a, '')}${term(R.q, '')})A = ${c}$, то есть $${D}A = ${c}$, $A = ${fracT(c, D)}$.`, 'pod'));
 }
 // системы
 function sysCase() {
@@ -1203,8 +1211,9 @@ function sysCase() {
 const linxy = (c1, c2) => (term(c1, 'x', true) + term(c2, 'y', !c1)) || '0';
 const sysTex = (S) => '\\dot x = ' + linxy(S.a, S.b) + ',\\;\\; \\dot y = ' + linxy(S.c, S.d);
 function evec(S, l) { let h1 = S.b, h2 = l - S.a; const g = gcd(h1, h2); h1 /= g; h2 /= g; if (h1 < 0 || (h1 === 0 && h2 < 0)) { h1 = -h1; h2 = -h2; } return [h1, h2]; }
-function gSys() {
-  const S = sysCase(); const v = pick(['eig', 'num', 'poly', 'vec', 'vec']);
+function gSys() { const S = sysCase(); const q = gSysQ(S); q.extra = sysExtra(S); return q; }
+function gSysQ(S) {
+  const v = pick(['eig', 'num', 'poly', 'vec', 'vec']);
   const pol = (tr, det) => '\\lambda^2' + term(-tr, '\\lambda') + term(det, '') + ' = 0';
   const whyP = `$|A - \\lambda E| = (${S.a} - \\lambda)(${S.d} - \\lambda) - (${S.b})\\cdot(${S.c}) = ${pol(S.tr, S.det).replace(' = 0', '')}$, корни $\\lambda_1 = ${S.l1}$, $\\lambda_2 = ${S.l2}$.`;
   if (v === 'num') return numQ('Найди **больший** корень $\\lambda$ (введи число).', sysTex(S), S.l1, String(S.l1), whyP, 'sys');
@@ -1393,7 +1402,8 @@ function play(L) {
     if (kind === 'bug') body = `<div class="opts">${q.lines.map((l, i) => `<button class="opt line" data-b="${i}"><span class="ln">${i + 1}</span> ${M(l)}</button>`).join('')}</div>`;
     if (kind === 'order') { q._sh = shuffle(q.steps.map((_, i) => i)); q._pick = []; body = `<p class="foot" style="text-align:left">Нажимай шаги в правильном порядке.</p><div id="ordset" class="ordset"></div><div class="opts" id="ordrest"></div><button class="ghost" id="ordreset">Начать заново</button>`; }
     if (kind === 'match') { q._r = shuffle(q.pairs.map((_, i) => i)); q._as = q.pairs.map(() => -1); q._sel = 0; body = `<p class="foot" style="text-align:left">Выбери строку слева (она подсвечена), потом нажми подходящий ответ ниже.</p><div id="mleft" class="opts"></div><p class="ftop">Ответы</p><div id="mright" class="opts"></div><button class="go" id="mok" disabled>Проверить</button>`; }
-    app.innerHTML = head(q) + body + '<div id="fb"></div>';
+    app.innerHTML = head(q) + body + (L.exam ? '' : moreHtml(q)) + '<div id="fb"></div>';
+    app.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { const a = document.getElementById('ans' + b.dataset.x); a.hidden = !a.hidden; b.textContent = a.hidden ? 'Показать' : 'Скрыть'; });
     document.getElementById('bk').onclick = () => { stopX(); (L.back || home)(); };
     if (kind === 'choice') app.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
       const i = +b.dataset.i; app.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
@@ -1934,6 +1944,73 @@ const ZOO = [
   { id: 'king', name: 'Царевна-лягушка', how: '200 верных ответов', ico: () => ICO.frog(48, 'var(--pad)', 'var(--belly)', true), ok: () => (P.correct || 0) >= 200 }
 ];
 const zooHave = () => ZOO.filter((z) => z.ok()).map((z) => z.id);
+
+// ---------- «Дорешай до конца»: промежуточные ответы ----------
+const fr = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return [n / g, d / g]; };
+const fadd = (a, b) => fr(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+const fsub = (a, b) => fr(a[0] * b[1] - b[0] * a[1], a[1] * b[1]);
+const fmul = (a, b) => fr(a[0] * b[0], a[1] * b[1]);
+const fdiv = (a, b) => fr(a[0] * b[1], a[1] * b[0]);
+const fz = (a) => a[0] === 0;
+function gauss(rows, n) {           // rows: [[coef…, rhs]] в дробях → решение
+  rows = rows.map((r) => r.slice()); const sol = Array(n).fill(null); let row = 0; const piv = [];
+  for (let col = 0; col < n; col++) {
+    let p = -1; for (let i = row; i < rows.length; i++) if (!fz(rows[i][col])) { p = i; break; }
+    if (p < 0) continue; [rows[row], rows[p]] = [rows[p], rows[row]];
+    const pv = rows[row][col]; rows[row] = rows[row].map((v) => fdiv(v, pv));
+    for (let i = 0; i < rows.length; i++) if (i !== row && !fz(rows[i][col])) { const f = rows[i][col]; rows[i] = rows[i].map((v, j) => fsub(v, fmul(f, rows[row][j]))); }
+    piv.push([row, col]); row++;
+  }
+  piv.forEach(([r, c]) => { sol[c] = rows[r][n]; });
+  return sol.map((x) => x || [0, 1]);
+}
+function solvePod(C) {
+  const p = C.R.p, q0 = C.R.q;
+  if (C.T === 'trig') {
+    const b = C.be, Cc = C.fn === 'cos' ? C.c : 0, Cs = C.fn === 'sin' ? C.c : 0; let A, B;
+    if (C.r === 0) { const a11 = q0 - b * b, a12 = p * b, a21 = -p * b, a22 = q0 - b * b, D = a11 * a22 - a12 * a21;
+      A = fr(Cc * a22 - a12 * Cs, D); B = fr(a11 * Cs - a21 * Cc, D); }
+    else { A = fr(-Cs, 2 * b); B = fr(Cc, 2 * b); }
+    const xr = C.r ? 'x' : '', xp = C.r ? 'x*' : '';
+    const inner = ex([tm(A[0], A[1], tcos(b), 'cos(' + b + '*x)'), tm(B[0], B[1], tsin(b), 'sin(' + b + '*x)')]);
+    const tex = C.r ? (inner.tex.includes(' + ') || inner.tex.includes(' - ') ? 'x(' + inner.tex + ')' : 'x\\cdot ' + inner.tex) : inner.tex;
+    return { tex, py: xp + '(' + inner.py + ')' };
+  }
+  const a = C.T === 'poly' ? 0 : C.a, m = C.m, r = C.r, n = m + 1, top = m + r + 2;
+  const zero = () => Array.from({ length: top + 1 }, () => Array.from({ length: n }, () => [0, 1]));
+  const qq = zero(); for (let j = 0; j < n; j++) qq[j + r][j] = [1, 1];
+  const der = (P) => { const D = zero(); for (let k = 1; k <= top; k++) for (let j = 0; j < n; j++) D[k - 1][j] = fmul(P[k][j], [k, 1]); return D; };
+  const d1 = der(qq), d2 = der(d1), c1 = 2 * a + p, c0 = a * a + p * a + q0;
+  const rows = []; for (let k = 0; k <= m + r; k++) { const row = []; for (let j = 0; j < n; j++) row.push(fadd(fadd(d2[k][j], fmul(d1[k][j], [c1, 1])), fmul(qq[k][j], [c0, 1]))); row.push([C.P[k] || 0, 1]); rows.push(row); }
+  const u = gauss(rows, n);
+  const terms = []; for (let j = m; j >= 0; j--) terms.push(tm(u[j][0], u[j][1], powT(j + r), powP(j + r)));
+  const poly = ex(terms); const many = poly.tex.includes(' + ') || poly.tex.includes(' - ');
+  const tex = a === 0 ? poly.tex : (many ? '(' + poly.tex + ')' : (poly.tex === '1' ? '' : poly.tex === '-1' ? '-' : poly.tex)) + E(a);
+  return { tex, py: '(' + poly.py + ')' + (a ? '*exp(' + a + '*x)' : '') };
+}
+const rootsTex = (R) => R.kind === 'd' ? `k_1 = ${R.k1},\\; k_2 = ${R.k2}` : R.kind === '2' ? `k_1 = k_2 = ${R.k}` : `k_{1,2} = ${R.al} \\pm ${R.be === 1 ? '' : R.be}i`;
+const joinSum = (a, b) => a + (b.startsWith('-') ? ' - ' + b.slice(1) : ' + ' + b);
+function charExtra(R) {
+  return [['Характеристическое уравнение', `k^2${term(R.p, 'k')}${term(R.q, '')} = 0`], ['Дискриминант', `D = ${R.p * R.p - 4 * R.q}`], ['Корни', rootsTex(R)], ['Общее решение однородного', 'y_{\\text{о.о.}} = ' + yoo(R)]];
+}
+function podExtra(C) {
+  const S = solvePod(C); C.sol = S;
+  return [...charExtra(C.R), ['$\\chi$ и $r$', `\\chi = ${C.chi},\\; r = ${C.r}`], ['Проект', 'y_{\\text{ч}} = ' + proj(C.T, C.m, C.r, C.a, C.be)], ['Частное решение (найденные коэффициенты)', 'y_{\\text{ч}} = ' + S.tex], ['Общее решение', 'y = ' + joinSum(yoo(C.R), S.tex)]];
+}
+function sysExtra(S) {
+  const [h1, h2] = evec(S, S.l1), [g1, g2] = evec(S, S.l2);
+  return [['$|A - \\lambda E| = 0$', '\\lambda^2' + term(-S.tr, '\\lambda') + term(S.det, '') + ' = 0'], ['Собственные числа', `\\lambda_1 = ${S.l1},\\; \\lambda_2 = ${S.l2}`], ['Собственные векторы', '\\vec h_1 = ' + vec(h1, h2) + ',\\; \\vec h_2 = ' + vec(g1, g2)],
+    ['Общее решение', 'X = C_1' + vec(h1, h2) + E(S.l1, 't') + ' + C_2' + vec(g1, g2) + E(S.l2, 't')]];
+}
+function cauchyExtra(k1, k2, C1, C2, a, b) {
+  const d1 = term(k1, 'C_1' + E(k1), true), d2 = term(k2, 'C_2' + E(k2), !d1), s1 = term(k1, 'C_1', true), s2 = term(k2, 'C_2', !s1);
+  return [['Производная', "y' = " + d1 + d2], ['Система для $C_1$, $C_2$ (подставили $x = 0$)', 'C_1 + C_2 = ' + a + ',\\; ' + s1 + s2 + ' = ' + b], ['Постоянные', 'C_1 = ' + C1 + ',\\; C_2 = ' + C2],
+    ['Решение задачи Коши', 'y = ' + ex([tm(C1, 1, E(k1), ''), tm(C2, 1, E(k2), '')]).tex]];
+}
+function moreHtml(q) {
+  if (!q.extra || !q.extra.length) return '';
+  return `<details class="more"><summary>${ICO.tadpole(28)} Дорешай до конца — проверь промежуточные ответы</summary><p class="foot" style="text-align:left">Реши на бумаге, потом нажимай «Показать» — сверишь каждый шаг.</p>${q.extra.map((e, i) => `<div class="stp"><div class="stl"><span>${i + 1}. ${M(e[0])}</span><button class="ghost sm" data-x="${i}">Показать</button></div><div class="ans" id="ans${i}" hidden>${M('$' + e[1] + '$')}</div></div>`).join('')}</details>`;
+}
 
 const PRAISE = ['Ква! Точно!', 'Муха поймана!', 'Прыг — и в цель!', 'Отлично, головастик растёт!', 'Именно так!', 'Болото аплодирует!'];
 const OOPS = ['Плюх… мимо', 'Почти допрыгнула', 'Черепаха шепчет: не спеши'];
