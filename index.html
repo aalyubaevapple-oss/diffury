@@ -142,6 +142,8 @@ math { font-size: 1.12em; }
 .ol { margin: 6px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
 .alg li:has(.zt) { list-style: none; margin-left: -20px; }
 .ztw { overflow-x: auto; margin: 8px 0 0; }
+.pin { background: var(--card); border: 2px solid var(--pad); border-radius: 18px; padding: 8px 12px; }
+.pin .zt { margin: 6px 0; }
 .zt { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin: 4px 0; }
 .zt td, .zt th { border: 1px solid var(--line); padding: 5px 6px; vertical-align: top; text-align: left; }
 .zt th { background: var(--paper); color: var(--pen); }
@@ -254,7 +256,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-081650';
+const APP_VERSION = '2026-12-20-082120';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -562,6 +564,7 @@ const CHAR_TABLE = String.raw`<table class="zt"><tr><th>Дискриминант
 const POD_TABLE = String.raw`<table class="zt"><tr><th>Правая часть $f(x)$</th><th>$\chi$</th><th>Проект $y_{\text{ч}}$ (если $\chi$ не корень)</th></tr><tr><td>число: $3$</td><td>$0$</td><td>$A$</td></tr><tr><td>многочлен 1-й степени: $3x + 1$</td><td>$0$</td><td>$Ax + B$</td></tr><tr><td>многочлен 2-й степени: $x^2$</td><td>$0$</td><td>$Ax^2 + Bx + C$</td></tr><tr><td>экспонента: $e^{4x}$</td><td>$4$</td><td>$Ae^{4x}$</td></tr><tr><td>$xe^{4x}$</td><td>$4$</td><td>$(Ax + B)e^{4x}$</td></tr><tr><td>$\sin 2x$ или $\cos 2x$</td><td>$2i$</td><td>$A\cos 2x + B\sin 2x$</td></tr><tr><td>$e^x\sin 2x$</td><td>$1 + 2i$</td><td>$e^x(A\cos 2x + B\sin 2x)$</td></tr><tr><td>$x\cos x$</td><td>$i$</td><td>$(Ax + B)\cos x + (Cx + D)\sin x$</td></tr></table>`;
 const ROOT_TABLE = String.raw`<table class="zt"><tr><th>Корни характеристического уравнения</th><th>$r$</th><th>Проект для $f = e^{3x}$ ($\chi = 3$)</th></tr><tr><td>$k_1 = 1$, $k_2 = 2$ — тройки среди корней нет</td><td>$0$</td><td>$Ae^{3x}$</td></tr><tr><td>$k_1 = 3$, $k_2 = 2$ — тройка один раз</td><td>$1$</td><td>$x\cdot Ae^{3x}$</td></tr><tr><td>$k_1 = k_2 = 3$ — тройка два раза</td><td>$2$</td><td>$x^2\cdot Ae^{3x}$</td></tr></table>`;
 const MUL_TABLE = String.raw`<table class="zt"><tr><th>Слагаемое справа</th><th>$\chi$</th></tr><tr><td>число, многочлен ($5$, $3x + 1$, $x^2$)</td><td>$0$</td></tr><tr><td>$e^{ax}$, $P(x)e^{ax}$</td><td>$a$</td></tr><tr><td>$\sin\beta x$, $\cos\beta x$</td><td>$\beta i$</td></tr><tr><td>$e^{ax}\sin\beta x$, $e^{ax}\cos\beta x$</td><td>$a + \beta i$</td></tr></table>`;
+const ROOTS_TABLE = String.raw`<table class="zt"><tr><th>Вид корней</th><th>Общее решение однородного ДУ</th></tr><tr><td>Два различных действительных корня ($k_1 \ne k_2$)</td><td>$y = C_1e^{k_1x} + C_2e^{k_2x}$</td></tr><tr><td>Один корень кратности 2 ($k_1 = k_2 = k$)</td><td>$y = (C_1 + C_2x)e^{kx}$</td></tr><tr><td>Комплексно-сопряжённые корни ($k_{1,2} = \alpha \pm i\beta$)</td><td>$y = e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$</td></tr></table>`;
 const TOPICS = {
   sep: { t: 'Разделяющиеся переменные',
     s: [R`Уравнение можно «рассортировать»: всё, где есть $y$, — в одну сторону вместе с $dy$, всё, где есть $x$, — в другую вместе с $dx$. Как разложить вещи по двум ящикам. Потом просто интегрируем каждую сторону.`,
@@ -878,21 +881,22 @@ const ALGO = {
   full: ['Полные дифференциалы', [R`$M$ — при $dx$, $N$ — при $dy$.`, R`Проверить $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$.`, R`$F = \int M\,dx + \varphi(y)$.`, R`$\frac{\partial F}{\partial y} = N$ → $\varphi'(y)$ → $\varphi(y)$.`, R`Ответ $F(x, y) = C$.`]],
   clr: ['Клеро (лекция 4)', [R`Вид $y = xy' + \psi(y')$.`, R`Общее: $y' \to C$: $y = Cx + \psi(C)$.`, R`Особое: $y' = p$, $x + \psi'(p) = 0$, выразить и подставить.`]],
   pon: ['Понижение порядка', [PON_TABLE, R`$y^{(n)} = f(x)$ → интегрировать $n$ раз.`, R`Нет $y$: $y' = p(x)$, $y'' = p'$ (нет и $y'$: $y'' = p(x)$).`, R`Нет $x$: $y' = p(y)$, $y'' = p\frac{dp}{dy}$.`, R`Найти $p$, потом $y$; проверить $p = 0$.`]],
-  char: ['Характеристическое уравнение', [CHAR_TABLE, R`$D < 0$: $k = -\frac b{2a} \pm i\frac{\sqrt{|D|}}{2a}$, то есть $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`, R`$y'' \to k^2$, $y' \to k$, $y \to 1$.`, R`Разные $k_1$, $k_2$: $C_1e^{k_1x} + C_2e^{k_2x}$.`, R`Двойной $k$: $(C_1 + C_2x)e^{kx}$.`, R`$k = \alpha \pm i\beta$: $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`]],
+  char: ['Характеристическое уравнение', [ROOTS_TABLE, CHAR_TABLE, R`$D < 0$: $k = -\frac b{2a} \pm i\frac{\sqrt{|D|}}{2a}$, то есть $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`, R`$y'' \to k^2$, $y' \to k$, $y \to 1$.`, R`Разные $k_1$, $k_2$: $C_1e^{k_1x} + C_2e^{k_2x}$.`, R`Двойной $k$: $(C_1 + C_2x)e^{kx}$.`, R`$k = \alpha \pm i\beta$: $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`]],
   pod: ['Метод подбора', [R`**Домножать ли на $x$:** найди $\chi$ слагаемого и посчитай, сколько раз оно среди корней: 0 — нет, 1 — $x$, 2 — $x^2$.`, MUL_TABLE, POD_TABLE, ROOT_TABLE, R`Сумма в правой части — сумма проектов (всегда «$+$»).`, R`$y_{\text{о.о.}}$ по корням $k$.`, R`$\chi = \alpha + i\beta$ из правой части.`, R`$r$ — сколько раз $\chi$ среди корней; $m$ — степень многочлена.`, R`Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$ — косинус и синус оба.`, R`Подставить, сравнить коэффициенты; $y = y_{\text{о.о.}} + y_{\text{ч}}$.`]],
   pl: ['Подбор или Лагранж', [R`Многочлен, $e^{\alpha x}$, $\sin$, $\cos$ и их произведения → подбор.`, R`Всё остальное ($\frac1{\sin x}$, $\tg x$, $\ln x$, $\sqrt x$, $\frac{e^x}x$) → Лагранж.`]],
   lag: ['Метод Лагранжа', [R`$y_{\text{о.о.}} = C_1y_1 + C_2y_2$ (при $y''$ коэффициент 1).`, R`$C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f(x)$.`, R`Крамер: $C_1' = \frac{\Delta_1}\Delta$, $C_2' = \frac{\Delta_2}\Delta$.`, R`Интегрировать с $c_1$, $c_2$ и подставить.`]],
   sys: ['Однородная система', [R`Матрица $A$ (коэффициенты при $x$, $y$ по порядку).`, R`$|A - \lambda E| = 0$ → $\lambda_1$, $\lambda_2$.`, R`Вектор: $(a_{11} - \lambda)a + a_{12}b = 0$.`, R`$X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$.`, R`Комплексные: один корень, Re и Im. Двойной: $(A - \lambda E)\vec h_2 = \vec h_1$, $X_2 = (\vec h_1t + \vec h_2)e^{\lambda t}$.`]],
   sysn: ['Неоднородная система', [R`$X_{\text{о.о.}}$ как у однородной.`, R`Вариация: $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$ (две строки).`, R`Крамер, интегрировать с $c_1$, $c_2$, подставить.`, R`Или подбор: проект в обеих строках, степень $m + s$.`]]
 };
-const ALGO_ORDER = ['vid', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'sys', 'sysn'];
+const ALGO_ORDER = ['vid', 'dd_t', 'ii_t', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'sys', 'sysn'];
 let CUR = null;
 function cheatOpen() {
   const sh = document.getElementById('sheet'); const cur = CUR ? (CUR.ask === 'Какой это вид?' ? 'vid' : CUR.topic) : null;
   const famOf = (t) => INT_ORDER.includes(t) ? INT_ORDER : DER_ORDER.includes(t) ? DER_ORDER : ALGO_ORDER;
   const base = cur ? famOf(cur) : FAM === 'int' ? INT_ORDER : FAM === 'der' ? DER_ORDER : ALGO_ORDER;
   const order = cur && ALGO[cur] ? [cur, ...base.filter((k) => k !== cur)] : base;
-  sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>
+  const pinned = base === ALGO_ORDER ? `<div class="pin"><p class="ftop">Под рукой: корни → общее решение</p><div class="ztw">${M(ROOTS_TABLE)}</div><p class="foot" style="text-align:left">${M(R`$D < 0$: $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`)}</p></div>` : '';
+  sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>${pinned}
     ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => M(x)).join('')}<ol>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</ol></details>`).join('')}`;
   sh.classList.add('open'); document.getElementById('shade').hidden = false; sh.scrollTop = 0;
   document.getElementById('shx').onclick = cheatClose;
