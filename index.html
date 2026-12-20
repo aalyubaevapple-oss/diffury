@@ -311,7 +311,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-152348';
+const APP_VERSION = '2026-12-20-154355';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4132,13 +4132,13 @@ function expressScreen() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Теория вероятностей</button></div>
     <div class="hero">${ICO.frog(64, '#7d74e0', '#e3dfff')}${ICO.book(44)}<div class="bubble">Зачёт — это задачи <b>и беседа</b>. В каждом шаге сначала отвечай вслух на вопросы преподавателя, потом реши задачи. Пройдёшь все 10 — потом добивай слабые темы на кувшинках.</div></div>
-    <div><div class="hand">зачёт пн 21.12, 14:45</div><h1>Экспресс к зачёту</h1></div>
+    <div><div class="hand">зачёт пн 21.12, 13:00</div><h1>Экспресс к зачёту</h1></div>
     <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Пройдено шагов</b><span>${done} из ${EXPRESS.length}</span></div><div class="dbar"><i style="width:${done / EXPRESS.length * 100}%"></i></div></div>
     <details class="th"><summary>План: когда что проходить</summary>
       <ol class="ol"><li><b>Сегодня вечером:</b> шаги 1–6 (по 25–35 минут, после каждых двух — перерыв 10 минут). Это вся теория вероятностей и величины — основа задач.</li>
       <li><b>Перед сном (15 минут):</b> кнопка «Повторить то, что не знала» внизу — только вопросы с отметкой «не знаю».</li>
-      <li><b>Утром:</b> шаги 7–9 (векторы, предельные теоремы, статистика) — свежая голова для формул.</li>
-      <li><b>До 13:30:</b> шаг 10 — пробный зачёт на время и беседа вперемешку.</li>
+      <li><b>Утром, как проснёшься:</b> шаги 7–9 (векторы, предельные теоремы, статистика) — свежая голова для формул.</li>
+      <li><b>До 11:30:</b> шаг 10 — пробный зачёт на время и беседа вперемешку.</li>
       <li><b>Перед выходом:</b> ещё раз «не знаю» и шпаргалка сбоку (таблица Лапласа, формулы). Потом — отдых.</li></ol></details>
     <details class="th"><summary>Как вести беседу с преподавателем</summary>
       <ol class="ol"><li>Начни с <b>определения своими словами</b>: «Это вероятность того, что…».</li><li>Запиши <b>формулу</b> и скажи, что значит каждая буква.</li><li>Приведи <b>пример</b> — лучше задачу с семинара (они есть в ответах).</li><li>Назови <b>условия</b>, когда формулу можно применять, и частую ошибку.</li><li>Не знаешь точно — расскажи, что знаешь рядом: связь с другой формулой, пример. Молчать хуже.</li></ol></details>
@@ -4230,7 +4230,7 @@ function start() {
     ${resumeHtml()}
     <div class="subjs">
       ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'защита курсовой перенесена — дату уточнить', LEVELS)}
-      ${card('tv', ICO.frog(54, '#7d74e0', '#e3dfff'), 'Теория вероятностей и математическая статистика', 'зачёт · пн 21.12, 14:45', TV_LEVELS)}
+      ${card('tv', ICO.frog(54, '#7d74e0', '#e3dfff'), 'Теория вероятностей и математическая статистика', 'зачёт · пн 21.12, 13:00', TV_LEVELS)}
     </div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
     <p class="foot">У каждого предмета свои очки, серия дней, цель дня, уровни и ошибки. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
@@ -4251,7 +4251,7 @@ function homeTv() {
   app.innerHTML = `
     ${subTabs()}
     <div class="hero">${ICO.frog(72, '#7d74e0', '#e3dfff')}<div class="bubble">${dn >= goal ? 'Ква! Цель дня выполнена — болото гордится тобой.' : 'Ква! Какова вероятность, что ты всё сдашь? Чем больше решишь, тем ближе к единице.'}</div></div>
-    <div><div class="hand">болото случайностей · зачёт в понедельник в 14:45</div><h1>Теория вероятностей и статистика</h1></div>
+    <div><div class="hand">болото случайностей · зачёт в понедельник в 13:00</div><h1>Теория вероятностей и статистика</h1></div>
     <div class="stats">
       <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
       <div class="stat"><b>${ICO.lily(20)}${done}/${TV_LEVELS.length}</b><span>уровни</span></div>
