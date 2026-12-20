@@ -254,7 +254,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-081133';
+const APP_VERSION = '2026-12-20-081650';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -461,7 +461,9 @@ const BANK = {
     ['Характеристическое число $\\chi$:', R`$f(x) = \sin 5x$`, [R`$5i$`, R`$5$`, R`$0$`, R`$1 + 5i$`], R`Экспоненты нет — $\alpha = 0$; $\beta = 5$.`],
     ['Характеристическое число $\\chi$:', R`$f(x) = x^2 + 1$`, [R`$0$`, R`$1$`, R`$2$`, R`$i$`], R`Ни экспоненты, ни синуса: $\alpha = 0$, $\beta = 0$.`],
     ['Корни $1 \\pm 2i$. Чему равно $r$?', R`$f(x) = e^x\cos 2x$`, [R`$r = 1$`, R`$r = 0$`, R`$r = 2$`, R`$r = 3$`], R`$\chi = 1 + 2i$ — простой корень.`],
-    ['Какой вид у частного решения $y_{\\text{ч}}$ («проект»)? Корни характеристического уравнения: $\\pm1$', R`$y'' - y = 2e^x - x^2$`, [R`$Axe^x + Bx^2 + Cx + D$`, R`$Ae^x + Bx^2 + Cx + D$`, R`$Axe^x + Bx^2$`, R`$x(Ae^x + Bx^2 + Cx + D)$`], R`Каждое слагаемое отдельно: $\chi = 1$ — корень ($Axe^x$), $\chi = 0$ — нет (полный многочлен).`],
+    ['Какой вид у частного решения $y_{\\text{ч}}$ («проект»)? Корни характеристического уравнения: $\\pm1$', R`$y'' - y = 2e^x - x^2$`, [R`$Axe^x + Bx^2 + Cx + D$`, R`$Ae^x + Bx^2 + Cx + D$`, R`$Axe^x + Bx^2$`, R`$x(Ae^x + Bx^2 + Cx + D)$`], R`Корни $k = 1$ и $k = -1$. Каждое слагаемое — отдельно. **$2e^x$:** $\chi = 1$ (показатель экспоненты). Есть ли $1$ среди корней $1$, $-1$? Да, **один раз** → домножаем на $x$: $Axe^x$. **$-x^2$:** экспоненты и синуса нет → $\chi = 0$. Есть ли $0$ среди корней $1$, $-1$? Нет → без $x$, полный многочлен 2-й степени: $Bx^2 + Cx + D$. Складываем.`, null,
+      [R`Для $2e^x$: $\chi = 1$ совпадает с корнем $k = 1$, поэтому нужно $x$: $Axe^x$, а не $Ae^x$.`, R`Многочлен должен быть **полным**: для $x^2$ пишем $Bx^2 + Cx + D$, а не только $Bx^2$.`, R`Домножаем не всё, а только то слагаемое, у которого $\chi$ совпало с корнем. У $-x^2$ $\chi = 0$ — не корень, его на $x$ не умножаем.`],
+      R`Для каждого слагаемого справа найди $\chi$ и проверь: есть ли это число среди корней $1$ и $-1$? Нет — ничего не делаем; один раз — домножаем на $x$.`],
     ['$y_{\\text{ч}} = Ae^{4x}$. Чему равно $A$?', R`$y'' - 2y' - 3y = e^{4x}$`, [R`$\frac15$`, R`$\frac13$`, R`$1$`, R`$\frac1{16}$`], R`$16A - 8A - 3A = 5A = 1$.`],
     ['Частное решение:', R`$y'' + y = 4\sin x$`, [R`$-2x\cos x$`, R`$2x\cos x$`, R`$-2\sin x$`, R`$4x\sin x$`], R`Подстановка $x(A\cos x + B\sin x)$ даёт $-2A\sin x + 2B\cos x = 4\sin x$: $A = -2$, $B = 0$.`]
   ],
@@ -559,6 +561,7 @@ const PON_TABLE = String.raw`<table class="zt"><tr><th>Что в уравнен�
 const CHAR_TABLE = String.raw`<table class="zt"><tr><th>Дискриминант</th><th>Корни</th><th>Общее решение $y_{\text{о.о.}}$</th></tr><tr><td>$D > 0$</td><td>два разных: $k_1 \ne k_2$</td><td>$C_1e^{k_1x} + C_2e^{k_2x}$</td></tr><tr><td>$D = 0$</td><td>один двойной: $k = -\frac b{2a}$</td><td>$(C_1 + C_2x)e^{kx}$</td></tr><tr><td>$D < 0$</td><td>комплексные: $k = \alpha \pm i\beta$</td><td>$e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$</td></tr></table>`;
 const POD_TABLE = String.raw`<table class="zt"><tr><th>Правая часть $f(x)$</th><th>$\chi$</th><th>Проект $y_{\text{ч}}$ (если $\chi$ не корень)</th></tr><tr><td>число: $3$</td><td>$0$</td><td>$A$</td></tr><tr><td>многочлен 1-й степени: $3x + 1$</td><td>$0$</td><td>$Ax + B$</td></tr><tr><td>многочлен 2-й степени: $x^2$</td><td>$0$</td><td>$Ax^2 + Bx + C$</td></tr><tr><td>экспонента: $e^{4x}$</td><td>$4$</td><td>$Ae^{4x}$</td></tr><tr><td>$xe^{4x}$</td><td>$4$</td><td>$(Ax + B)e^{4x}$</td></tr><tr><td>$\sin 2x$ или $\cos 2x$</td><td>$2i$</td><td>$A\cos 2x + B\sin 2x$</td></tr><tr><td>$e^x\sin 2x$</td><td>$1 + 2i$</td><td>$e^x(A\cos 2x + B\sin 2x)$</td></tr><tr><td>$x\cos x$</td><td>$i$</td><td>$(Ax + B)\cos x + (Cx + D)\sin x$</td></tr></table>`;
 const ROOT_TABLE = String.raw`<table class="zt"><tr><th>Корни характеристического уравнения</th><th>$r$</th><th>Проект для $f = e^{3x}$ ($\chi = 3$)</th></tr><tr><td>$k_1 = 1$, $k_2 = 2$ — тройки среди корней нет</td><td>$0$</td><td>$Ae^{3x}$</td></tr><tr><td>$k_1 = 3$, $k_2 = 2$ — тройка один раз</td><td>$1$</td><td>$x\cdot Ae^{3x}$</td></tr><tr><td>$k_1 = k_2 = 3$ — тройка два раза</td><td>$2$</td><td>$x^2\cdot Ae^{3x}$</td></tr></table>`;
+const MUL_TABLE = String.raw`<table class="zt"><tr><th>Слагаемое справа</th><th>$\chi$</th></tr><tr><td>число, многочлен ($5$, $3x + 1$, $x^2$)</td><td>$0$</td></tr><tr><td>$e^{ax}$, $P(x)e^{ax}$</td><td>$a$</td></tr><tr><td>$\sin\beta x$, $\cos\beta x$</td><td>$\beta i$</td></tr><tr><td>$e^{ax}\sin\beta x$, $e^{ax}\cos\beta x$</td><td>$a + \beta i$</td></tr></table>`;
 const TOPICS = {
   sep: { t: 'Разделяющиеся переменные',
     s: [R`Уравнение можно «рассортировать»: всё, где есть $y$, — в одну сторону вместе с $dy$, всё, где есть $x$, — в другую вместе с $dx$. Как разложить вещи по двум ящикам. Потом просто интегрируем каждую сторону.`,
@@ -650,6 +653,9 @@ const TOPICS = {
         R`Если правая часть — «удобная» функция (многочлен, $e^{\alpha x}$, $\sin$, $\cos$ и их произведения), то частное решение имеет **такую же форму**, только с неизвестными буквами $A$, $B$, … Угадываем форму, подставляем, находим буквы.`,
         R`**Шаги:** 1) $\chi = \alpha + i\beta$ ($\alpha$ — из экспоненты, $\beta$ — из синуса или косинуса). 2) $r$ — сколько раз $\chi$ среди корней. 3) Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$. 4) Подставить и сравнить коэффициенты.`,
         R`Зачем $x^r$: если $\chi$ — корень, то форма без $x$ сама решает однородное уравнение и даёт ноль. Множитель $x^r$ это исправляет.`,
+        R`**Как понять, домножать ли на $x$ или $x^2$ — три шага.** 1) Найди корни характеристического уравнения и выпиши их списком (двойной корень — дважды). 2) Для слагаемого справа найди число $\chi$ по таблице ниже. 3) Посчитай, **сколько раз** $\chi$ есть в списке корней: **0 раз** — не домножаем; **1 раз** — домножаем на $x$; **2 раза** — на $x^2$. Если справа несколько слагаемых — так для каждого отдельно.`, MUL_TABLE,
+        R`**Примеры (корни $k = 1$, $k = -1$).** $2e^x$: $\chi = 1$ — в списке есть, один раз → $Axe^x$. $-x^2$: $\chi = 0$ — нуля в списке нет → $Bx^2 + Cx + D$. $e^{2x}$: $\chi = 2$ — нет → $Ae^{2x}$. **Корни $0$, $0$, $1$:** для $6x$ $\chi = 0$ встречается **два** раза → $x^2(Ax + B)$. **Корни $\pm i$:** для $4\sin x$ $\chi = i$ — есть → $x(A\cos x + B\sin x)$.`,
+        R`**Проверка «на здравый смысл»:** домножать нужно, когда заготовка без $x$ сама решает однородное уравнение — тогда при подстановке получится $0$, и найти $A$ не выйдет.`,
         R`**Таблица 1. По правой части — проект частного решения** (лекция 10, практика к ней):`, POD_TABLE,
         R`**Таблица 2. Сравниваем $\chi$ с корнями** и при совпадении домножаем на $x$ (один раз совпало) или $x^2$ (дважды):`, ROOT_TABLE,
         R`**Правая часть — сумма.** Для каждого слагаемого составляем свой проект и **складываем** — между проектами всегда «$+$», даже если в правой части «$-$» (знак уйдёт в коэффициент). Пример: $y'' - y = 2e^x - x^2$, корни $k = \pm1$. Для $2e^x$: $\chi = 1$ — корень, проект $Axe^x$. Для $-x^2$: $\chi = 0$ — не корень, проект $Bx^2 + Cx + D$. Итого $y_{\text{ч}} = Axe^x + Bx^2 + Cx + D$.`,
@@ -873,7 +879,7 @@ const ALGO = {
   clr: ['Клеро (лекция 4)', [R`Вид $y = xy' + \psi(y')$.`, R`Общее: $y' \to C$: $y = Cx + \psi(C)$.`, R`Особое: $y' = p$, $x + \psi'(p) = 0$, выразить и подставить.`]],
   pon: ['Понижение порядка', [PON_TABLE, R`$y^{(n)} = f(x)$ → интегрировать $n$ раз.`, R`Нет $y$: $y' = p(x)$, $y'' = p'$ (нет и $y'$: $y'' = p(x)$).`, R`Нет $x$: $y' = p(y)$, $y'' = p\frac{dp}{dy}$.`, R`Найти $p$, потом $y$; проверить $p = 0$.`]],
   char: ['Характеристическое уравнение', [CHAR_TABLE, R`$D < 0$: $k = -\frac b{2a} \pm i\frac{\sqrt{|D|}}{2a}$, то есть $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`, R`$y'' \to k^2$, $y' \to k$, $y \to 1$.`, R`Разные $k_1$, $k_2$: $C_1e^{k_1x} + C_2e^{k_2x}$.`, R`Двойной $k$: $(C_1 + C_2x)e^{kx}$.`, R`$k = \alpha \pm i\beta$: $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`]],
-  pod: ['Метод подбора', [POD_TABLE, ROOT_TABLE, R`Сумма в правой части — сумма проектов (всегда «$+$»).`, R`$y_{\text{о.о.}}$ по корням $k$.`, R`$\chi = \alpha + i\beta$ из правой части.`, R`$r$ — сколько раз $\chi$ среди корней; $m$ — степень многочлена.`, R`Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$ — косинус и синус оба.`, R`Подставить, сравнить коэффициенты; $y = y_{\text{о.о.}} + y_{\text{ч}}$.`]],
+  pod: ['Метод подбора', [R`**Домножать ли на $x$:** найди $\chi$ слагаемого и посчитай, сколько раз оно среди корней: 0 — нет, 1 — $x$, 2 — $x^2$.`, MUL_TABLE, POD_TABLE, ROOT_TABLE, R`Сумма в правой части — сумма проектов (всегда «$+$»).`, R`$y_{\text{о.о.}}$ по корням $k$.`, R`$\chi = \alpha + i\beta$ из правой части.`, R`$r$ — сколько раз $\chi$ среди корней; $m$ — степень многочлена.`, R`Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$ — косинус и синус оба.`, R`Подставить, сравнить коэффициенты; $y = y_{\text{о.о.}} + y_{\text{ч}}$.`]],
   pl: ['Подбор или Лагранж', [R`Многочлен, $e^{\alpha x}$, $\sin$, $\cos$ и их произведения → подбор.`, R`Всё остальное ($\frac1{\sin x}$, $\tg x$, $\ln x$, $\sqrt x$, $\frac{e^x}x$) → Лагранж.`]],
   lag: ['Метод Лагранжа', [R`$y_{\text{о.о.}} = C_1y_1 + C_2y_2$ (при $y''$ коэффициент 1).`, R`$C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f(x)$.`, R`Крамер: $C_1' = \frac{\Delta_1}\Delta$, $C_2' = \frac{\Delta_2}\Delta$.`, R`Интегрировать с $c_1$, $c_2$ и подставить.`]],
   sys: ['Однородная система', [R`Матрица $A$ (коэффициенты при $x$, $y$ по порядку).`, R`$|A - \lambda E| = 0$ → $\lambda_1$, $\lambda_2$.`, R`Вектор: $(a_{11} - \lambda)a + a_{12}b = 0$.`, R`$X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$.`, R`Комплексные: один корень, Re и Im. Двойной: $(A - \lambda E)\vec h_2 = \vec h_1$, $X_2 = (\vec h_1t + \vec h_2)e^{\lambda t}$.`]],
@@ -959,6 +965,11 @@ function hintFor(q) {
 
 // ---------- мои вопросы: разборы по темам ----------
 const FAQ = [
+  ['pod', R`Как понять, надо ли домножать на $x$ или $x^2$?`, [
+    R`Выпиши корни характеристического уравнения списком (двойной — дважды).`,
+    R`Для слагаемого справа найди $\chi$: многочлен или число — $0$; $e^{ax}$ — $a$; $\sin\beta x$, $\cos\beta x$ — $\beta i$; $e^{ax}\sin\beta x$ — $a + \beta i$.`,
+    R`Посчитай, сколько раз $\chi$ в списке корней: 0 — не домножаем, 1 — на $x$, 2 — на $x^2$. Несколько слагаемых — для каждого отдельно.`,
+    R`$y'' - y = 2e^x - x^2$, корни $1$, $-1$: для $2e^x$ $\chi = 1$ — есть один раз → $Axe^x$; для $-x^2$ $\chi = 0$ — нет → $Bx^2 + Cx + D$. Итого $Axe^x + Bx^2 + Cx + D$.`]],
   ['pod', R`Что значит «проект» и «корни» в вопросах про подбор?`, [
     R`**Проект** (слово из лекции 10) — заготовка частного решения $y_{\text{ч}}$ с неизвестными буквами $A$, $B$: например $Ae^{4x}$, $Ax + B$, $x^2(Ax + B)$. Форму угадываем по правой части, потом подставляем и находим буквы.`,
     R`**Корни** — корни характеристического уравнения. В вопросе их пишут сразу, чтобы не тратить время.`,
@@ -1163,6 +1174,12 @@ function gPod() {
   const c = [proj(C.T, C.m, C.r + 1, C.a, C.be), C.r ? proj(C.T, C.m, C.r - 1, C.a, C.be) : '', C.T === 'trig' ? proj(C.T, 0, C.r, 0, C.be, true) : proj(C.T, C.m ? C.m - 1 : 1, C.r, C.a, C.be), C.T === 'exp' ? proj(C.T, C.m, C.r, -C.a || 1, C.be) : proj(C.T, C.m, C.r + 2, C.a, C.be)];
   return choiceQ('Какой вид у частного решения $y_{\\text{ч}}$ («проект»)?', ode(C.R.p, C.R.q, C.rhs), right, uniq(right, c), podWhy(C), 'pod');
 }
+function gPodMul() {
+  const C = gPodCase(); const opts = ['Не домножать', 'Домножить на $x$', 'Домножить на $x^2$'];
+  const roots = C.R.kind === 'd' ? `$${C.R.k1}$ и $${C.R.k2}$` : C.R.kind === '2' ? `$${C.R.k}$ и $${C.R.k}$ (двойной)` : `$${C.R.al} \\pm ${C.R.be === 1 ? '' : C.R.be}i$`;
+  return { ask: 'Нужно ли домножать проект на $x$? Корни характеристического уравнения: ' + roots, eq: ode(C.R.p, C.R.q, C.rhs), opts, a: Math.min(C.r, 2),
+    why: `Правая часть $${C.rhs}$ → $\\chi = ${C.chi}$. Ищем это число среди корней ${roots}: оно встречается **${C.r} раз(а)** → ${C.r === 0 ? 'не домножаем' : C.r === 1 ? 'домножаем на $x$' : 'домножаем на $x^2$'}. Проект: $y_{\\text{ч}} = ${proj(C.T, C.m, C.r, C.a, C.be)}$.`, topic: 'pod', k: 'g|' + Math.random() };
+}
 function gPodR() { const C = gPodCase(); return numQ('Чему равно $r$ — сколько раз $\\chi$ встречается среди корней? (введи число)', ode(C.R.p, C.R.q, C.rhs), C.r, String(C.r), podWhy(C), 'pod'); }
 function gPodA() {
   const R = rootsCase('d'); let a; do { a = ri(-3, 4); } while (a === R.k1 || a === R.k2 || a === 0);
@@ -1301,7 +1318,7 @@ const F = {
   gen: (fn, n) => Array.from({ length: n }, () => fn())
 };
 const inT = (...ts) => (x) => ts.includes(x[x.length - 1]);
-const GENS = { char: [gChar, gChar, gCharNum, gCharAB, gCauchy, gMatchChar], pod: [gPod, gPod, gPodR, gPodA], sys: [gSys, gSys, gSys], hb: [gMultiHB], pl: [gMultiPL], pon: [gMatchPon] };
+const GENS = { char: [gChar, gChar, gCharNum, gCharAB, gCauchy, gMatchChar], pod: [gPod, gPod, gPodMul, gPodMul, gPodR, gPodA], sys: [gSys, gSys, gSys], hb: [gMultiHB], pl: [gMultiPL], pon: [gMatchPon] };
 function makeRound(L) {
   if (L.custom) return L.custom();
   const g = (fn, n = 1) => F.gen(fn, n);
@@ -1311,7 +1328,7 @@ function makeRound(L) {
     case 2: q = [...fresh(F.bank(2), 5), ...fresh(F.ord(inT('hom', 'lin', 'full', 'rhom', 'ber', 'sep')), 1), ...fresh(F.bug(inT('hom', 'integ', 'full', 'ber')), 1), ...fresh(F.tf(inT('integ', 'hom', 'lin', 'ber', 'full', 'sep', 'linx', 'rhom')), 1)]; break;
     case 3: q = [...fresh(F.bank(3), 4), ...fresh(F.ti((t) => ['dn', 'noy', 'nox', 'lodu'].includes(t[1])), 1), ...g(gMatchPon), ...fresh(F.ord(inT('pon')), 1), ...fresh(F.bug(inT('pon')).concat(F.tf(inT('pon'))), 1)]; break;
     case 4: q = [...fresh(F.bank(4), 2), ...g(gChar, 2), ...g(() => pick([gCharNum, gCharAB])()), ...g(gCauchy), ...g(gMatchChar), ...fresh(F.tf(inT('char')).concat(F.bug(inT('char'))), 1)]; break;
-    case 5: q = [...fresh(F.bank(5), 3), ...g(gPod, 2), ...g(gPodR), ...g(gPodA), ...fresh(F.tf(inT('pod')).concat(F.bug(inT('pod'))), 1)]; break;
+    case 5: q = [...fresh(F.bank(5), 3), ...g(gPod, 2), ...g(gPodMul, 2), ...g(gPodA), ...fresh(F.tf(inT('pod')).concat(F.bug(inT('pod'))), 1)]; break;
     case 6: q = [...fresh(F.bank(6), 4), ...g(gMultiPL), ...fresh(F.ord(inT('lag')), 1), ...fresh(F.bug(inT('lag')).concat(F.tf(inT('lag'))), 1)]; break;
     case 7: q = [...fresh(F.bank(7), 3), ...g(gSys, 3), ...fresh(F.ord(inT('sys', 'sysn')), 1), ...fresh(F.bug(inT('sys')).concat(F.tf(inT('sys'))), 1)]; break;
     case 8: q = [...fresh(F.hb(), 7), ...g(gMultiHB)]; break;
