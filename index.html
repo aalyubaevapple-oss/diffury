@@ -338,7 +338,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-165536';
+const APP_VERSION = '2026-12-20-165828';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -2528,7 +2528,10 @@ function cauchyExtra(k1, k2, C1, C2, a, b) {
 function moreHtml(q) {
   if (!q.extra || !q.extra.length) return '';
   const st = q.tv ? q.extra.slice(0, -1) : q.extra; if (!st.length) return '';
-  return `<details class="more" id="moreb"><summary>${ICO.tadpole(28)} ${q.tv ? 'Решение по шагам — открывай по одному' : 'Дорешай до конца — проверь промежуточные ответы'}</summary><p class="foot" style="text-align:left">${q.tv ? 'Последний шаг — сам ответ, его посчитай сама.' : 'Реши на бумаге, потом нажимай «Показать» — сверишь каждый шаг.'}</p>${st.map((e, i) => `<div class="stp"><div class="stl"><span>${i + 1}. ${M(md(e[0]))}</span><button class="ghost sm" data-x="${i}">Показать</button></div><div class="ans" id="ans${i}" hidden>${M('$' + e[1] + '$')}</div></div>`).join('')}</details>`;
+  const lastE = q.tv ? q.extra[q.extra.length - 1] : null;
+  const maskTex = (t) => { const ms = [...t.matchAll(/=|\\approx/g)]; for (let k = ms.length - 1; k >= 0; k--) { const pre = t.slice(0, ms[k].index); if ((pre.match(/\{/g) || []).length === (pre.match(/\}/g) || []).length && pre.trim()) return pre + '= \\;?'; } return null; };
+  const lastHtml = lastE ? (() => { const mt = maskTex(lastE[1]); return `<div class="stp"><div class="stl"><span>${st.length + 1}. ${M(md(lastE[0]))}</span><button class="ghost sm" data-x="last">Показать</button></div><div class="ans" id="anslast" hidden>${mt ? M('$' + mt + '$') + '<p class="bsum" style="margin:4px 0 0">Вместо «?» — твой ответ: досчитай и введи его в поле.</p>' : '<p class="bsum" style="margin:0">Здесь получается сам ответ — досчитай по предыдущим шагам и введи в поле. Полное решение откроется после ответа.</p>'}</div></div>`; })() : '';
+  return `<details class="more" id="moreb"><summary>${ICO.tadpole(28)} ${q.tv ? 'Решение по шагам — открывай по одному' : 'Дорешай до конца — проверь промежуточные ответы'}</summary><p class="foot" style="text-align:left">${q.tv ? 'Нажимай «Показать» у каждого шага. В последнем шаге итоговое число скрыто — его посчитай сама.' : 'Реши на бумаге, потом нажимай «Показать» — сверишь каждый шаг.'}</p>${st.map((e, i) => `<div class="stp"><div class="stl"><span>${i + 1}. ${M(md(e[0]))}</span><button class="ghost sm" data-x="${i}">Показать</button></div><div class="ans" id="ans${i}" hidden>${M('$' + e[1] + '$')}</div></div>`).join('')}${lastHtml}</details>`;
 }
 
 const PRAISE = ['Ква! Точно!', 'Муха поймана!', 'Прыг — и в цель!', 'Отлично, головастик растёт!', 'Именно так!', 'Болото аплодирует!'];
