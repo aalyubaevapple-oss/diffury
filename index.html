@@ -256,6 +256,14 @@ h1 { font-size: 1.5rem; }
 .ck:active { transform: translateY(1px); }
 .chist { width: 100%; text-align: left; padding: 6px 10px; font-size: 0.9rem; }
 .diag { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; background: #fff4dd; border: 1.5px solid #e9b65c; border-radius: 14px; padding: 8px 10px; margin: 6px 0; color: #4a3410; } .diag p { margin: 0; }
+.note-tab { top: calc(42% + 270px); background: #e08a3c !important; background-image: none !important; }
+.ntools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ncol { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 0 0 1.5px var(--line); cursor: pointer; }
+.ncol.on { box-shadow: 0 0 0 3px var(--pen); }
+.ntool { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: 600 0.88rem var(--f-body); cursor: pointer; }
+.ntool.on { background: var(--pen); color: #fff; border-color: var(--pen); }
+.ncv { width: 100%; border: 2px solid var(--line); border-radius: 14px; touch-action: none; background: #fffdf6; display: block; }
+.ntx { width: 100%; min-height: 60vh; border: 2px solid var(--line); border-radius: 14px; padding: 12px; font: 1rem/1.5 var(--f-body); background: #fffdf6; color: #1d2b21; resize: vertical; }
 /* террариум */
 .zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .zc { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-height: 140px; justify-content: center; }
@@ -318,13 +326,14 @@ h1 { font-size: 1.5rem; }
 <div class="wrap" id="app"></div>
 <button class="cheat-tab" id="cheat" aria-label="Открыть шпаргалку">Шпаргалка</button>
 <button class="cheat-tab calc-tab" id="calcb" aria-label="Открыть калькулятор">Калькулятор</button>
+<button class="cheat-tab note-tab" id="noteb" aria-label="Открыть заметки">Заметки</button>
 <div class="shade" id="shade" hidden></div>
 <aside class="sheet" id="sheet" aria-label="Шпаргалка"></aside>
 
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-164207';
+const APP_VERSION = '2026-12-20-164434';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4875,7 +4884,52 @@ function calcKey(k) {
 }
 
 document.getElementById('cheat').onclick = cheatOpen;
+
+// ---------- заметки: текст и рисунок, хранятся отдельно от прогресса ----------
+const NKEY = 'du-igra-notes';
+const NOTE = (() => { try { return JSON.parse(localStorage.getItem(NKEY) || '{}') || {}; } catch (e) { return {}; } })();
+NOTE.mode = NOTE.mode || 'draw'; NOTE.col = NOTE.col || '#1d2b21'; NOTE.w = NOTE.w || 3;
+const noteSave = () => { try { localStorage.setItem(NKEY, JSON.stringify(NOTE)); } catch (e) { const t = document.getElementById('nmsg'); if (t) t.textContent = 'Не хватает места в памяти телефона — очисти рисунок.'; } };
+let NUNDO = [];
+function notesOpen() {
+  const sh = document.getElementById('sheet'), dr = NOTE.mode === 'draw';
+  const cols = [['#1d2b21', 'чёрный'], ['#2e6fd8', 'синий'], ['#d23b3b', 'красный'], ['#2b8a4a', 'зелёный']];
+  sh.innerHTML = `<div class="shh"><b>Заметки</b><button class="back" id="shx">Закрыть ✕</button></div>
+    <div class="subs"><button class="${dr ? '' : 'on'}" data-nm="text">Писать</button><button class="${dr ? 'on' : ''}" data-nm="draw">Рисовать</button></div>
+    ${dr ? `<div class="ntools">${cols.map(([c, n]) => `<button class="ncol ${NOTE.col === c && !NOTE.er ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join('')}
+      <button class="ntool ${NOTE.er ? 'on' : ''}" id="ner">Ластик</button>
+      <button class="ntool" id="nw">${NOTE.w <= 2 ? 'Тонко' : NOTE.w <= 4 ? 'Средне' : 'Толсто'}</button></div>
+      <canvas id="ncv" class="ncv"></canvas>
+      <div class="ntools"><button class="ntool" id="nun">↶ Отменить</button><button class="ntool" id="ncl">Очистить лист</button></div>`
+    : `<textarea id="ntx" class="ntx" placeholder="Пиши здесь: формулы, что спросить, что повторить перед зачётом…">${(NOTE.txt || '').replace(/</g, '&lt;')}</textarea>`}
+    <p class="foot" id="nmsg" style="text-align:left">Всё сохраняется само, в этом телефоне.</p>`;
+  sh.classList.add('open'); document.getElementById('shade').hidden = false;
+  document.getElementById('shx').onclick = cheatClose;
+  sh.querySelectorAll('[data-nm]').forEach((b) => b.onclick = () => { NOTE.mode = b.dataset.nm; noteSave(); notesOpen(); });
+  if (!dr) { const t = document.getElementById('ntx'); t.oninput = () => { NOTE.txt = t.value; noteSave(); }; return; }
+  const cv = document.getElementById('ncv'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = Math.round(W * 1.3);
+  cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const bg = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore();
+    ctx.strokeStyle = 'rgba(90,140,200,.18)'; ctx.lineWidth = 1; for (let y = 20; y < H; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } for (let x = 20; x < W; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } };
+  const load = (url, cb) => { const im = new Image(); im.onload = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(im, 0, 0, cv.width, cv.height); ctx.restore(); if (cb) cb(); }; im.src = url; };
+  bg(); if (NOTE.img) load(NOTE.img);
+  const store = () => { try { NOTE.img = cv.toDataURL('image/png'); noteSave(); } catch (e) {} };
+  let drawing = false, last = null;
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.onpointerdown = (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing = true; last = pt(e); NUNDO.push(cv.toDataURL('image/png')); if (NUNDO.length > 15) NUNDO.shift();
+    ctx.strokeStyle = NOTE.er ? '#fffdf6' : NOTE.col; ctx.lineWidth = NOTE.er ? 18 : NOTE.w * (e.pointerType === 'pen' && e.pressure ? 0.6 + e.pressure : 1);
+    ctx.beginPath(); ctx.arc(last[0], last[1], ctx.lineWidth / 2, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); };
+  cv.onpointermove = (e) => { if (!drawing) return; e.preventDefault(); const p = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; };
+  cv.onpointerup = cv.onpointercancel = () => { if (!drawing) return; drawing = false; store(); };
+  sh.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { NOTE.col = b.dataset.c; NOTE.er = false; noteSave(); notesOpen(); });
+  document.getElementById('ner').onclick = () => { NOTE.er = !NOTE.er; noteSave(); notesOpen(); };
+  document.getElementById('nw').onclick = () => { NOTE.w = NOTE.w <= 2 ? 3.5 : NOTE.w <= 4 ? 6 : 2; noteSave(); notesOpen(); };
+  document.getElementById('nun').onclick = () => { const u = NUNDO.pop(); if (!u) return; bg(); load(u, store); };
+  document.getElementById('ncl').onclick = () => { if (!confirm('Очистить весь лист?')) return; NUNDO.push(cv.toDataURL('image/png')); bg(); store(); };
+}
+
 document.getElementById('calcb').onclick = calcOpen;
+document.getElementById('noteb').onclick = notesOpen;
 document.getElementById('shade').onclick = cheatClose;
 subInit();
 start();
