@@ -284,6 +284,7 @@ h1 { font-size: 1.5rem; }
 .ztw:has(.lap) { margin-inline: -11px; } .zt.lap { font-size: 0.655rem; font-variant-numeric: tabular-nums; table-layout: fixed; } .zt.lap td, .zt.lap th { padding: 4px 0; text-align: center; } .zt.lap tr > :first-child { position: sticky; left: 0; background: var(--paper); }
 .eq p { margin: 6px 0 0; } .eq .zt { width: auto; margin: 8px 0; font-size: 0.95rem; } .eq .zt td, .eq .zt th { padding: 6px 10px; text-align: center; }
 .zq .zt { width: auto; } .card .eq { line-height: 1.5; }
+.hint .ztw { margin-inline: -8px; } .hint .zt { font-size: 0.8rem; } .hint .zt td, .hint .zt th { padding: 4px; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .plain-eq { font-size: 1.05rem; }
 </style>
 </head>
@@ -297,7 +298,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-131625';
+const APP_VERSION = '2026-12-20-132229';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -308,7 +309,7 @@ const APP_VERSION = '2026-12-20-131625';
 
 // ---------- математика ----------
 const KMAC = { '\\tg': '\\operatorname{tg}', '\\ctg': '\\operatorname{ctg}', '\\arctg': '\\operatorname{arctg}' };
-const texLen = (t) => t.replace(/\\(;|,|!|\s)/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}\\\s^_&]/g, '').length;
+const texLen = (t) => t.replace(/\\(exp|sin|cos|ctg|tg|ln|arc[a-z]+)(?![a-z])/g, '$1').replace(/\\(;|,|!|\s)/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}\\\s^_&]/g, '').length;
 // длинную формулу режем на куски по «=», «,» (а если и так длинно — по «+» и «−»), чтобы на телефоне она переносилась, а не вылезала
 // deep — последний проход: режем и внутри обычных скобок, например в exp{…}
 function cutTex(t, re, deep) {
@@ -324,15 +325,17 @@ function cutTex(t, re, deep) {
   }
   if (d || env) return [t]; out.push(t.slice(from)); return out.filter((x) => x.trim());
 }
-function splitTex(t) {
-  const step = (arr, n, re, deep) => arr.flatMap((p) => texLen(p) <= n ? [p] : cutTex(p, re, deep));
-  return step(step(step(step([t], 13, /^(,(?:\\;|\\,|\s)+)/), 20, /^ (?:=|\\approx|\\le|\\ge|\\ne|<|>) /), 24, /^ [+-] /), 27, /^ [+-] /, true);
+// k < 1 — для таблиц: столбцы узкие, режем мельче
+function splitTex(t, k = 1) {
+  const step = (arr, n, re, deep) => arr.flatMap((p) => texLen(p) <= n * k ? [p] : cutTex(p, re, deep));
+  return step(step(step(step([t], 13, /^(,(?:\\;|\\,|\s)+)/), 14, /^ (?:=|\\approx|\\le|\\ge|\\ne|<|>) /), 16, /^ [+-] /), 18, /^ [+-] /, true);
 }
 // минус после «=», «(» и запятой — это знак числа, а не вычитание: без лишних пробелов
 const K = (t) => { try { return katex.renderToString(t, { output: 'mathml', throwOnError: false, macros: { ...KMAC } }).replace(/(<mo[^>]*>(?:[=≈≤≥≠(\[,;⋅<>{]|&lt;|&gt;)<\/mo>(?:<mspace[^>]*>(?:<\/mspace>)?)*)<mo>−<\/mo>/g, '$1<mo form="prefix" lspace="0em" rspace="0em">−</mo>'); } catch (e) { return t; } };
 function M(s) {
+  const k = /^\s*<table/.test(s) ? 0.5 : 1;
   return String(s).replace(/\$([^$]+)\$([,.;:!?»)]*)/g, (_, t, p) => {
-    const a = splitTex(t).map((x, i) => K((i && /^ (?:[=+<>-]|\\approx|\\le|\\ge|\\ne)/.test(x) ? '{}' : '') + x));
+    const a = splitTex(t, k).map((x, i) => K((i && /^ (?:[=+<>-]|\\approx|\\le|\\ge|\\ne)/.test(x) ? '{}' : '') + x));
     const last = a.pop(); return a.map((x) => x + '\u200B').join('') + (p ? `<span class="nb">${last}${p}</span>` : last);
   });
 }
@@ -623,7 +626,7 @@ for (const k in BTOP) BANK[k].forEach((b, i) => { b[4] = typeof BTOP[k] === 'str
 const TTOP = { dn: 'pon', noy: 'pon', nox: 'pon', lodu: 'char', sys0: 'sys', sys1: 'sysn' };
 
 const PON_TABLE = String.raw`<table class="zt"><tr><th>Что в уравнении</th><th>Замена</th></tr><tr><td>только $y^{(n)}$ и $x$</td><td>замена не нужна — интегрировать $n$ раз</td></tr><tr><td>есть $x$, нет $y$</td><td>$y' = p(x)$, $y'' = p'$</td></tr><tr><td>есть $y$, нет $x$</td><td>$y' = p(y)$, $y'' = p\frac{dp}{dy}$</td></tr><tr><td>нет ни $x$, ни $y$</td><td>подходят обе, удобнее $y' = p(x)$</td></tr><tr><td>есть и $x$, и $y$</td><td>эти замены не помогают; линейное с числами → характеристическое</td></tr></table>`;
-const CHAR_TABLE = String.raw`<table class="zt"><tr><th>Дискриминант</th><th>Корни</th><th>Общее решение $y_{\text{о.о.}}$</th></tr><tr><td>$D > 0$</td><td>два разных: $k_1 \ne k_2$</td><td>$C_1e^{k_1x} + C_2e^{k_2x}$</td></tr><tr><td>$D = 0$</td><td>один двойной: $k = -\frac b{2a}$</td><td>$(C_1 + C_2x)e^{kx}$</td></tr><tr><td>$D < 0$</td><td>комплексные: $k = \alpha \pm i\beta$</td><td>$e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$</td></tr></table>`;
+const CHAR_TABLE = String.raw`<table class="zt"><tr><th>Корни</th><th>Общее решение $y_{\text{о.о.}}$</th></tr><tr><td>$D > 0$, два разных: $k_1 \ne k_2$</td><td>$C_1e^{k_1x} + C_2e^{k_2x}$</td></tr><tr><td>$D = 0$, один двойной: $k = -\frac b{2a}$</td><td>$(C_1 + C_2x)e^{kx}$</td></tr><tr><td>$D < 0$, комплексные: $k = \alpha \pm i\beta$</td><td>$e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$</td></tr></table>`;
 const POD_TABLE = String.raw`<table class="zt"><tr><th>Правая часть $f(x)$</th><th>$\chi$</th><th>Проект $y_{\text{ч}}$ (если $\chi$ не корень)</th></tr><tr><td>число: $3$</td><td>$0$</td><td>$A$</td></tr><tr><td>многочлен 1-й степени: $3x + 1$</td><td>$0$</td><td>$Ax + B$</td></tr><tr><td>многочлен 2-й степени: $x^2$</td><td>$0$</td><td>$Ax^2 + Bx + C$</td></tr><tr><td>экспонента: $e^{4x}$</td><td>$4$</td><td>$Ae^{4x}$</td></tr><tr><td>$xe^{4x}$</td><td>$4$</td><td>$(Ax + B)e^{4x}$</td></tr><tr><td>$\sin 2x$ или $\cos 2x$</td><td>$2i$</td><td>$A\cos 2x + B\sin 2x$</td></tr><tr><td>$e^x\sin 2x$</td><td>$1 + 2i$</td><td>$e^x(A\cos 2x + B\sin 2x)$</td></tr><tr><td>$x\cos x$</td><td>$i$</td><td>$(Ax + B)\cos x + (Cx + D)\sin x$</td></tr></table>`;
 const ROOT_TABLE = String.raw`<table class="zt"><tr><th>Корни характеристического уравнения</th><th>$r$</th><th>Проект для $f = e^{3x}$ ($\chi = 3$)</th></tr><tr><td>$k_1 = 1$, $k_2 = 2$ — тройки среди корней нет</td><td>$0$</td><td>$Ae^{3x}$</td></tr><tr><td>$k_1 = 3$, $k_2 = 2$ — тройка один раз</td><td>$1$</td><td>$x\cdot Ae^{3x}$</td></tr><tr><td>$k_1 = k_2 = 3$ — тройка два раза</td><td>$2$</td><td>$x^2\cdot Ae^{3x}$</td></tr></table>`;
 const MUL_TABLE = String.raw`<table class="zt"><tr><th>Слагаемое справа</th><th>$\chi$</th></tr><tr><td>число, многочлен ($5$, $3x + 1$, $x^2$)</td><td>$0$</td></tr><tr><td>$e^{ax}$, $P(x)e^{ax}$</td><td>$a$</td></tr><tr><td>$\sin\beta x$, $\cos\beta x$</td><td>$\beta i$</td></tr><tr><td>$e^{ax}\sin\beta x$, $e^{ax}\cos\beta x$</td><td>$a + \beta i$</td></tr></table>`;
@@ -1616,7 +1619,7 @@ function play(L, st) {
     if (kind === 'num') {
       const inp = document.getElementById('numin'); const go = () => {
         const v = parseNum(inp.value); if (!isFinite(v)) { document.getElementById('numerr').textContent = 'Введи число, например 3, -2 или 1/5.'; return; }
-        inp.disabled = true; document.getElementById('numok').disabled = true; const ok = Math.abs(v - q.ans) <= (q.eps || 1e-9);
+        inp.disabled = true; document.getElementById('numok').disabled = true; const ok = Math.abs(v - q.ans) <= (q.eps || (Math.abs(q.ans * 100 - Math.round(q.ans * 100)) < 1e-6 ? 1e-9 : 0.0051));
         inp.classList.add(ok ? 'ok' : 'no'); resolve(q, ok, { my: '$' + inp.value.trim().replace(/[.,]/g, '{,}') + '$', right: '$' + q.ansTex + '$' });
       };
       document.getElementById('numok').onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
@@ -2626,10 +2629,15 @@ Object.assign(TOPICS, {
     s: [R`**Правило суммы:** выбрать $A$ **или** $B$ — складываем: $m_1 + m_2$. Староста из 20 юношей или 12 девушек: $20 + 12 = 32$ способа.`,
         R`**Правило произведения:** выбрать $A$ **и** $B$ — умножаем: $m_1\cdot m_2$. Три дороги, потом две: $3\cdot2 = 6$ путей.`,
         R`Дальше два вопроса. **1. Важен ли порядок? 2. Могут ли элементы повторяться?**`,
-        tvTab(['', 'Без повторений', 'С повторениями'], [
-          [R`**Перестановки**: порядок важен, берём все`.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), R`$P_n = n!$`, R`$\widetilde P_{m_1, m_2, \ldots} = \frac{(m_1 + m_2 + \ldots)!}{m_1!\,m_2!\ldots}$`],
-          [R`<b>Размещения</b>: порядок важен, берём $m$ из $n$`, R`$A_n^m = \frac{n!}{(n - m)!}$`, R`$\widetilde A_n^m = n^m$`],
-          [R`<b>Сочетания</b>: порядок не важен`, R`$C_n^m = \frac{n!}{m!(n - m)!}$`, R`$\widetilde C_n^m = \frac{(n + m - 1)!}{(n - 1)!\,m!}$`]]),
+        tvTab(['Что выбираем', 'Формула'], [
+          [R`<b>Перестановки</b>: порядок важен, берём все`, R`$P_n = n!$`],
+          [R`<b>Размещения</b>: порядок важен, берём $m$ из $n$`, R`$A_n^m = \frac{n!}{(n - m)!}$`],
+          [R`<b>Сочетания</b>: порядок не важен, берём $m$ из $n$`, R`$C_n^m = \frac{n!}{m!(n - m)!}$`]]),
+        R`То же самое, но элементы **могут повторяться** (над буквой пишут волну):`,
+        tvTab(['Что выбираем', 'Формула'], [
+          [R`<b>Перестановки</b>: $m_1$ штук первого вида, $m_2$ второго и так далее, всего $n$`, R`$\widetilde P = \frac{n!}{m_1!\,m_2!\ldots}$`],
+          [R`<b>Размещения</b>: каждый раз снова выбираем из всех $n$`, R`$\widetilde A_n^m = n^m$`],
+          [R`<b>Сочетания</b>: порядок не важен`, R`$\widetilde C_n^m = C_{n + m - 1}^m$`]]),
         R`**Факториал:** $n! = 1\cdot2\cdot3\ldots n$, и $0! = 1$. Поэтому $C_n^0 = 1$ и $C_n^n = 1$, $C_n^1 = n$.`,
         R`**Как быстро считать $C_n^m$:** сверху $m$ множителей вниз от $n$, снизу $m!$. $C_9^3 = \frac{9\cdot8\cdot7}{1\cdot2\cdot3} = 84$. И $C_n^m = C_n^{n - m}$: $C_{10}^8 = C_{10}^2 = 45$.`],
     ex: R`Семинар 1: сколько разных слов из букв слова КОЛОКОЛ? Букв 7: К — 2, О — 3, Л — 2. Перестановки с повторениями: $\frac{7!}{2!\cdot3!\cdot2!} = \frac{5040}{24} = 210$.`,
@@ -2694,12 +2702,12 @@ Object.assign(TOPICS, {
     ex: R`Семинар 6: $x = 1, 2, 3$, $p = 0{,}2;\,0{,}3;\,0{,}5$. $M = 1\cdot0{,}2 + 2\cdot0{,}3 + 3\cdot0{,}5 = 2{,}3$. $M[X^2] = 0{,}2 + 1{,}2 + 4{,}5 = 5{,}9$. $D = 5{,}9 - 2{,}3^2 = 5{,}9 - 5{,}29 = 0{,}61$.`,
     trap: R`Написать $D = M[X^2] - M[X]$ без квадрата. Второе слагаемое — **квадрат** матожидания. Дисперсия не бывает отрицательной.` },
   tv_zak: { t: 'Законы: биномиальный, геометрический, Пуассона',
-    s: [tvTab(['Закон', 'Что считает', 'Вероятность', '$M$', '$D$'], [
-          ['Бернулли $Bi(1; p)$', 'успех (1) или нет (0)', '$P(1) = p$', '$p$', '$pq$'],
-          ['Биномиальный $Bi(n; p)$', 'число успехов в $n$ опытах', '$C_n^kp^kq^{n-k}$', '$np$', '$npq$'],
-          ['Геометрический $G(p)$', 'номер опыта с первым успехом', '$q^{k-1}p$', '$\\frac1p$', '$\\frac q{p^2}$'],
-          ['Пуассона $\\Pi(\\lambda)$', 'число событий в потоке', '$\\frac{\\lambda^k}{k!}e^{-\\lambda}$', '$\\lambda$', '$\\lambda$'],
-          ['Равномерный', '$n$ равновероятных значений', '$\\frac1n$', '$\\frac{x_1 + \\ldots + x_n}n$', '$M[X^2] - M^2$']]),
+    s: [tvTab(['Закон и что он считает', 'Формулы'], [
+          ['<b>Бернулли</b> $Bi(1; p)$: один опыт, успех (1) или нет (0)', '$P(1) = p$<br>$M = p$<br>$D = pq$'],
+          ['<b>Биноми&shy;альный</b> $Bi(n; p)$: число успехов в $n$ опытах', '$P(k) = C_n^kp^kq^{n-k}$<br>$M = np$<br>$D = npq$'],
+          ['<b>Геомет&shy;рический</b> $G(p)$: номер опыта с первым успехом', '$P(k) = q^{k-1}p$<br>$M = \\frac1p$<br>$D = \\frac q{p^2}$'],
+          ['<b>Пуассона</b> $\\Pi(\\lambda)$: число событий в потоке', '$P(k) = \\frac{\\lambda^k}{k!}e^{-\\lambda}$<br>$M = \\lambda$<br>$D = \\lambda$'],
+          ['<b>Равно&shy;мерный</b>: $n$ значений, все одинаково вероятны', '$P = \\frac1n$<br>$M$ — обычное среднее<br>$D = M[X^2] - M^2$']]),
         R`**Как узнать закон.** Задано число опытов $n$ и спрашивают, сколько успехов — биномиальный. Опыты идут **до первого успеха** — геометрический. Поток событий за время, есть только среднее — Пуассона.`,
         R`**Откуда $D = pq$ у Бернулли:** $M[X^2] = 1^2\cdot p + 0^2\cdot q = p$, $D = p - p^2 = p(1 - p) = pq$.`,
         R`**Геометрический** начинается с $k = 1$: первый успех не может быть в нулевом опыте. $P(1) = p$, $P(2) = qp$, $P(3) = q^2p$.`,
@@ -3004,20 +3012,20 @@ const TVORD = [
 const tvordQ = (o) => ({ ...ordQ(o), tv: 1, k: 'tvord|' + o[0] });
 
 const TVBUG = [
-  [R`P(X \le 2),\quad X \sim N(1; 4)`, [R`$m = 1$, $\sigma = 4$`, R`$P(X \le 2) = \frac12 + \Phi_0\left(\frac{2 - m}\sigma\right)$`, R`Подставить и взять $\Phi_0$ из таблицы`], 0, R`4 — это дисперсия $\sigma^2$, значит $\sigma = 2$. Тогда $\frac12 + \Phi_0(0{,}5) = 0{,}6915$.`, 'tv_norm'],
-  [R`X:\ 1, 2, 3;\quad p:\ 0{,}2;\ 0{,}3;\ 0{,}5`, [R`$M[X] = 0{,}2 + 0{,}6 + 1{,}5 = 2{,}3$`, R`$M[X^2] = 0{,}2 + 1{,}2 + 4{,}5 = 5{,}9$`, R`$D[X] = 5{,}9 - 2{,}3 = 3{,}6$`], 2, R`Вычитать нужно **квадрат** матожидания: $5{,}9 - 2{,}3^2 = 5{,}9 - 5{,}29 = 0{,}61$.`, 'tv_dsv'],
-  [R`P(X \in [0{,}9;\,4{,}47]),\quad X \sim R(0; 3)`, [R`$f(x) = \frac13$ на $(0; 3)$`, R`$P = \int_{0{,}9}^{4{,}47}\frac13dx$`, R`$P = \frac{3{,}57}3 = 1{,}19$`], 1, R`Плотность равна $\frac13$ только до $x = 3$, дальше ноль. Верхний предел — 3: $P = \frac{2{,}1}3 = 0{,}7$. Ответ больше 1 должен был насторожить.`, 'tv_rav'],
-  [R`f(x) = 1 + x \text{ на } [-1; 0]. \text{ Найти } F(x) \text{ на этом отрезке}`, [R`$F(x) = \int_{-1}^x(1 + t)\,dt$`, R`$= \left(t + \frac{t^2}2\right)\Big|_{-1}^x$`, R`$= x + \frac{x^2}2 - \left(-1 + \frac12\right)$`, R`$= \frac{x^2 + 2x - 1}2$`], 3, R`$-\left(-\frac12\right) = +\frac12$, поэтому $F(x) = \frac{x^2 + 2x + 1}2 = \frac{(x + 1)^2}2$. Проверка: $F(-1)$ должно быть 0. Так же ошиблись в тетради на семинаре.`, 'tv_nsv'],
-  [R`D[2X - Y],\quad D[X] = 3,\ D[Y] = 2,\ cov = 1`, [R`$D[2X] = 4\cdot3 = 12$`, R`$D[-Y] = -2$`, R`$2\cdot2\cdot(-1)\cdot cov = -4$`], 1, R`Коэффициент возводится в квадрат: $(-1)^2\cdot2 = +2$. Итого $12 + 2 - 4 = 10$.`, 'tv_cov'],
-  [R`\text{5 выстрелов, } p = 0{,}7.\ \text{Ровно 2 попадания}`, [R`$n = 5$, $k = 2$, $p = 0{,}7$, $q = 0{,}3$`, R`$C_5^2 = 10$`, R`$P = 10\cdot0{,}7^3\cdot0{,}3^2$`], 2, R`Степени перепутаны: попаданий 2, промахов 3. $P = 10\cdot0{,}7^2\cdot0{,}3^3 = 0{,}1323$.`, 'tv_bern'],
-  [R`\text{В билете 8 вопросов из 90, выучено 40. } P(\text{невыученных ровно 1})`, [R`Невыученных: $90 - 40 = 50$`, R`Всего билетов: $C_{90}^8$`, R`Благоприятных: $C_{50}^1 + C_{40}^7$`], 2, R`Выбрать один невыученный **и** семь выученных — умножаем: $C_{50}^1\cdot C_{40}^7$.`, 'tv_klass'],
-  [R`\text{Хотя бы одно попадание двух стрелков: } p_1 = 0{,}8,\ p_2 = 0{,}6`, [R`$q_1 = 0{,}2$, $q_2 = 0{,}4$`, R`$P(\text{оба мимо}) = 0{,}2 + 0{,}4 = 0{,}6$`, R`$P = 1 - P(\text{оба мимо})$`], 1, R`«Оба» — это «и»: умножаем $0{,}2\cdot0{,}4 = 0{,}08$. Ответ $0{,}92$.`, 'tv_usl'],
-  [R`\ln L = \ln C_n^k + k\ln p + (n - k)\ln(1 - p)`, [R`$(k\ln p)' = \frac kp$`, R`$((n - k)\ln(1 - p))' = \frac{n - k}{1 - p}$`, R`Приравнять сумму к нулю`], 1, R`Производная внутренней функции $(1 - p)' = -1$, поэтому $-\frac{n - k}{1 - p}$. Тогда $\frac kp = \frac{n-k}{1-p}$ и $\hat p = \frac kn$.`, 'tv_och'],
-  [R`\gamma = 0{,}95,\ \sigma = 3,\ n = 36`, [R`$\Phi_0(t) = 0{,}475$, $t = 1{,}96$`, R`$\delta = \frac{1{,}96\cdot3}{36}$`, R`Интервал: $\overline x \pm \delta$`], 1, R`Делим на $\sqrt n = 6$: $\delta = \frac{1{,}96\cdot3}6 = 0{,}98$.`, 'tv_int'],
-  [R`\text{Игроку сдали 13 карт из 52. } P(\text{3 короля, 2 туза и любые другие})`, [R`Всего: $C_{52}^{13}$`, R`Короли и тузы: $C_4^3\cdot C_4^2$`, R`Остальные карты: $C_{44}^1$`], 2, R`Королей и тузов взяли 5, остаётся $13 - 5 = 8$ карт из 44: $C_{44}^8$. В тетради с семинара 2 та же описка, на семинаре 3 уже верно.`, 'tv_klass'],
-  [R`X \sim G(p),\ p = 0{,}25`, [R`$P(X = k) = q^{k - 1}p$`, R`$M[X] = \frac qp = 3$`, R`$D[X] = \frac q{p^2} = 12$`], 1, R`$M[X] = \frac1p = 4$. Записанное в тетради $\frac qp$ не подходит, когда счёт идёт с первого опыта.`, 'tv_zak']
+  [R`$X \sim N(1;\,4)$. Найти $P(X \le 2)$`, [R`$m = 1$, $\sigma = 4$`, R`$P(X \le 2) = \frac12 + \Phi_0\left(\frac{2 - m}\sigma\right)$`, R`Подставить и взять $\Phi_0$ из таблицы`], 0, R`4 — это дисперсия $\sigma^2$, значит $\sigma = 2$. Тогда $\frac12 + \Phi_0(0{,}5) = 0{,}6915$.`, 'tv_norm'],
+  [R`$X$ принимает значения 1, 2, 3 с вероятностями $0{,}2$; $0{,}3$; $0{,}5$. Найти $D[X]$`, [R`$M[X] = 0{,}2 + 0{,}6 + 1{,}5 = 2{,}3$`, R`$M[X^2] = 0{,}2 + 1{,}2 + 4{,}5 = 5{,}9$`, R`$D[X] = 5{,}9 - 2{,}3 = 3{,}6$`], 2, R`Вычитать нужно **квадрат** матожидания: $5{,}9 - 2{,}3^2 = 5{,}9 - 5{,}29 = 0{,}61$.`, 'tv_dsv'],
+  [R`$X \sim R(0;\,3)$. Найти $P(0{,}9 \le X \le 4{,}47)$`, [R`$f(x) = \frac13$ на $(0; 3)$`, R`$P = \int_{0{,}9}^{4{,}47}\frac13dx$`, R`$P = \frac{3{,}57}3 = 1{,}19$`], 1, R`Плотность равна $\frac13$ только до $x = 3$, дальше ноль. Верхний предел — 3: $P = \frac{2{,}1}3 = 0{,}7$. Ответ больше 1 должен был насторожить.`, 'tv_rav'],
+  [R`$f(x) = 1 + x$ на $[-1;\,0]$. Найти $F(x)$ на этом отрезке`, [R`$F(x) = \int_{-1}^x(1 + t)\,dt$`, R`$= \left(t + \frac{t^2}2\right)\Big|_{-1}^x$`, R`$= x + \frac{x^2}2 - \left(-1 + \frac12\right)$`, R`$= \frac{x^2 + 2x - 1}2$`], 3, R`$-\left(-\frac12\right) = +\frac12$, поэтому $F(x) = \frac{x^2 + 2x + 1}2 = \frac{(x + 1)^2}2$. Проверка: $F(-1)$ должно быть 0. Так же ошиблись в тетради на семинаре.`, 'tv_nsv'],
+  [R`$D[X] = 3$, $D[Y] = 2$, $cov[X, Y] = 1$. Найти $D[2X - Y]$`, [R`$D[2X] = 4\cdot3 = 12$`, R`$D[-Y] = -2$`, R`$2\cdot2\cdot(-1)\cdot cov = -4$`], 1, R`Коэффициент возводится в квадрат: $(-1)^2\cdot2 = +2$. Итого $12 + 2 - 4 = 10$.`, 'tv_cov'],
+  [R`5 выстрелов, вероятность попадания $p = 0{,}7$. Найти вероятность ровно 2 попаданий`, [R`$n = 5$, $k = 2$, $p = 0{,}7$, $q = 0{,}3$`, R`$C_5^2 = 10$`, R`$P = 10\cdot0{,}7^3\cdot0{,}3^2$`], 2, R`Степени перепутаны: попаданий 2, промахов 3. $P = 10\cdot0{,}7^2\cdot0{,}3^3 = 0{,}1323$.`, 'tv_bern'],
+  [R`В билете 8 вопросов из 90, выучено 40. Найти вероятность, что в билете ровно 1 невыученный`, [R`Невыученных: $90 - 40 = 50$`, R`Всего билетов: $C_{90}^8$`, R`Благоприятных: $C_{50}^1 + C_{40}^7$`], 2, R`Выбрать один невыученный **и** семь выученных — умножаем: $C_{50}^1\cdot C_{40}^7$.`, 'tv_klass'],
+  [R`Стреляют два стрелка: $p_1 = 0{,}8$, $p_2 = 0{,}6$. Найти вероятность хотя бы одного попадания`, [R`$q_1 = 0{,}2$, $q_2 = 0{,}4$`, R`$P(\text{оба мимо}) = 0{,}2 + 0{,}4 = 0{,}6$`, R`$P = 1 - P(\text{оба мимо})$`], 1, R`«Оба» — это «и»: умножаем $0{,}2\cdot0{,}4 = 0{,}08$. Ответ $0{,}92$.`, 'tv_usl'],
+  [R`Ищем $p$, при котором $\ln L$ наибольший: $\ln L = \ln C_n^k + k\ln p + (n - k)\ln(1 - p)$`, [R`$(k\ln p)' = \frac kp$`, R`$((n - k)\ln(1 - p))' = \frac{n - k}{1 - p}$`, R`Приравнять сумму к нулю`], 1, R`Производная внутренней функции $(1 - p)' = -1$, поэтому $-\frac{n - k}{1 - p}$. Тогда $\frac kp = \frac{n-k}{1-p}$ и $\hat p = \frac kn$.`, 'tv_och'],
+  [R`Доверительный интервал для $m$: $\gamma = 0{,}95$, $\sigma = 3$, $n = 36$`, [R`$\Phi_0(t) = 0{,}475$, $t = 1{,}96$`, R`$\delta = \frac{1{,}96\cdot3}{36}$`, R`Интервал: $\overline x \pm \delta$`], 1, R`Делим на $\sqrt n = 6$: $\delta = \frac{1{,}96\cdot3}6 = 0{,}98$.`, 'tv_int'],
+  [R`Игроку сдали 13 карт из 52. Найти вероятность, что среди них 3 короля, 2 туза и любые другие карты`, [R`Всего: $C_{52}^{13}$`, R`Короли и тузы: $C_4^3\cdot C_4^2$`, R`Остальные карты: $C_{44}^1$`], 2, R`Королей и тузов взяли 5, остаётся $13 - 5 = 8$ карт из 44: $C_{44}^8$. В тетради с семинара 2 та же описка, на семинаре 3 уже верно.`, 'tv_klass'],
+  [R`$X \sim G(p)$, $p = 0{,}25$. Найти $M[X]$ и $D[X]$`, [R`$P(X = k) = q^{k - 1}p$`, R`$M[X] = \frac qp = 3$`, R`$D[X] = \frac q{p^2} = 12$`], 1, R`$M[X] = \frac1p = 4$. Записанное в тетради $\frac qp$ не подходит, когда счёт идёт с первого опыта.`, 'tv_zak']
 ];
-const tvbugQ = (b) => ({ ...bugQ(b), topic: b[4], tv: 1, k: 'tvbug|' + b[0] });
+const tvbugQ = (b) => ({ ...bugQ(b), plain: 1, topic: b[4], tv: 1, k: 'tvbug|' + b[0] });
 
 // ---------- какую формулу выбрать ----------
 const TVW_T = { urn: 'Схема урн: сочетания', bern: 'Формула Бернулли', puas: R`Пуассон, $\lambda = np$`, poln: 'Формула полной вероятности', bay: 'Формула Байеса', geo: 'Геометрическая вероятность', umn: 'Умножение вероятностей', perv: R`Геометрическое $G(p)$: до первого успеха`, norm: R`Нормальное: $\Phi_0$`, ml: 'Муавр — Лаплас', rav: R`Равномерное $R(a; b)$`, exp: R`Показательное $E(\lambda)$`, cheb: 'Неравенство Чебышёва', potok: R`Поток: $\Pi(\lambda)$` };
