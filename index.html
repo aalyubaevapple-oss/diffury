@@ -338,7 +338,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-170440';
+const APP_VERSION = '2026-12-20-175635';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4436,6 +4436,82 @@ TOPICS.tv_bayes.s.push(
   R`**Конец ветки** = произведение чисел по пути: $P(H_i)\cdot P(A/H_i)$. **Полная вероятность** $P(A)$ — сумма концов, где случилось $A$. **Байес** $P(H_k/A)$ — конец ветки $H_k \to A$ делим на эту сумму.`,
   R`**Пример.** Станки: доли $0{,}7$ и $0{,}3$, годная у первого $0{,}9$, у второго $0{,}6$. Концы «годная»: $0{,}7\cdot0{,}9 = 0{,}63$ и $0{,}3\cdot0{,}6 = 0{,}18$. $P(\text{годная}) = 0{,}63 + 0{,}18 = 0{,}81$. Если деталь годная, то от первого станка: $\frac{0{,}63}{0{,}81} \approx 0{,}778$.`);
 
+
+// ---------- задачи как в билетах зачёта (билеты 2 и 5) ----------
+const tsg = (x) => (x < 0 ? '+ ' + Fx(-x) : '- ' + Fx(x));          // (x − a): x − 2, x + 3
+const TB = {
+  dsvM: () => { let xs, ps; do { xs = [ri(-4, -1), ri(1, 3), ri(4, 6)]; ps = [pick([0.1, 0.2, 0.3, 0.4, 0.5]), pick([0.1, 0.2, 0.3, 0.4])]; } while (ps[0] + ps[1] >= 0.95); const p3 = r2(1 - ps[0] - ps[1]), M = r2(xs[0] * ps[0] + xs[1] * ps[1] + xs[2] * p3);
+    return semN('tv_dsv', R`Дискретная случайная величина задана таблицей: $\xi$: $${xs.join(';\\ ')}$; $p$: $${Fx(ps[0])};\ ${Fx(ps[1])};\ ?$. Найди её математическое ожидание.`, M, Fx(M), [
+      ['Сначала пропущенная вероятность: сумма ряда равна 1', R`p_3 = 1 - ${Fx(ps[0])} - ${Fx(ps[1])} = ${Fx(p3)}`], ['Матожидание', R`M = ${xs[0]}\cdot${Fx(ps[0])} + ${xs[1]}\cdot${Fx(ps[1])} + ${xs[2]}\cdot${Fx(p3)} = ${Fx(M)}`]]); },
+  dsvFull: () => { const k = pick([[0.1, 0.2, 0.3, 0.4, 0.5], [0.2, 0.4, 0.7, 0.8, 1], [1, 2, 3, 4, 5], [0.1, 0.3, 0.5, 0.7, 0.9]]), xs = k; let ps; do { ps = Array.from({ length: 5 }, () => pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3])); } while (Math.abs(ps.reduce((a, b) => a + b, 0) - 1) > 1e-9);
+    const miss = ri(0, 4), M = xs.reduce((s, x, i) => s + x * ps[i], 0), M2 = xs.reduce((s, x, i) => s + x * x * ps[i], 0), D = M2 - M * M, sg = Math.sqrt(D), what = pick(['p', 'M', 'D', 's', 'F']);
+    const x0i = ri(1, 4), Fv = r2(ps.slice(0, x0i).reduce((a, b) => a + b, 0)), x0 = r2((xs[x0i - 1] + xs[x0i]) / 2);
+    const tab = R`$\xi$: $${xs.map(Fx).join(';\\ ')}$; $P$: $${ps.map((p, i) => (i === miss ? '?' : Fx(p))).join(';\\ ')}$`;
+    const ask = { p: `Найди пропущенную вероятность $P_{${miss + 1}}$.`, M: 'Найди $M(\\xi)$.', D: 'Найди $D(\\xi)$.', s: 'Найди $\\sigma(\\xi)$.', F: `Найди значение функции распределения $F(${Fx(x0)})$.` }[what];
+    const ans = { p: ps[miss], M: r2(M), D: +D.toFixed(6), s: +sg.toFixed(6), F: Fv }[what];
+    const cum = []; let c = 0; for (let i = 0; i < 5; i++) { cum.push(r2(c)); c += ps[i]; }
+    const Ftex = R`F(x) = \begin{cases} 0, & x \le ${Fx(xs[0])}\\ ${xs.slice(1).map((x, i) => `${Fx(r2(cum[i + 1]))}, & ${Fx(xs[i])} < x \\le ${Fx(x)}`).join('\\\\ ')}\\ 1, & x > ${Fx(xs[4])}\end{cases}`;
+    return semN('tv_dsv', R`Случайная величина задана таблицей: ${tab}. ${ask}`, ans, Fx(+ans.toFixed(4)), [
+      ['Пропущенная вероятность: сумма ряда равна 1', R`P_{${miss + 1}} = 1 - (${ps.filter((_, i) => i !== miss).map(Fx).join(' + ')}) = ${Fx(ps[miss])}`],
+      ['Функция распределения $F(x) = P(\\xi < x)$ — накопленные суммы (ступеньки)', Ftex],
+      ['Матожидание', R`M = \sum x_ip_i = ${Fx(+M.toFixed(4))}`], ['$M(\\xi^2)$ и дисперсия', R`M(\xi^2) = ${Fx(+M2.toFixed(4))},\;\; D = M(\xi^2) - M^2 = ${Fx(+D.toFixed(4))}`],
+      ['Среднее квадратическое отклонение', R`\sigma = \sqrt D \approx ${Fx(+sg.toFixed(4))}`], ['Ответ', what === 'F' ? R`F(${Fx(x0)}) = P(\xi < ${Fx(x0)}) = ${Fx(Fv)}` : R`${{ p: 'P_{' + (miss + 1) + '}', M: 'M', D: 'D', s: '\\sigma' }[what]} \approx ${Fx(+ans.toFixed(4))}`]], { eps: what === 'D' || what === 's' ? 0.0015 : 0.0011 }); },
+  normInt: () => { const a = ri(-2, 5), s = pick([0.4, 0.5, 1, 2, 3]), w = pick(['ab', 'mod', 'gt']); let lo, hi, t, st, ans;
+    if (w === 'ab') { const z1 = pick([-2, -1.5, -1, -0.5, 0]), z2 = pick([0.5, 1, 1.5, 2]); lo = r2(a + z1 * s); hi = r2(a + z2 * s); ans = r2(ph4(z2) - (z1 < 0 ? -ph4(-z1) : ph4(z1)));
+      t = R`P\{${Fx(lo)} < \xi < ${Fx(hi)}\}`; st = [[R`Формула`, R`P = \Phi_0\left(\frac{${Fx(hi)} - ${tvSg(a)}}{${Fx(s)}}\right) - \Phi_0\left(\frac{${Fx(lo)} - ${tvSg(a)}}{${Fx(s)}}\right)`], ['Аргументы и таблица', R`\Phi_0(${Fx(z2)}) - \Phi_0(${Fx(z1)}) = ${Fx(ph4(z2))} ${z1 < 0 ? '+ ' + Fx(ph4(-z1)) : '- ' + Fx(ph4(z1))}`], ['Ответ', R`P = ${Fx(ans)}`]]; }
+    else if (w === 'mod') { const c = r2(a + pick([-0.5, 0.5, 1, -1, 0.25, 0.75, 0]) * s), d = r2(pick([0.2, 0.3, 0.5, 1]) * s); lo = r2(c - d); hi = r2(c + d); const z2 = r2((hi - a) / s), z1 = r2((lo - a) / s), f = (z) => (z < 0 ? -ph4(+(-z).toFixed(2)) : ph4(+z.toFixed(2))); ans = r2(f(z2) - f(z1));
+      t = R`P(|\xi - ${tvSg(c)}| < ${Fx(d)})`; st = [['Модуль раскрываем в интервал', R`${Fx(lo)} < \xi < ${Fx(hi)}`], ['Формула', R`P = \Phi_0\left(\frac{${Fx(hi)} - ${tvSg(a)}}{${Fx(s)}}\right) - \Phi_0\left(\frac{${Fx(lo)} - ${tvSg(a)}}{${Fx(s)}}\right) = \Phi_0(${Fx(+z2.toFixed(2))}) - \Phi_0(${Fx(+z1.toFixed(2))})`], ['По таблице ($\\Phi_0$ нечётная)', R`${Fx(f(z2))} - (${Fx(f(z1))})`], ['Ответ', R`P = ${Fx(ans)}`]]; }
+    else { const c = r2(a + pick([0, 0.5, 1, -0.5, -1, 1.5]) * s), z = r2((c - a) / s), f = z < 0 ? -ph4(-z) : ph4(z); ans = r2(0.5 - f);
+      t = R`P(\xi > ${Fx(c)})`; st = [['Формула', R`P(\xi > c) = \frac12 - \Phi_0\left(\frac{c - a}\sigma\right)`], ['Аргумент', R`\frac{${Fx(c)} - ${tvSg(a)}}{${Fx(s)}} = ${Fx(z)}`], ['Ответ', R`P = 0{,}5 - (${Fx(f)}) = ${Fx(ans)}`]]; }
+    return semN('tv_norm', R`Случайная величина $\xi$ имеет нормальное распределение с параметрами $a = ${a}$; $\sigma = ${Fx(s)}$. Найди $${t}$.`, ans, Fx(ans), st, { eps: 0.002 }); },
+  normDens: () => { const s = ri(2, 9), a = ri(-5, 6), w = pick(['M', 's', 'D']), ans = { M: a, s, D: s * s }[w];
+    return semN('tv_norm', R`Плотность случайной величины: $\varphi(x) = \frac1{${s}\sqrt{2\pi}}\cdot e^{-\frac{(x ${tsg(a)})^2}{${2 * s * s}}}$. Чему равно её ${{ M: 'математическое ожидание', s: 'среднее квадратическое отклонение', D: 'дисперсия' }[w]}?`, ans, String(ans), [
+      ['Сравниваем с формулой нормального закона', R`\varphi(x) = \frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x - a)^2}{2\sigma^2}}`], ['Перед корнем — $\\sigma$', R`\sigma = ${s}`], ['Проверка по знаменателю степени', R`2\sigma^2 = 2\cdot${s * s} = ${2 * s * s}`],
+      ['Ответ', R`M = a = ${a},\;\; \sigma = ${s},\;\; D = \sigma^2 = ${s * s}`]], { int: 1 }); },
+  hyper: () => { const w = pick(['ex', 'all']); if (w === 'all') { const N = ri(10, 15), b = ri(2, 4), n = ri(3, 5), g = N - b, num = tvC(g, n), den = tvC(N, n);
+      return semN('tv_klass', R`В партии из $${N}$ деталей $${b}$ бракованные. Наугад выбирают $${n}$ детали. Найди вероятность того, что они все годные.`, num / den, tfr(num, den), [['Все способы выбрать', R`C_{${N}}^{${n}} = ${den}`], [`Все ${n} — из ${g} годных`, R`C_{${g}}^{${n}} = ${num}`], ['Вероятность', R`P = \frac{${num}}{${den}} = ${tfr(num, den)}`]]); }
+    let N, K, n, k, num, den; do { N = ri(10, 15); K = ri(5, N - 2); n = ri(4, N - 2); k = ri(Math.max(1, n - (N - K)), Math.min(K, n) - 0); num = tvC(K, k) * tvC(N - K, n - k); den = tvC(N, n); } while (!num || num / den < 0.04);
+    return semN('tv_klass', R`В группе $${N}$ студентов, среди которых $${K}$ отличников. По списку наудачу отобраны $${n}$ студентов. Найди вероятность того, что среди отобранных $${k}$ отличников.`, num / den, tfr(num, den), [['Все способы отобрать', R`C_{${N}}^{${n}} = ${den}`], [`${k} из ${K} отличников и ${n - k} из ${N - K} остальных`, R`C_{${K}}^{${k}}\cdot C_{${N - K}}^{${n - k}} = ${tvC(K, k)}\cdot${tvC(N - K, n - k)} = ${num}`], ['Вероятность', R`P = \frac{${num}}{${den}} = ${tfr(num, den)}`]]); },
+  rel: () => { const m = ri(3, 5), ps = Array.from({ length: m }, () => pick([0.01, 0.02, 0.03, 0.04, 0.05, 0.07, 0.08, 0.1, 0.12])), w = pick(['ok', 'fail']), P = ps.reduce((a, p) => a * (1 - p), 1), ans = w === 'ok' ? P : 1 - P;
+    return semN('tv_usl', R`Узел состоит из $${m}$ деталей. Вероятности выхода из строя: ${ps.map((p, i) => `$p_${i + 1} = ${Fx(p)}$`).join(', ')}. Узел выходит из строя, если выходит хотя бы одна деталь; детали ломаются независимо. Найди вероятность того, что узел ${w === 'ok' ? '**не** выйдет' : 'выйдет'} из строя.`, ans, R`\approx ${Fx(+ans.toFixed(4))}`, [
+      ['Узел работает, если работают **все** детали: $q_i = 1 - p_i$', ps.map((p, i) => `q_${i + 1} = ${Fx(r2(1 - p))}`).join(',\\; ')], ['Независимые — перемножаем', R`P(\text{работает}) = ${ps.map((p) => Fx(r2(1 - p))).join('\\cdot')} \approx ${Fx(+P.toFixed(4))}`],
+      ...(w === 'fail' ? [['Выйдет из строя — противоположное', R`1 - ${Fx(+P.toFixed(4))} \approx ${Fx(+ans.toFixed(4))}`]] : [])]); },
+  houses: () => { let cap; do { cap = [ri(1, 5), ri(2, 5), ri(1, 4), ri(2, 5)]; } while (cap.reduce((a, b) => a + b, 0) < 9 || cap.reduce((a, b) => a + b, 0) > 14 || !cap.some((c) => c >= 3));
+    const N = cap.reduce((a, b) => a + b, 0), r = pick([2, 3]), fav = cap.reduce((s, c) => s + tvC(c, r), 0), den = tvC(N, r), wr = r === 2 ? 'двое' : 'трое';
+    return semN('tv_klass', R`$${N}$ рабочих получили путёвки в 4 дома отдыха: ${cap.map((c, i) => `$${c}$ — в ${['первый', 'второй', 'третий', 'четвёртый'][i]}`).join(', ')}. Найди вероятность того, что данные ${wr} рабочих поедут в один дом отдыха.`, fav / den, tfr(fav, den), [
+      [`Места этих ${wr} — любые ${r} из ${N} путёвок`, R`n = C_{${N}}^{${r}} = ${den}`], ['Все в одном доме: выбираем их места внутри одного дома', R`m = ${cap.map((c) => `C_{${c}}^{${r}}`).join(' + ')} = ${cap.map((c) => tvC(c, r)).join(' + ')} = ${fav}`], ['Вероятность', R`P = \frac{${fav}}{${den}} = ${tfr(fav, den)}`]]); },
+  defect: () => { const cnt = [pick([500, 1000, 1500]), pick([1000, 2000, 3000]), pick([1500, 2500, 3500])], pr = [pick([0.1, 0.2, 0.3, 0.5]), pick([0.2, 0.3, 0.4]), pick([0.1, 0.4, 0.6])], N = cnt.reduce((a, b) => a + b, 0);
+    const k = pick([-1, -1, 0, 1, 2]), parts = cnt.map((c, i) => c * pr[i] / 100), S = parts.reduce((a, b) => a + b, 0), ans = k < 0 ? S / N : parts[k] / S;
+    return semN('tv_bayes', R`На сборку попадают детали с трёх автоматов. Первый даёт $${Fx(pr[0])}\%$ брака, второй — $${Fx(pr[1])}\%$, третий — $${Fx(pr[2])}\%$. С первого поступило $${cnt[0]}$, со второго — $${cnt[1]}$, с третьего — $${cnt[2]}$ деталей. ${k < 0 ? 'Найди вероятность попадания на сборку бракованной детали.' : `На сборку попала бракованная деталь. Найди вероятность того, что она с ${['первого', 'второго', 'третьего'][k]} автомата.`}`, ans, R`\approx ${Fx(+ans.toFixed(5))}`, [
+      ['Гипотезы — доли деталей с каждого автомата', R`P(H_i) = ${cnt.map((c) => `\\frac{${c}}{${N}}`).join(',\\; ')}`], ['Брак в долях (проценты делим на 100)', R`${pr.map((p) => Fx(r2(p / 100))).join(',\\; ')}`],
+      ['Полная вероятность', R`P(A) = \frac{${cnt.map((c, i) => `${c}\\cdot${Fx(r2(pr[i] / 100))}`).join(' + ')}}{${N}} = \frac{${Fx(+S.toFixed(2))}}{${N}} \approx ${Fx(+(S / N).toFixed(5))}`],
+      ...(k >= 0 ? [['Байес', R`P(H_{${k + 1}}/A) = \frac{${Fx(+parts[k].toFixed(2))}}{${Fx(+S.toFixed(2))}} \approx ${Fx(+ans.toFixed(4))}`]] : [])], { eps: k < 0 ? 0.0002 : 0.0011, tree: { h: cnt.map((c, i) => [(i + 1) + '-й автомат', c / N, pr[i] / 100]), a: 'брак', na: 'годная', k } }); }
+};
+// разбор настоящих билетов (как «Разбор контрольных»)
+TV_VARS.push(
+  { n: 'Билет 2 (зачёт)', t: [
+    ['Ряд с пропуском: найти $M$', R`$\xi$: $-2;\ 3;\ 4$; $p$: $0{,}4;\ 0{,}3;\ ?$. Найти математическое ожидание.`, [['Пропущенная вероятность', R`p_3 = 1 - 0{,}4 - 0{,}3 = 0{,}3`], ['Матожидание', R`M = -2\cdot0{,}4 + 3\cdot0{,}3 + 4\cdot0{,}3 = -0{,}8 + 0{,}9 + 1{,}2 = 1{,}3`]], TB.dsvM],
+    ['Нормальный закон: попадание в интервал', R`$a = 3$; $\sigma = 1$. Найти $P\{2 < \xi < 4\}$.`, [['Формула', R`\Phi_0\left(\frac{4 - 3}1\right) - \Phi_0\left(\frac{2 - 3}1\right) = \Phi_0(1) + \Phi_0(1)`], ['Ответ', R`2\cdot0{,}3413 = 0{,}6826`]], TB.normInt],
+    ['Плотность: найти $M$, $\sigma$, $D$', R`$\varphi(x) = \frac1{5\sqrt{2\pi}}\cdot e^{-\frac{(x - 2)^2}{50}}$.`, [['Перед корнем — $\\sigma$', R`\sigma = 5`], ['Проверка: $2\\sigma^2 = 50$', R`2\cdot25 = 50`], ['Ответ', R`M = 2,\;\; \sigma = 5,\;\; D = 25`]], TB.normDens],
+    ['Отличники (схема урн)', R`В группе 12 студентов, 8 отличников. Отобраны 9. Найти вероятность, что среди них 5 отличников.`, [['Все способы', R`C_{12}^9 = 220`], ['5 из 8 отличников и 4 из 4 остальных', R`C_8^5\cdot C_4^4 = 56\cdot1 = 56`], ['Ответ', R`P = \frac{56}{220} = \frac{14}{55} \approx 0{,}2545`]], TB.hyper],
+    ['Надёжность узла', R`4 детали, $p_1 = 0{,}02$, $p_2 = 0{,}10$, $p_3 = 0{,}04$, $p_4 = 0{,}07$. Найти вероятность, что узел не выйдет из строя.`, [['Все детали работают', R`0{,}98\cdot0{,}90\cdot0{,}96\cdot0{,}93`], ['Ответ', R`P \approx 0{,}7874`]], TB.rel],
+    ['Ряд: $P_1$, $F(x)$, $M$, $D$, $\sigma$', R`$\xi$: $0{,}2;\ 0{,}4;\ 0{,}7;\ 0{,}8;\ 1$; $P$: $?;\ 0{,}15;\ 0{,}25;\ 0{,}2;\ 0{,}3$.`, [['Пропущенная', R`P_1 = 1 - 0{,}9 = 0{,}1`], ['Функция распределения', R`F(x) = \begin{cases}0, & x \le 0{,}2\\ 0{,}1, & 0{,}2 < x \le 0{,}4\\ 0{,}25, & 0{,}4 < x \le 0{,}7\\ 0{,}5, & 0{,}7 < x \le 0{,}8\\ 0{,}7, & 0{,}8 < x \le 1\\ 1, & x > 1\end{cases}`], ['Матожидание', R`M = 0{,}02 + 0{,}06 + 0{,}175 + 0{,}16 + 0{,}3 = 0{,}715`], ['Дисперсия', R`M(\xi^2) = 0{,}5785,\;\; D = 0{,}5785 - 0{,}715^2 \approx 0{,}0673`], ['$\\sigma$', R`\sigma = \sqrt{0{,}0673} \approx 0{,}2594`]], TB.dsvFull]] },
+  { n: 'Билет 5 (зачёт)', t: [
+    ['Все детали годные', R`В партии из 12 деталей 3 бракованные. Выбирают 4. Найти вероятность, что все годные.`, [['Все способы', R`C_{12}^4 = 495`], ['Все 4 из 9 годных', R`C_9^4 = 126`], ['Ответ', R`P = \frac{126}{495} = \frac{14}{55} \approx 0{,}2545`]], TB.hyper],
+    ['Плотность: найти $M$, $\sigma$, $D$', R`$\varphi(x) = \frac1{7\sqrt{2\pi}}\cdot e^{-\frac{(x - 1)^2}{98}}$.`, [['Перед корнем — $\\sigma$', R`\sigma = 7`], ['Проверка', R`2\cdot49 = 98`], ['Ответ', R`M = 1,\;\; \sigma = 7,\;\; D = 49`]], TB.normDens],
+    ['Путёвки в дома отдыха', R`12 рабочих, путёвки: 3 — в первый, 3 — во второй, 2 — в третий, 4 — в четвёртый дом. Найти вероятность, что данные трое поедут в один дом.`, [['Места троих — любые 3 из 12', R`C_{12}^3 = 220`], ['Все трое в одном доме', R`C_3^3 + C_3^3 + C_2^3 + C_4^3 = 1 + 1 + 0 + 4 = 6`], ['Ответ', R`P = \frac6{220} = \frac3{110} \approx 0{,}0273`]], TB.houses],
+    ['Три автомата: брак', R`Брак $0{,}3\%$, $0{,}2\%$, $0{,}4\%$; деталей 1000, 2000, 2500. Найти вероятность попадания бракованной детали.`, [['Полная вероятность через количества', R`P = \frac{1000\cdot0{,}003 + 2000\cdot0{,}002 + 2500\cdot0{,}004}{5500}`], ['Ответ', R`P = \frac{3 + 4 + 10}{5500} = \frac{17}{5500} \approx 0{,}0031`]], TB.defect],
+    ['Ряд: $P_2$, $F(x)$, $M$, $D$, $\sigma$', R`$\xi$: $0{,}1;\ 0{,}2;\ 0{,}3;\ 0{,}4;\ 0{,}5$; $P$: $0{,}2;\ ?;\ 0{,}15;\ 0{,}1;\ 0{,}3$.`, [['Пропущенная', R`P_2 = 1 - 0{,}75 = 0{,}25`], ['Функция распределения', R`F(x) = \begin{cases}0, & x \le 0{,}1\\ 0{,}2, & 0{,}1 < x \le 0{,}2\\ 0{,}45, & 0{,}2 < x \le 0{,}3\\ 0{,}6, & 0{,}3 < x \le 0{,}4\\ 0{,}7, & 0{,}4 < x \le 0{,}5\\ 1, & x > 0{,}5\end{cases}`], ['Матожидание', R`M = 0{,}305`], ['Дисперсия', R`M(\xi^2) = 0{,}1165,\;\; D = 0{,}1165 - 0{,}305^2 \approx 0{,}0235`], ['$\\sigma$', R`\sigma \approx 0{,}1532`]], TB.dsvFull],
+    ['Нормальный закон: модуль и «больше»', R`$a = 1$; $\sigma = 0{,}4$. Найти $P(|\xi - 1{,}5| < 0{,}2)$ и $P(\xi > 1)$.`, [['Модуль — интервал', R`1{,}3 < \xi < 1{,}7`], ['Формула', R`\Phi_0\left(\frac{0{,}7}{0{,}4}\right) - \Phi_0\left(\frac{0{,}3}{0{,}4}\right) = \Phi_0(1{,}75) - \Phi_0(0{,}75)`], ['По таблице', R`0{,}4599 - 0{,}2734 = 0{,}1865`], ['$P(\\xi > 1)$: $1 = a$, половина «колокола»', R`P = \frac12 - \Phi_0(0) = 0{,}5`]], TB.normInt]] });
+// пробный билет: состав как в настоящих
+KR.bilet = { name: 'Билет как на зачёте', bk: 'biletBest', min: 45, sub: '6 задач: ряд распределения, нормальный закон, плотность, урны, надёжность или брак', rule: '6 задач того же вида, что в настоящих билетах 2 и 5, числа каждый раз новые. 45 минут. Нужны калькулятор (вкладка сбоку), бумага и ручка. Теория — потом в беседе с преподавателем.',
+  make: () => [pick([TB.dsvM, TB.dsvFull])(), TB.normInt(), TB.normDens(), TB.hyper(), pick([TB.rel, TB.defect])(), pick([TB.houses, TB.dsvFull])()] };
+// «уровень зачёта» в экспрессе — на задачах билетов
+LZ[1] = [TB.hyper, TB.hyper, TB.houses, () => tvgBilet(true)];
+LZ[2] = [TB.rel, TB.defect, TB.rel, () => tvgPoli(pick(['A', 'nA', 'H1nA', 'H1A']))];
+LZ[4] = [TB.dsvM, TB.dsvFull, TB.dsvFull, () => tvgPotok(true)];
+LZ[6] = [TB.normInt, TB.normDens, TB.normInt, () => tvgDens(true)];
+
 function krScreen() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
@@ -4568,8 +4644,9 @@ function expStep(i) {
     <div class="hero">${s.ico()}<div class="bubble">${s.fin ? 'Финал: сначала пробный зачёт на время, потом беседа — вопросы из всех тем, больше всего тех, что были «не знаю».' : 'Сначала беседа: отвечай вслух и сверяйся. Потом задачи по ступенькам: база → средний → уровень зачёта со звёздочкой. Если база не идёт — жми «Вообще не знаю, как решать», там похожая задача разобрана по шагам.'}</div></div>
     <div><div class="hand">шаг ${i + 1} из ${EXPRESS.length}</div><h1>${s.n}</h1></div>
     ${s.fin ? '' : s.t.map((t) => (TOPICS[t] ? theoryHtml(t, false, 'Теория: ' + TOPICS[t].t) : '')).join('')}
-    ${s.fin ? `<button class="go" id="z">1. Пробный зачёт (12 вопросов, 35 минут) ${expDone(i).z ? '✓' : ''}</button>
-      <button class="go" id="o">2. Беседа вперемешку (15 вопросов) ${expDone(i).o ? '✓' : ''}</button>`
+    ${s.fin ? `<button class="go" id="zb">1. Билет как на зачёте (6 задач, 45 минут) ${expDone(i).zb ? '✓' : ''}</button>
+      <button class="go" id="z">2. Пробный зачёт: теория + задачи (12 вопросов) ${expDone(i).z ? '✓' : ''}</button>
+      <button class="go" id="o">3. Беседа вперемешку (15 вопросов) ${expDone(i).o ? '✓' : ''}</button>`
     : `<button class="go" id="o">1. Беседа с преподавателем (${qs.length} вопросов) ${expDone(i).o ? '✓' : ''}</button>
       <p class="ftop">Задачи — по ступенькам, от простого к сложному</p>
       <button class="lad" id="lb"><b>2. База</b><small>одна формула, маленькие числа + вопросы на понимание · 8 заданий</small>${expDone(i).b ? '<span>✓</span>' : ''}</button>
@@ -4581,6 +4658,7 @@ function expStep(i) {
   const nx = document.getElementById('nx'); if (nx) nx.onclick = () => expStep(i + 1);
   if (s.fin) {
     document.getElementById('z').onclick = () => { expMark(i, 'z'); krIntro('zach'); };
+    document.getElementById('zb').onclick = () => { expMark(i, 'zb'); krIntro('bilet'); };
     document.getElementById('o').onclick = () => {
       const st = (o) => (P.oral || {})[oralKey(o)]; const pr = (o) => st(o) === 'no' ? 0 : st(o) === 'mid' ? 1 : !st(o) ? 2 : 3;
       const list = shuffle(ORAL).sort((a, b) => pr(a) - pr(b)).slice(0, 15);
@@ -4675,8 +4753,9 @@ function homeTv() {
     ${resumeHtml()}
     <button class="expgo" id="express">${ICO.frog(54, '#a7b0b5', '#eef1f2')}<span class="sj"><b>Экспресс к зачёту</b><small>10 шагов: беседа с преподавателем + задачи · пройдено ${EXPRESS.filter((_, i) => stepOk(i)).length} из ${EXPRESS.length}</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
+      <button class="tile hot" data-kr="bilet">${ICO.book(40)}<b>Билет как на зачёте</b><small>6 задач как в билетах 2 и 5 · 45 минут · лучший ${P.biletBest || 0}%</small></button>
       <button class="tile hot" data-kr="zach">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробный зачёт</b><small>12 вопросов · 35 минут · лучший ${P.zachBest || 0}%</small></button>
-      <button class="tile" id="vars">${ICO.book(40)}<b>Разбор контрольных</b><small>варианты 41, 43 и 81 по шагам, описки в конспекте</small></button>
+      <button class="tile" id="vars">${ICO.book(40)}<b>Разбор контрольных</b><small>билеты зачёта 2 и 5, варианты 41, 43, 81 по шагам, описки в конспекте</small></button>
       <button class="tile" data-kr="kr1">${ICO.croc(66)}<b>Пробная КР 1</b><small>билет, кости, лекции, стрелки, поликлиника · лучший ${P.kr1Best || 0}%</small></button>
       <button class="tile" data-kr="kr2">${ICO.snake(60)}<b>Пробная КР 2</b><small>равномерный, дисперсия, поток, таблица, плотность · лучший ${P.kr2Best || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на формулы</b><small>90 секунд узнавать, чем решать · рекорд ${P.bestTv || 0}</small></button>
