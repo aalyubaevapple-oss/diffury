@@ -311,7 +311,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-154355';
+const APP_VERSION = '2026-12-20-155548';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1809,13 +1809,16 @@ function play(L, st) {
   const qMini = (q) => `<div class="card mini"><p class="tlabel">Твоё задание</p><p class="ask">${M(md(q.ask))}</p>${q.eq ? `<div class="eq">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}</div>`;
   function lesson(q) {
     const k = zeroKey(q), Z = k === 'vid' ? 'Как узнать вид уравнения' : M((TOPICS[k] || { t: 'Как выбрать формулу' }).t);
+    const tw = twinOf(q);
     app.innerHTML = `<div class="top"><button class="back" id="bk">← К заданию</button></div>
-      <div class="hero">${ICO.turtle(70)}<div class="bubble">Ничего страшного! Объясню с самого начала, как будто темы ещё не было.</div></div>
-      <div><div class="hand">с самого нуля</div><h1>${Z}</h1></div>${qMini(q)}
-      ${ZKIND[q.kind] ? `<p class="warn2">${ZKIND[q.kind]}</p>` : ''}${zeroHtml(k)}
+      <div class="hero">${ICO.turtle(70)}<div class="bubble">${tw ? 'Ничего страшного! Сначала решу с тобой точно такую же задачу, только с другими числами.' : 'Ничего страшного! Объясню с самого начала, как будто темы ещё не было.'}</div></div>
+      <div><div class="hand">${tw ? 'похожая задача' : 'с самого нуля'}</div><h1>${Z}</h1></div>${qMini(q)}
+      ${ZKIND[q.kind] ? `<p class="warn2">${ZKIND[q.kind]}</p>` : ''}
+      ${tw ? twinHtml(tw, rightOf(tw)) + `<button class="ghost" id="tw2">Ещё одна похожая задача</button>` + (ZERO[k] || TOPICS[k] ? `<details class="th"><summary>Объясни тему с самого нуля</summary>${zeroHtml(k)}</details>` : '') : zeroHtml(k)}
       <button class="go" id="try">Понятно, попробую решить</button><button class="ghost" id="sol">Всё равно не знаю — покажи решение моего задания</button>`;
     window.scrollTo(0, 0); const back = () => { show(); window.scrollTo(0, 0); };
     document.getElementById('bk').onclick = back; document.getElementById('try').onclick = back; document.getElementById('sol').onclick = () => solution(q);
+    const t2 = document.getElementById('tw2'); if (t2) t2.onclick = () => lesson(q);
   }
   function solution(q) {
     const info = { my: '', ...rightOf(q) };
@@ -2711,6 +2714,26 @@ ZERO.sys.more = [
 const ZKIND = { order: 'Здесь нужно расставить шаги решения по порядку: нажимай на них от первого к последнему.', match: 'Здесь нужно соединить пары: выбери строку слева, потом её ответ ниже.', multi: 'Здесь может быть несколько верных ответов. Проверь каждую строку отдельно по правилу ниже.', bug: 'Здесь дано готовое решение, и в одной строке спрятана ошибка. Проверяй строки сверху вниз и сравнивай каждую с шагами ниже.', num: 'Здесь нужно посчитать и ввести число.' };
 const zeroKey = (q) => q.tvw ? 'tv_which' : (q.ask === 'Какой это вид?' || q.vid) ? 'vid' : q.topic;
 const zSteps = (e) => `<ol class="zst">${e.map((x) => `<li><span>${M(md(x[0]))}</span><div class="zf">${M('$' + x[1] + '$')}</div></li>`).join('')}</ol>`;
+// похожая задача той же сложности: тот же генератор, другие числа
+function twinOf(q) {
+  if (!q.topic) return null;
+  let gens; try { gens = topicPool(q.topic).filter((x) => String(x.k).startsWith('g|')).map((x) => x.f); } catch (e) { return null; }
+  const tpl = (t) => String(t || '').replace(/\d+([.,]\d+)?/g, '#');
+  let best = null, bs = -1;
+  for (const f of gens) for (let i = 0; i < 6; i++) {
+    let c; try { c = f(); } catch (e) { continue; }
+    if (!c || !c.extra || !c.extra.length || c.eq === q.eq) continue;
+    let sc = 0; if (tpl(c.eq) === tpl(q.eq)) sc += 4; if (c.ask === q.ask) sc += 2; if ((c.kind || 'choice') === (q.kind || 'choice')) sc += 1; if (c.topic === q.topic) sc += 1;
+    if (sc > bs) { bs = sc; best = c; }
+  }
+  return bs >= 2 ? best : null;
+}
+function twinHtml(c, r) {
+  return `<section class="zero"><h2>Разберём похожую задачу</h2><p class="bsum">Такая же, как твоя, только с другими числами. Прочитай каждый шаг, а потом реши свою так же.</p>
+    <p class="bsum">${M(md(c.ask))}</p>${c.eq ? `<p class="zq">${c.plain ? M(md(c.eq)) : M(W$(c.eq))}</p>` : ''}
+    <h2>Решение по шагам</h2>${zSteps(c.extra)}
+    <p class="zz"><b>Ответ:</b> ${r.html ? r.right : M(r.right)}</p>${c.why ? `<p><b>Почему так.</b> ${M(md(c.why))}</p>` : ''}</section>`;
+}
 function zeroHtml(k) {
   const Z = ZERO[k]; if (!Z) return TOPICS[k] ? theoryHtml(k, true) : '';
   return `<section class="zero"><h2>О чём это</h2><p>${M(md(Z.a))}</p>
