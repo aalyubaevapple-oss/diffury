@@ -1,6 +1,7 @@
 #!/bin/bash
 # Выложить тренажёр: igra.html → index.html (с новой версией для автообновления) → GitHub Pages.
 set -e; cd "$(dirname "$0")"; F=/home/vibe/Work/Claudie/.src/du_zashchita/igra.html
+python3 -c "s=open('$F').read(); open('/tmp/claude-1000/syn.js','w').write(s.split('<script>\\n',1)[1].rsplit('</script>',1)[0])" && node --check /tmp/claude-1000/syn.js || { echo "ОШИБКА СИНТАКСИСА — не выкладываю"; exit 1; }
 V=$(date +%Y-%m-%d-%H%M%S)
 { printf '<!doctype html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'; sed -n '1,/^<\/style>/p' $F; printf '</head>\n<body>\n'; sed -n '/^<\/style>/,$p' $F | tail -n +2; printf '</body>\n</html>\n'; } | sed "s/const APP_VERSION = '[^']*'/const APP_VERSION = '$V'/" > index.html
 git add index.html publish.sh && git -c user.name="aalyubaevapple-oss" -c user.email="aalyubaevapple-oss@users.noreply.github.com" commit -qm "${1:-Обновление}"
