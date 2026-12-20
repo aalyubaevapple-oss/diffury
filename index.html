@@ -305,7 +305,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-143115';
+const APP_VERSION = '2026-12-20-143547';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1015,13 +1015,14 @@ const ALGO = {
   sys: ['Однородная система', [R`Матрица $A$: первая строка — числа перед $x$ и $y$ в первом уравнении ($a_{11}$, $a_{12}$), вторая — во втором ($a_{21}$, $a_{22}$).`, R`$(a_{11} - \lambda)(a_{22} - \lambda) - a_{12}a_{21} = 0$ → $\lambda_1$, $\lambda_2$.`, R`Вектор $\vec h = \begin{pmatrix}a\\ b\end{pmatrix}$ для каждого $\lambda$ отдельно: $(a_{11} - \lambda)a + a_{12}b = 0$. Вырази $b$ через $a$, выбери $a = 1$ (или $b = 1$), посчитай второе.`, R`Пример: $-6a - 2b = 0$ → $b = -3a$ → $\begin{pmatrix}1\\ -3\end{pmatrix}$.`, R`$X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$: у каждого вектора своё $\lambda$.`, R`Верхние числа векторов — в $x$, нижние — в $y$.`, R`Комплексные: один корень, $e^{(\alpha + i\beta)t} = e^{\alpha t}(\cos\beta t + i\sin\beta t)$, части без $i$ и при $i$ — два решения.`, R`Двойной: второй вектор из $(A - \lambda E)\vec h_2 = \vec h_1$, $X_2 = (\vec h_1t + \vec h_2)e^{\lambda t}$.`]],
   sysn: ['Неоднородная система', [R`$X_{\text{о.о.}}$ как у однородной (без слагаемых с одним $t$).`, R`$F$ — столбик из этих слагаемых, пустое место — $0$.`, R`Вариация: $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$ — два уравнения: верхние числа и нижние числа.`, R`Найти $C_1'$, $C_2'$ (сложением или по Крамеру), интегрировать с $c_1$, $c_2$, подставить.`, R`Или подбор: проект в обеих строках, степень $m + s$.`]]
 };
-const ALGO_ORDER = ['vid', 'quad', 'dd_t', 'ii_t', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr', 'pon', 'char', 'lndu', 'ych', 'pod', 'pl', 'lag', 'sys', 'sysn'];
+const ALGO_ORDER = ['vid', 'quad', 'dd_t', 'ii_t', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'dd_x', 'full', 'clr', 'pon', 'char', 'lndu', 'ych', 'pod', 'pl', 'lag', 'sys', 'sysn'];
 let CUR = null;
 function cheatOpen() {
   const sh = document.getElementById('sheet'); const cur = CUR ? (CUR.tvw ? 'tv_which' : CUR.ask === 'Какой это вид?' ? 'vid' : CUR.topic) : null;
   const famOf = (t) => isTv(t) ? TV_CHEAT : INT_ORDER.includes(t) ? INT_ORDER : DER_ORDER.includes(t) ? DER_ORDER : ALGO_ORDER;
   const base = cur ? famOf(cur) : FAM === 'int' ? INT_ORDER : FAM === 'der' ? DER_ORDER : P.sub === 'tv' ? TV_CHEAT : ALGO_ORDER;
-  const order = cur && ALGO[cur] ? [cur, ...base.filter((k) => k !== cur)] : base;
+  let order = cur && ALGO[cur] ? [cur, ...base.filter((k) => k !== cur)] : base;
+  if (cur === 'full') order = ['full', 'dd_x', ...order.filter((k) => k !== 'full' && k !== 'dd_x')];
   const pinned = '';
   sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>${pinned}
     ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => `<div class="ztw">${M(x)}</div>`).join('')}<${k === 'ych' ? 'ul class="plain"' : 'ol'}>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</${k === 'ych' ? 'ul' : 'ol'}></details>`).join('')}`;
