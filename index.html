@@ -154,6 +154,9 @@ math { font-size: 1.12em; }
 .stl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.92rem; }
 .ghost.sm { padding: 4px 12px; font-size: 0.82rem; flex: none; }
 .ans { overflow-x: auto; background: var(--good-bg); border-radius: 12px; padding: 6px 10px; }
+.resume { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; background: var(--card); border: 2px solid var(--pen); border-radius: 20px; padding: 10px 12px; box-shadow: 0 3px 0 var(--pad2); }
+.resume .rs { display: flex; flex-direction: column; min-width: 0; } .resume .rs small { color: var(--muted); font-size: 0.82rem; }
+.resume .go { grid-column: 1 / -1; padding: 10px; } .resume .ghost.sm { grid-column: 1 / -1; }
 .tlabel { margin: 0 0 4px; font-size: 0.78rem; color: var(--pen); text-transform: uppercase; letter-spacing: 0.04em; }
 .tlabel b { text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
 .hint .th { margin-top: 8px; }
@@ -264,7 +267,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-093001';
+const APP_VERSION = '2026-12-20-093523';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1445,10 +1448,15 @@ function parseNum(s) {
   return Number(s);
 }
 const olist = (arr) => '<ol class="ol">' + arr.map((x) => `<li>${M(md(x))}</li>`).join('') + '</ol>';
-function play(L) {
-  const queue = makeRound(L).filter(Boolean).map((q) => ({ ...q, tries: 0 }));
-  const total = queue.length; let solved = 0, firstOk = 0, combo = 0, gained = 0; const mistakes = [];
-  const zoo0 = zooHave(); let examLeft = L.exam ? L.exam * 60 : 0; let examT = null;
+function play(L, st) {
+  const queue = st ? st.queue : makeRound(L).filter(Boolean).map((q) => ({ ...q, tries: 0 }));
+  const total = st ? st.total : queue.length; let solved = st ? st.solved : 0, firstOk = st ? st.firstOk : 0, combo = st ? st.combo : 0, gained = st ? st.gained : 0; const mistakes = st ? st.mistakes : [];
+  const zoo0 = st ? st.zoo0 : zooHave(); let examLeft = st ? st.examLeft : L.exam ? L.exam * 60 : 0; let examT = null;
+  const persist = () => {
+    const clean = (q) => { const c = { ...q }; delete c._sh; delete c._pick; delete c._r; delete c._as; delete c._sel; return c; };
+    P.round = { id: roundId(L), name: L.name || '', queue: queue.map(clean), total, solved, firstOk, combo, gained, mistakes: mistakes.map((m) => ({ q: clean(m.q), info: m.info })), zoo0, examLeft, t: Date.now() };
+    save();
+  };
   const fmtT = (sec) => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   const cheatBtn = document.getElementById('cheat');
   const stopX = () => { if (examT) clearInterval(examT); examT = null; if (cheatBtn) cheatBtn.hidden = false; };
@@ -1461,7 +1469,7 @@ function play(L) {
   }
   function show() {
     if (!queue.length) return finish();
-    const q = queue[0]; CUR = q; markSeen(qKey(q));
+    const q = queue[0]; CUR = q; markSeen(qKey(q)); persist();
     const kind = q.kind || 'choice';
     let body = '';
     if (kind === 'choice') body = `<div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${M(o)}</button>`).join('')}</div>`;
@@ -1527,7 +1535,7 @@ function play(L) {
   function resolve(q, ok, info) {
     queue.shift();
     if (!q.tries) { rec(q.topic, ok); logAnswer(q, ok, info); if (ok) bump(); }
-    if (L.exam) { if (ok) firstOk++; else mistakes.push({ q, info }); solved++; save(); return show(); }
+    if (L.exam) { if (ok) firstOk++; else mistakes.push({ q, info }); solved++; persist(); return show(); }
     if (ok) { if (!q.tries) { firstOk++; combo++; gained += 10 * Math.min(Math.max(combo, 1), 3); } else { combo = 1; gained += 5; } solved++; }
     else { combo = 0; q.tries++; if (q.tries === 1) mistakes.push({ q, info }); if (q.tries < 3) { const r = { ...q }; if (r.opts) { const idx = shuffle(r.opts.map((_, k) => k)); r.opts = idx.map((k) => q.opts[k]); r.a = idx.indexOf(q.a); if (q.optT) r.optT = idx.map((k) => q.optT[k]); } queue.push(r); } else solved++; }
     let det = '';
@@ -1536,12 +1544,13 @@ function play(L) {
     else if (!ok && info.html) det = `<div class="why">${info.my ? `<p><b>Твой порядок:</b></p>${info.my}` : ''}<p><b>Верно:</b></p>${info.right}<p>${M(md(q.why))}</p></div>`;
     else if (!ok) det = `<div class="why"><p><b>Твой ответ:</b> ${M(info.my)}</p><p><b>Верно:</b> ${M(info.right)}</p><p>${M(md(q.why))}</p>${info.extra || ''}</div>`;
     else det = `<div>${M(md(q.why))}</div>${info.extra || ''}`;
+    persist();
     const fb = document.getElementById('fb');
     fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : pick([ICO.turtleHide(58), ICO.turtleBog(56), ICO.turtleRed(56)])}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
     const nx = document.getElementById('nx'); nx.onclick = show; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
-    stopX(); if (finish.done) return; finish.done = true;
+    stopX(); if (finish.done) return; finish.done = true; delete P.round; save();
     const acc = total ? firstOk / total : 0; const st = acc === 1 ? 3 : acc >= 0.75 ? 2 : acc >= 0.5 ? 1 : 0;
     if (L.n && !L.exam) P.stars[L.n] = Math.max(P.stars[L.n] || 0, st); P.xp += gained;
     const pct = Math.round(acc * 100); if (L.exam) P.examBest = Math.max(P.examBest || 0, pct); markDay();
@@ -1932,7 +1941,7 @@ function intens(fam) {
 }
 function intLevel(fam, i) {
   const l = INTENS[fam].levels[i], nx = INTENS[fam].levels[i + 1];
-  return { n: l.n, name: l.name, custom: () => intRound(l.topic, l.size), nextL: nx ? () => introI(fam, i + 1) : null, back: () => intens(fam) };
+  return { id: { t: 'int', fam, i }, n: l.n, name: l.name, custom: () => intRound(l.topic, l.size), nextL: nx ? () => introI(fam, i + 1) : null, back: () => intens(fam) };
 }
 function introI(fam, i) {
   FAM = fam; const l = INTENS[fam].levels[i];
@@ -2184,6 +2193,7 @@ function home() {
       <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
     <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Болото дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
+    ${P.round && P.round.queue && P.round.queue.length ? `<div class="resume">${ICO.frog(46)}<div class="rs"><b>Продолжить раунд</b><small>${M(roundTitle(P.round))} · пройдено ${P.round.solved} из ${P.round.total}${P.round.id.t === 'exam' ? ' · осталось ' + Math.max(0, Math.floor(P.round.examLeft / 60)) + ' мин' : ''}</small></div><button class="go" id="resume">Продолжить</button><button class="ghost sm" id="rdrop">Сбросить</button></div>` : ''}
     <div class="tiles">
       <button class="tile hot" id="exam">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробная защита</b><small>12 заданий · 20 минут · без подсказок · лучший ${P.examBest || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на мух</b><small>60 секунд узнавать вид · рекорд ${P.best}</small></button>
@@ -2209,10 +2219,21 @@ function home() {
   document.getElementById('faq').onclick = faqScreen;
   document.getElementById('zoo').onclick = zooScreen;
   document.getElementById('exam').onclick = examIntro;
+  const rs = document.getElementById('resume'); if (rs) rs.onclick = resumeRound;
+  const rd = document.getElementById('rdrop'); if (rd) rd.onclick = () => { delete P.round; save(); home(); };
   const rp = document.getElementById('rep'); if (rp) rp.onclick = () => retry(openErr, 'Повтор ошибок');
   document.getElementById('iint').onclick = () => intens('int');
   document.getElementById('ider').onclick = () => intens('der');
 }
+function roundId(L) { return L.id || (typeof L.n === 'number' && L.n > 0 ? { t: 'lvl', n: L.n } : { t: 'cus' }); }
+function levelFromId(id, name) {
+  if (id.t === 'lvl') return LEVELS[id.n - 1];
+  if (id.t === 'int') return intLevel(id.fam, id.i);
+  if (id.t === 'exam') return EXAM;
+  return { n: 0, name, custom: () => [] };
+}
+function resumeRound() { const R = P.round; if (!R || !R.queue || !R.queue.length) return home(); play(levelFromId(R.id, R.name), R); }
+function roundTitle(R) { return R.id.t === 'lvl' ? 'Уровень ' + R.id.n + ' · ' + LEVELS[R.id.n - 1].name : R.id.t === 'exam' ? 'Пробная защита' : R.id.t === 'int' ? INTENS[R.id.fam].name + ' · ' + INTENS[R.id.fam].levels[R.id.i].name : (R.name || 'Тренировка'); }
 function zooScreen() {
   const have = zooHave();
   app.innerHTML = `
@@ -2225,7 +2246,7 @@ function zooScreen() {
 function examRound() {
   return shuffle([...fresh(F.ti(() => true), 4), ...fresh(F.hb(), 1), ...fresh([2, 3, 4, 5, 6, 7].flatMap((k) => F.bank(k)), 3), gSys(), gPod(), gChar(), pick([gCauchy, gPodA, gCharAB])()]);
 }
-const EXAM = { n: 'EX', name: 'Пробная защита', exam: 20, custom: examRound };
+const EXAM = { id: { t: 'exam' }, n: 'EX', name: 'Пробная защита', exam: 20, custom: examRound };
 function examIntro() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
@@ -2243,9 +2264,10 @@ function intro(L) {
     <div class="hero">${[null, ICO.chameleon(70), ICO.frog(64), ICO.tadpole(64), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.snake(76), ICO.newt(78), ICO.iguana(80), ICO.croc(86), ICO.snake(80)][L.n] || ICO.frog(64)}<div class="bubble">${L.n >= 9 ? 'Здесь самое сложное — змеи и крокодилы не дремлют. Соберись!' : L.n === 6 ? 'Метод Лагранжа — змеиная тропа: шаг за шагом, без спешки.' : 'Прочитай правило уровня — и прыгаем!'}</div></div>
     <div><div class="hand">уровень ${L.n}</div><h1>${M(L.name)}</h1></div>
     <div class="rule"><p><b>Правило уровня</b></p>${L.rule.map((r) => `<p>${M(r)}</p>`).join('')}</div>
-    <button class="go" id="go">Начать</button>`;
+    ${P.round && P.round.id.t === 'lvl' && P.round.id.n === L.n && P.round.queue.length ? `<button class="go" id="cont">Продолжить начатый раунд (${P.round.solved} из ${P.round.total})</button><button class="ghost" id="go">Начать заново</button>` : `<button class="go" id="go">Начать</button>`}`;
   document.getElementById('bk').onclick = home;
   document.getElementById('go').onclick = () => play(L);
+  const ct = document.getElementById('cont'); if (ct) ct.onclick = resumeRound;
 }
 
 // ---------- раунд ----------
