@@ -256,7 +256,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-082120';
+const APP_VERSION = '2026-12-20-082845';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -462,7 +462,7 @@ const BANK = {
     ['Характеристическое число $\\chi$:', R`$f(x) = e^{-2x}\cos 3x$`, [R`$-2 + 3i$`, R`$-2$`, R`$3i$`, R`$3 - 2i$`], R`$\alpha = -2$ из экспоненты, $\beta = 3$ из косинуса: $\chi = \alpha + i\beta$.`],
     ['Характеристическое число $\\chi$:', R`$f(x) = \sin 5x$`, [R`$5i$`, R`$5$`, R`$0$`, R`$1 + 5i$`], R`Экспоненты нет — $\alpha = 0$; $\beta = 5$.`],
     ['Характеристическое число $\\chi$:', R`$f(x) = x^2 + 1$`, [R`$0$`, R`$1$`, R`$2$`, R`$i$`], R`Ни экспоненты, ни синуса: $\alpha = 0$, $\beta = 0$.`],
-    ['Корни $1 \\pm 2i$. Чему равно $r$?', R`$f(x) = e^x\cos 2x$`, [R`$r = 1$`, R`$r = 0$`, R`$r = 2$`, R`$r = 3$`], R`$\chi = 1 + 2i$ — простой корень.`],
+    ['Корни $1 \\pm 2i$. Чему равно $r$?', R`$f(x) = e^x\cos 2x$`, [R`$r = 1$`, R`$r = 0$`, R`$r = 2$`, R`$r = 3$`], R`Правая часть $e^x\cos 2x$: $\alpha = 1$ (из экспоненты), $\beta = 2$ (из косинуса) → $\chi = 1 + 2i$. Корни $1 \pm 2i$ — среди них есть $1 + 2i$, один раз → $r = 1$. Проект: $xe^x(A\cos 2x + B\sin 2x)$.`],
     ['Какой вид у частного решения $y_{\\text{ч}}$ («проект»)? Корни характеристического уравнения: $\\pm1$', R`$y'' - y = 2e^x - x^2$`, [R`$Axe^x + Bx^2 + Cx + D$`, R`$Ae^x + Bx^2 + Cx + D$`, R`$Axe^x + Bx^2$`, R`$x(Ae^x + Bx^2 + Cx + D)$`], R`Корни $k = 1$ и $k = -1$. Каждое слагаемое — отдельно. **$2e^x$:** $\chi = 1$ (показатель экспоненты). Есть ли $1$ среди корней $1$, $-1$? Да, **один раз** → домножаем на $x$: $Axe^x$. **$-x^2$:** экспоненты и синуса нет → $\chi = 0$. Есть ли $0$ среди корней $1$, $-1$? Нет → без $x$, полный многочлен 2-й степени: $Bx^2 + Cx + D$. Складываем.`, null,
       [R`Для $2e^x$: $\chi = 1$ совпадает с корнем $k = 1$, поэтому нужно $x$: $Axe^x$, а не $Ae^x$.`, R`Многочлен должен быть **полным**: для $x^2$ пишем $Bx^2 + Cx + D$, а не только $Bx^2$.`, R`Домножаем не всё, а только то слагаемое, у которого $\chi$ совпало с корнем. У $-x^2$ $\chi = 0$ — не корень, его на $x$ не умножаем.`],
       R`Для каждого слагаемого справа найди $\chi$ и проверь: есть ли это число среди корней $1$ и $-1$? Нет — ничего не делаем; один раз — домножаем на $x$.`],
@@ -565,6 +565,7 @@ const POD_TABLE = String.raw`<table class="zt"><tr><th>Правая часть $
 const ROOT_TABLE = String.raw`<table class="zt"><tr><th>Корни характеристического уравнения</th><th>$r$</th><th>Проект для $f = e^{3x}$ ($\chi = 3$)</th></tr><tr><td>$k_1 = 1$, $k_2 = 2$ — тройки среди корней нет</td><td>$0$</td><td>$Ae^{3x}$</td></tr><tr><td>$k_1 = 3$, $k_2 = 2$ — тройка один раз</td><td>$1$</td><td>$x\cdot Ae^{3x}$</td></tr><tr><td>$k_1 = k_2 = 3$ — тройка два раза</td><td>$2$</td><td>$x^2\cdot Ae^{3x}$</td></tr></table>`;
 const MUL_TABLE = String.raw`<table class="zt"><tr><th>Слагаемое справа</th><th>$\chi$</th></tr><tr><td>число, многочлен ($5$, $3x + 1$, $x^2$)</td><td>$0$</td></tr><tr><td>$e^{ax}$, $P(x)e^{ax}$</td><td>$a$</td></tr><tr><td>$\sin\beta x$, $\cos\beta x$</td><td>$\beta i$</td></tr><tr><td>$e^{ax}\sin\beta x$, $e^{ax}\cos\beta x$</td><td>$a + \beta i$</td></tr></table>`;
 const ROOTS_TABLE = String.raw`<table class="zt"><tr><th>Вид корней</th><th>Общее решение однородного ДУ</th></tr><tr><td>Два различных действительных корня ($k_1 \ne k_2$)</td><td>$y = C_1e^{k_1x} + C_2e^{k_2x}$</td></tr><tr><td>Один корень кратности 2 ($k_1 = k_2 = k$)</td><td>$y = (C_1 + C_2x)e^{kx}$</td></tr><tr><td>Комплексно-сопряжённые корни ($k_{1,2} = \alpha \pm i\beta$)</td><td>$y = e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$</td></tr></table>`;
+const R_TABLE = String.raw`<table class="zt"><tr><th>Сравни $\chi$ с корнями</th><th>$r$</th><th>Проект $y_{\text{ч}}$</th></tr><tr><td>$\chi$ нет среди корней</td><td>$0$</td><td>без $x$</td></tr><tr><td>$\chi$ — простой корень</td><td>$1$</td><td>$\times\,x$</td></tr><tr><td>$\chi$ — двойной корень</td><td>$2$</td><td>$\times\,x^2$</td></tr><tr><td>корни $\alpha \pm i\beta$, а $\chi = \alpha + i\beta$ (те же $\alpha$ и $\beta$)</td><td>$1$</td><td>$\times\,x$</td></tr></table>`;
 const TOPICS = {
   sep: { t: 'Разделяющиеся переменные',
     s: [R`Уравнение можно «рассортировать»: всё, где есть $y$, — в одну сторону вместе с $dy$, всё, где есть $x$, — в другую вместе с $dx$. Как разложить вещи по двум ящикам. Потом просто интегрируем каждую сторону.`,
@@ -895,7 +896,7 @@ function cheatOpen() {
   const famOf = (t) => INT_ORDER.includes(t) ? INT_ORDER : DER_ORDER.includes(t) ? DER_ORDER : ALGO_ORDER;
   const base = cur ? famOf(cur) : FAM === 'int' ? INT_ORDER : FAM === 'der' ? DER_ORDER : ALGO_ORDER;
   const order = cur && ALGO[cur] ? [cur, ...base.filter((k) => k !== cur)] : base;
-  const pinned = base === ALGO_ORDER ? `<div class="pin"><p class="ftop">Под рукой: корни → общее решение</p><div class="ztw">${M(ROOTS_TABLE)}</div><p class="foot" style="text-align:left">${M(R`$D < 0$: $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`)}</p></div>` : '';
+  const pinned = base === ALGO_ORDER ? `<div class="pin"><p class="ftop">Под рукой: корни → общее решение</p><div class="ztw">${M(ROOTS_TABLE)}</div><p class="foot" style="text-align:left">${M(R`$D < 0$: $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`)}</p><p class="ftop">Метод подбора: домножать ли на $x$</p><div class="ztw">${M(R_TABLE)}</div><p class="foot" style="text-align:left">${M(R`Пример: корни $1 \pm 2i$, $f = e^x\cos 2x$ → $\chi = 1 + 2i$ — это корень → $r = 1$ → $y_{\text{ч}} = xe^x(A\cos 2x + B\sin 2x)$. Общее решение: $y = y_{\text{о.о.}} + y_{\text{ч}}$.`)}</p></div>` : '';
   sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>${pinned}
     ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => M(x)).join('')}<ol>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</ol></details>`).join('')}`;
   sh.classList.add('open'); document.getElementById('shade').hidden = false; sh.scrollTop = 0;
