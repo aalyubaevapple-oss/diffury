@@ -305,7 +305,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-141834';
+const APP_VERSION = '2026-12-20-143115';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -563,7 +563,9 @@ const BANK = {
     ['Собственные числа:', R`$\lambda^2 - 4\lambda - 5 = 0$`, [R`$5$ и $-1$`, R`$-5$ и $1$`, R`$4$ и $-1$`, R`$2 \pm i$`], R`$D = 16 + 20 = 36$, $\lambda = \frac{4 \pm 6}2$.`],
     ['Собственный вектор для $\\lambda = 5$:', R`$A = \begin{pmatrix} 1 & 2\\ 4 & 3\end{pmatrix}$`, [R`$\begin{pmatrix}1\\ 2\end{pmatrix}$`, R`$\begin{pmatrix}1\\ -1\end{pmatrix}$`, R`$\begin{pmatrix}2\\ 1\end{pmatrix}$`, R`$\begin{pmatrix}1\\ -2\end{pmatrix}$`], R`$A - 5E$: первая строка $(-4;\;2)$, $-4a + 2b = 0$, $b = 2a$.`],
     ['Корни $\\lambda = 2 \\pm i$. Что делаем?', '', [R`Берём один корень $2 + i$, вектор, раскладываем: Re и Im — два решения`, R`Решаем для обоих корней и складываем`, R`Ищем присоединённый вектор`, R`Пишем $C_1e^{2t} + C_2e^{t}$`], R`Комплексные корни — одно комплексное решение даёт два действительных: действительную и мнимую части.`],
-    ['$\\lambda$ двойной, вектор один. Как найти второй?', '', [R`Присоединённый: $(A - \lambda E)\vec h_2 = \vec h_1$`, R`$\vec h_2 = \vec h_1$`, R`$\vec h_2 = t\vec h_1$`, R`$(A - \lambda E)\vec h_2 = 0$`], R`Решение: $C_1\vec h_1e^{\lambda t} + C_2(\vec h_1t + \vec h_2)e^{\lambda t}$.`],
+    [R`Характеристическое уравнение $|A - \lambda E| = 0$ дало **один корень два раза** (двойное $\lambda$). Для него нашёлся только **один** собственный вектор $\vec h_1$. А для ответа нужны два вектора. Каким уравнением ищут второй вектор $\vec h_2$?`, '', [R`Присоединённый: $(A - \lambda E)\vec h_2 = \vec h_1$`, R`$\vec h_2 = \vec h_1$`, R`$\vec h_2 = t\vec h_1$`, R`$(A - \lambda E)\vec h_2 = 0$`], R`Второй вектор — **присоединённый**: та же матрица $A - \lambda E$, но справа вместо нулей стоят числа вектора $\vec h_1$. **Пример:** $\dot x = 3x - y$, $\dot y = x + y$. $\lambda^2 - 4\lambda + 4 = 0$, $\lambda = 2$ (двойной). $A - 2E = \begin{pmatrix}1 & -1\\ 1 & -1\end{pmatrix}$, из $a - b = 0$: $\vec h_1 = \begin{pmatrix}1\\ 1\end{pmatrix}$. Присоединённый: $a - b = 1$, берём $b = 0$, $a = 1$: $\vec h_2 = \begin{pmatrix}1\\ 0\end{pmatrix}$. Ответ: $X = C_1\vec h_1e^{2t} + C_2(\vec h_1t + \vec h_2)e^{2t}$, то есть $x = C_1e^{2t} + C_2(t + 1)e^{2t}$, $y = C_1e^{2t} + C_2te^{2t}$.`, 'sys',
+      [R`Это тот же самый вектор, нового решения он не даст — получится дважды одно и то же.`, R`$t\vec h_1$ — это не вектор из чисел, и такое уравнение не решают. Буква $t$ появляется только в ответе: $C_2(\vec h_1t + \vec h_2)e^{\lambda t}$.`, R`Это уравнение для **собственного** вектора — оно опять даст $\vec h_1$ (или ему пропорциональный). Справа должен стоять $\vec h_1$, а не ноль.`],
+      R`Что здесь происходит: в системе корень $\lambda$ повторился, а вектор нашёлся один. Вопрос — по какому уравнению ищут второй вектор. Подсказка: матрица та же $A - \lambda E$, меняется только правая часть.`],
     ['Собственные числа:', R`$\dot x = 3x - y,\;\; \dot y = x + y$`, [R`$\lambda = 2$, двойной`, R`$\lambda = 3$ и $1$`, R`$\lambda = 2 \pm i$`, R`$\lambda = 4$ и $0$`], R`$(3 - \lambda)(1 - \lambda) + 1 = \lambda^2 - 4\lambda + 4 = (\lambda - 2)^2$.`],
     ['Вариация постоянных: условие для $C_1\'$, $C_2\'$', R`$\dot X = AX + F$`, [R`$C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$`, R`$C_1'\vec h_1 + C_2'\vec h_2 = 0$`, R`$C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t} = F$`, R`$C_1' + C_2' = F$`], R`Слагаемые с $\lambda$ сокращаются, потому что $A\vec h = \lambda\vec h$.`],
     ['Можно ли свести систему к одному уравнению?', '', [R`У преподавателя — нельзя, решаем через собственные векторы`, R`Да, так и надо`, R`Только для неоднородных`, R`Только если корни комплексные`], R`В практике прямо написано: «Решать на практике таким методом НЕЛЬЗЯ!»`],
@@ -1094,6 +1096,12 @@ function hintFor(q) {
 
 // ---------- мои вопросы: разборы по темам ----------
 const FAQ = [
+  ['sys', String.raw`«$\lambda$ двойной, вектор один. Как найти второй?» — что значит эта формулировка?`, [
+    String.raw`**«$\lambda$ двойной»** — уравнение $|A - \lambda E| = 0$ дало один корень два раза, например $(\lambda - 2)^2 = 0$, $\lambda_1 = \lambda_2 = 2$.`,
+    String.raw`**«Вектор один»** — из $(A - \lambda E)\vec h = 0$ получается только один собственный вектор $\vec h_1$ (все остальные ему пропорциональны).`,
+    String.raw`**«Как найти второй»** — для ответа нужно два вектора. Второй — **присоединённый**: решаем $(A - \lambda E)\vec h_2 = \vec h_1$ (та же матрица, но справа числа из $\vec h_1$, а не нули).`,
+    String.raw`**Пример.** $\dot x = 3x - y$, $\dot y = x + y$: $\lambda = 2$ двойной, $A - 2E = \begin{pmatrix}1 & -1\\ 1 & -1\end{pmatrix}$. Собственный: $a - b = 0$, $\vec h_1 = \begin{pmatrix}1\\ 1\end{pmatrix}$. Присоединённый: $a - b = 1$, $\vec h_2 = \begin{pmatrix}1\\ 0\end{pmatrix}$.`,
+    String.raw`**Ответ:** $X = C_1\vec h_1e^{\lambda t} + C_2(\vec h_1t + \vec h_2)e^{\lambda t}$: $x = C_1e^{2t} + C_2(t + 1)e^{2t}$, $y = C_1e^{2t} + C_2te^{2t}$.`]],
   ['full', String.raw`Полные дифференциалы: $P$ и $Q$ — что по чему дифференцировать?`, [
     String.raw`Ты права: в курсовой уравнение записано как $P\,dx + Q\,dy = 0$, а функция — $U(x, y)$. В тренажёре теперь тоже $P$, $Q$ и $U$.`,
     String.raw`Только дифференцируют **наоборот**, крест-накрест: $P$ — по $y$, $Q$ — по $x$. Условие: $\frac{\partial P}{\partial y} = \frac{\partial Q}{\partial x}$.`,
@@ -1636,6 +1644,7 @@ function gFullU() {               // найти U
 }
 GENS.full = [gPart, gPart, gFullCheck, gFullU, gFullU];
 
+
 function makeRound(L) {
   if (L.custom) return L.custom();
   const g = (fn, n = 1) => F.gen(fn, n);
@@ -2112,7 +2121,7 @@ const INT_POOL = (tp) => [
   ...IBUG.filter((b) => b[4] === tp).map((b) => ({ k: 'bug|' + b[0], f: () => bugQ(b) })),
   ...(tp === 'ii_parts' ? UQ.map((u) => ({ k: 'u|' + u[0], f: () => uQ(u) })) : []),
   ...({ ii_t: [() => gMatchTab(ITAB, 'Сопоставь функцию и её интеграл (без $+C$)', 'ii_t')], ii_p: [giPow, giPoly, giTrigExp, giLnAtan, giSubst, giCoefNum], ii_parts: [gpFinal, gpFinal, gpDuV, gpNum],
-       dd_t: [() => gMatchTab(DTAB, 'Сопоставь функцию и её производную', 'dd_t')], dd_p: [gdTable, gdTable, gdPoly, gdNum], dd_r: [gdRule, gdRule, gdRule] }[tp] || []).map((fn) => ({ k: 'g|' + Math.random(), f: fn }))
+       dd_t: [() => gMatchTab(DTAB, 'Сопоставь функцию и её производную', 'dd_t')], dd_p: [gdTable, gdTable, gdPoly, gdNum], dd_r: [gdRule, gdRule, gdRule], dd_x: [gPartD, gPartD, gPartD, gPartNum, gPartNum, gPartMix] }[tp] || []).map((fn) => ({ k: 'g|' + Math.random(), f: fn }))
 ];
 function intRound(tp, n) {
   const st = INT_POOL(tp).filter((x) => !x.k.startsWith('g|')); const gens = INT_POOL(tp).filter((x) => x.k.startsWith('g|'));
@@ -2177,6 +2186,7 @@ Object.assign(HINT, {
   ii_parts: R`$\int u\,dv = uv - \int v\,du$. $u$ — по ЛИАТЭ (Логарифм, обратные тригонометрИческие, Алгебраические, Тригонометрические, Экспонента — что раньше). $du$ — продифференцировать $u$, $v$ — проинтегрировать $dv$ без $C$.`,
   dd_t: R`Вспомни таблицу производных — она в шпаргалке сбоку.`,
   dd_p: R`Разбей на слагаемые, каждое — по таблице. Если внутри $kx$ — умножь на $k$. Число без $x$ даёт $0$.`,
+  dd_x: R`По $y$: буква $x$ — просто число (как $5$). По $x$: $y$ — число. Слагаемое без нужной буквы даёт $0$, множитель с другой буквой остаётся.`,
   dd_r: R`Произведение: $u'v + uv'$. Частное: $\frac{u'v - uv'}{v^2}$. Сложная: производная внешней × производная внутренней.`
 });
 Object.assign(ALGO, {
@@ -2185,9 +2195,10 @@ Object.assign(ALGO, {
   ii_parts: ['По частям', [R`$\int u\,dv = uv - \int v\,du$.`, R`$u$ — по ЛИАТЭ: **Л**огарифм, обратные тригонометр**И**ческие, **А**лгебраические, **Т**ригонометрические, **Э**кспонента (что раньше — то $u$).`, R`$du$ — продифференцировать $u$; $v$ — проинтегрировать $dv$, без $C$.`, R`Записать $uv - \int v\,du$, взять новый интеграл, $+C$.`, R`$x^n$ — по частям $n$ раз; $\ln x$, $\arctg x$ — $dv = dx$.`]],
   dd_t: ['Таблица производных', [DER_TABLE, R`$(C)' = 0$, $(kf)' = kf'$, $(f \pm g)' = f' \pm g'$.`]],
   dd_p: ['Как брать производную', [R`Разбить на слагаемые, вынести числа.`, R`Каждое — по таблице; число без $x$ → $0$.`, R`Внутри $kx$ — умножить на $k$.`, R`Значение в точке — сначала $f'(x)$, потом подставить.`]],
+  dd_x: ['Частные производные', [R`$\frac{\partial f}{\partial x}$ — по $x$, а $y$ — число; $\frac{\partial f}{\partial y}$ — по $y$, а $x$ — число.`, R`Слагаемое без нужной буквы $\to 0$: $(5y^3)'_x = 0$.`, R`Множитель с другой буквой остаётся: $(x^2y^3)'_x = 2xy^3$, $(x^2y^3)'_y = 3x^2y^2$.`, R`$(y\sin x)'_x = y\cos x$, $(y\sin x)'_y = \sin x$, $(xe^y)'_y = xe^y$.`, R`Смешанная: $\frac{\partial^2 f}{\partial x\,\partial y}$ — сначала по $x$, потом результат по $y$ (порядок не важен).`]],
   dd_r: ['Правила дифференцирования', [R`$(uv)' = u'v + uv'$.`, R`$\left(\frac uv\right)' = \frac{u'v - uv'}{v^2}$.`, R`$\big(f(g(x))\big)' = f'(g(x))\cdot g'(x)$.`]]
 });
-const INT_ORDER = ['ii_t', 'ii_p', 'ii_parts'], DER_ORDER = ['dd_t', 'dd_p', 'dd_r'];
+const INT_ORDER = ['ii_t', 'ii_p', 'ii_parts'], DER_ORDER = ['dd_t', 'dd_p', 'dd_r', 'dd_x'];
 let FAM = null;
 const IBLOCKS = [{ n: 'Интенсив: интегралы', t: INT_ORDER }, { n: 'Интенсив: производные', t: DER_ORDER }];
 const INTENS = {
@@ -2198,7 +2209,8 @@ const INTENS = {
   der: { name: 'Интенсив: производные', levels: [
     { n: 'D1', name: 'Теория', sub: 'смысл производной, таблица, простые правила', topic: 'dd_t', size: 8 },
     { n: 'D2', name: 'Практика', sub: 'таблица, $kx$ внутри, значение в точке', topic: 'dd_p', size: 10 },
-    { n: 'D3', name: 'Правила', sub: 'произведение, частное, сложная функция', topic: 'dd_r', size: 10 }] }
+    { n: 'D3', name: 'Правила', sub: 'произведение, частное, сложная функция', topic: 'dd_r', size: 10 },
+    { n: 'D4', name: 'Частные производные', sub: R`функция двух букв: по $x$ и по $y$`, topic: 'dd_x', size: 10 }] }
 };
 function intens(fam) {
   FAM = fam; CUR = null; const I = INTENS[fam];
@@ -3956,6 +3968,49 @@ TV_SLIPS.push(
   [R`После $M(X^2) - M(X)^2$ записано «$M(x) = 5{,}9 - 5{,}29 = 0{,}61$»`, R`Это дисперсия: $D(X) = 0{,}61$, а $M(X) = 2{,}3$.`],
   [R`Карты: «$n = C_4^3C_4^2C_{44}^8 = m$» и $P = \frac nm$`, R`Наоборот: $n = C_{52}^{13}$ — все исходы, $m$ — нужные, $P = \frac mn$.`]
 );
+
+TOPICS.dd_x = { t: 'Производные: частные',
+  s: [R`**Откуда взялись.** У функции бывает не одна буква, а две: $f(x, y) = x^2y^3 + 5y$. Её можно менять «по $x$» или «по $y$» — получаются две разные производные. Нужны в полных дифференциалах: $\frac{\partial P}{\partial y}$ и $\frac{\partial Q}{\partial x}$.`,
+      R`**Запись.** $\frac{\partial f}{\partial x}$ или $f'_x$ — частная производная по $x$; $\frac{\partial f}{\partial y}$ или $f'_y$ — по $y$. Значок $\partial$ читается «дэ круглое».`,
+      R`**Главное правило.** Берём производную по $y$ — значит **$x$ считаем обычным числом**, как $5$ или $7$. По $x$ — **$y$ число**. Дальше всё по обычной таблице производных.`,
+      R`**Три случая для одного слагаемого** (по $y$): 1) нужной буквы нет — это число, производная $0$: $(7x^2)'_y = 0$; 2) другая буква — множитель, она **остаётся**: $(x^3y^2)'_y = x^3\cdot2y = 2x^3y$ (как $(5y^2)' = 10y$); 3) только нужная буква — как обычно: $(4y^3)'_y = 12y^2$.`,
+      R`**С функциями:** $(y\sin x)'_x = y\cos x$ ($y$ — множитель), $(y\sin x)'_y = \sin x$ ($\sin x$ — число); $(x^2e^y)'_y = x^2e^y$, $(x^2e^y)'_x = 2xe^y$.`,
+      R`**Значение в точке.** Сначала найди производную, потом подставь числа: $f = x^2y^3$, $f'_x = 2xy^3$, в точке $(1; 2)$: $2\cdot1\cdot8 = 16$.`,
+      R`**Смешанная производная** $\frac{\partial^2 f}{\partial x\,\partial y}$ — взять по $x$, потом результат по $y$. Для обычных функций порядок не важен — поэтому в полных дифференциалах $\frac{\partial P}{\partial y}$ и $\frac{\partial Q}{\partial x}$ совпадают.`],
+  ex: R`$f = 3x^2y + y^4 - 5x$. По $x$: $6xy + 0 - 5 = 6xy - 5$. По $y$: $3x^2 + 4y^3 - 0 = 3x^2 + 4y^3$.`,
+  trap: R`Не выбрасывай множитель с другой буквой: $(x^2y^3)'_x = 2xy^3$, а не $2x$. И не бери производную сразу по обеим буквам.` };
+ZERO.dd_x = { a: R`Это производная функции, в которой две буквы, $x$ и $y$. Берём производную только по одной букве, а вторую на это время считаем просто числом.`,
+  w: [[R`$\frac{\partial f}{\partial x}$`, R`частная производная по $x$; $y$ — число`], [R`$\frac{\partial f}{\partial y}$`, R`частная производная по $y$; $x$ — число`], ['$\\partial$', 'читается «дэ круглое» — значит, производная частная']],
+  s: [R`Посмотри, по какой букве нужна производная.`, R`Вторую букву мысленно замени числом, например $5$.`, R`Каждое слагаемое — по таблице: без нужной буквы $\to 0$, множитель с другой буквой остаётся.`, R`Сложи результаты.`],
+  q: R`Найди $\frac{\partial}{\partial y}(x^3y^2 + 4x)$.`,
+  e: [[R`По $y$, значит $x$ — число. Первое слагаемое: как $(5y^2)' = 10y$`, R`(x^3y^2)'_y = 2x^3y`], [R`$4x$ — без $y$, это число`, R`(4x)'_y = 0`], ['Складываем', R`\frac{\partial}{\partial y}(x^3y^2 + 4x) = 2x^3y`]],
+  z: R`По $y$ — $x$ число, по $x$ — $y$ число.` };
+ITF.push(
+  [R`$\frac{\partial}{\partial y}(7x^2) = 0$.`, true, R`По $y$ буква $x$ — число, $7x^2$ — тоже число.`, 'dd_x'],
+  [R`$\frac{\partial}{\partial x}(x^2y^3) = 2x$.`, false, R`$y^3$ — множитель-число, он остаётся: $2xy^3$.`, 'dd_x'],
+  [R`$\frac{\partial}{\partial y}(y\sin x) = \sin x$.`, true, R`$\sin x$ — число-множитель, $(y)' = 1$.`, 'dd_x'],
+  [R`$\frac{\partial}{\partial x}(xe^y) = xe^y$.`, false, R`По $x$: $e^y$ — число, $(x)' = 1$, ответ $e^y$. А $xe^y$ — это производная по $y$.`, 'dd_x'],
+  [R`Частная производная по $x$: букву $y$ считают числом.`, true, R`Так и есть — меняется только $x$.`, 'dd_x']);
+function gPartD() { const q = gPart(); q.topic = 'dd_x'; return q; }
+function gPartNum() {
+  let T, v, x0, y0, ans;
+  do { T = [{ c: nzc(), m: ri(1, 3), n: ri(1, 3), f: '' }, pick([{ c: nzc(), m: ri(1, 3), n: 0, f: '' }, { c: nzc(), m: 0, n: ri(1, 3), f: '' }]), { c: nzc(), m: ri(0, 1), n: ri(0, 1), f: '' }].filter((t) => t.m + t.n > 0);
+    v = pick(['x', 'y']); x0 = pick([1, 2, -1]); y0 = pick([1, 2, -1]);
+    ans = dPoly(T, v).reduce((s, t) => s + t.c * x0 ** t.m * y0 ** t.n, 0); } while (Math.abs(ans) > 200);
+  const D = dPoly(T, v), o = v === 'x' ? 'y' : 'x';
+  const q = numQ(`Найди $\\frac{\\partial f}{\\partial ${v}}$ в точке $(${x0};\\, ${y0})$ (введи число)`, 'f(x, y) = ' + polyTex(T), ans, String(ans), `$\\frac{\\partial f}{\\partial ${v}} = ${polyTex(D)}$; подставляем $x = ${x0}$, $y = ${y0}$: $${ans}$.`, 'dd_x');
+  q.extra = [[`Производная по $${v}$ ($${o}$ — число)`, `\\frac{\\partial f}{\\partial ${v}} = ${polyTex(D)}`], [`Подставляем $x = ${x0}$, $y = ${y0}$`, `${D.length ? D.map((t, i) => (i ? (t.c < 0 ? ' - ' : ' + ') : (t.c < 0 ? '-' : '')) + Math.abs(t.c) + (t.m ? '\\cdot(' + x0 + ')' + (t.m > 1 ? '^' + t.m : '') : '') + (t.n ? '\\cdot(' + y0 + ')' + (t.n > 1 ? '^' + t.n : '') : '')).join('') : '0'} = ${ans}`]];
+  return q;
+}
+function gPartMix() {             // смешанная производная
+  const T = [{ c: nzc(), m: ri(1, 3), n: ri(1, 3), f: '' }, pick([{ c: nzc(), m: ri(2, 4), n: 0, f: '' }, { c: nzc(), m: 0, n: 1, f: 'sx' }, { c: nzc(), m: 1, n: 0, f: 'ey' }]), { c: nzc(), m: 0, n: ri(2, 3), f: '' }];
+  const fx = dPoly(T, 'x'), fxy = dPoly(fx, 'y'), right = polyTex(fxy);
+  const wrongs = [polyTex(fx), polyTex(dPoly(T, 'y')), polyTex(dPoly(fx, 'x')), polyTex(dPoly(dPoly(T, 'y'), 'y'))];
+  const q = choiceQ('Найди смешанную производную $\\frac{\\partial^2 f}{\\partial x\\,\\partial y}$', 'f(x, y) = ' + polyTex(T), right, uniq(right, wrongs.filter((w) => w !== right)),
+    `Сначала по $x$: $${polyTex(fx)}$. Потом это по $y$: $${right}$.`, 'dd_x');
+  q.extra = [['Сначала по $x$ ($y$ — число)', `\\frac{\\partial f}{\\partial x} = ${polyTex(fx)}`], ['Потом результат по $y$ ($x$ — число)', `\\frac{\\partial^2 f}{\\partial x\\,\\partial y} = ${right}`]];
+  return q;
+}
 
 function krScreen() {
   app.innerHTML = `
