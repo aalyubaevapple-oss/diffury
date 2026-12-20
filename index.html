@@ -262,7 +262,9 @@ h1 { font-size: 1.5rem; }
 .ncol.on { box-shadow: 0 0 0 3px var(--pen); }
 .ntool { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: 600 0.88rem var(--f-body); cursor: pointer; }
 .ntool.on { background: var(--pen); color: #fff; border-color: var(--pen); }
-.ncv { width: 100%; border: 2px solid var(--line); border-radius: 14px; touch-action: none; background: #fffdf6; display: block; }
+.nwrap { width: 100%; overflow: auto; border: 2px solid var(--line); border-radius: 14px; background: #fffdf6; -webkit-overflow-scrolling: touch; }
+.ncv { touch-action: none; background: #fffdf6; display: block; }
+.nzv { min-width: 46px; text-align: center; font: 600 0.88rem var(--f-body); color: var(--muted); }
 .ntx { width: 100%; min-height: 60vh; border: 2px solid var(--line); border-radius: 14px; padding: 12px; font: 1rem/1.5 var(--f-body); background: #fffdf6; color: #1d2b21; resize: vertical; }
 .ptree { display: block; margin: 6px 0; } .ptree .tl { stroke: #9bb3a3; stroke-width: 2; } .ptree .tl.hit { stroke: var(--pen); stroke-width: 3; }
 .ptree .tn { fill: var(--pen); } .ptree .tn.root { fill: #1d2b21; } .ptree text { font: 600 11px var(--f-body); fill: var(--ink); } .ptree .tp { fill: #7a5530; font-size: 11.5px; } .ptree .th { font-size: 10.5px; fill: var(--muted); }
@@ -336,7 +338,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-165030';
+const APP_VERSION = '2026-12-20-165536';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4941,7 +4943,9 @@ function notesOpen() {
     ${dr ? `<div class="ntools">${cols.map(([c, n]) => `<button class="ncol ${NOTE.col === c && !NOTE.er ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="${n}"></button>`).join('')}
       <button class="ntool ${NOTE.er ? 'on' : ''}" id="ner">Ластик</button>
       <button class="ntool" id="nw">${NOTE.w <= 2 ? 'Тонко' : NOTE.w <= 4 ? 'Средне' : 'Толсто'}</button></div>
-      <canvas id="ncv" class="ncv"></canvas>
+      <div class="ntools"><button class="ntool" id="nzo">−</button><span class="nzv" id="nzv">${Math.round((NOTE.z || 1) * 100)}%</span><button class="ntool" id="nzi">+</button><button class="ntool" id="nz1">1:1</button><button class="ntool ${NOTE.pan ? 'on' : ''}" id="npan">✋ Двигать</button></div>
+      <div class="nwrap" id="nwrap"><canvas id="ncv" class="ncv"></canvas></div>
+      <p class="bsum" style="margin:0">Два пальца — приблизить, отдалить, сдвинуть лист.</p>
       <div class="ntools"><button class="ntool" id="nun">↶ Отменить</button><button class="ntool" id="ncl">Очистить лист</button></div>`
     : `<textarea id="ntx" class="ntx" placeholder="Пиши здесь: формулы, что спросить, что повторить перед зачётом…">${(NOTE.txt || '').replace(/</g, '&lt;')}</textarea>`}
     <p class="foot" id="nmsg" style="text-align:left">Всё сохраняется само, в этом телефоне.</p>`;
@@ -4949,20 +4953,39 @@ function notesOpen() {
   document.getElementById('shx').onclick = cheatClose;
   sh.querySelectorAll('[data-nm]').forEach((b) => b.onclick = () => { NOTE.mode = b.dataset.nm; noteSave(); notesOpen(); });
   if (!dr) { const t = document.getElementById('ntx'); t.oninput = () => { NOTE.txt = t.value; noteSave(); }; return; }
-  const cv = document.getElementById('ncv'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = Math.round(W * 1.3);
-  cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const wrap = document.getElementById('nwrap'), cv = document.getElementById('ncv'), ctx = cv.getContext('2d');
+  const W = wrap.clientWidth - 4, H = Math.round(W * 1.3), RES = Math.min(4, (window.devicePixelRatio || 1) * 2);   // запас разрешения для приближения
+  cv.width = W * RES; cv.height = H * RES; ctx.scale(RES, RES); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  let z = NOTE.z || 1;
+  const setZ = (nz, cx, cy) => {        // cx, cy — точка экрана, которая должна остаться на месте
+    nz = Math.max(1, Math.min(4, nz)); const r = wrap.getBoundingClientRect(), ox = (cx == null ? r.width / 2 : cx - r.left), oy = (cy == null ? r.height / 2 : cy - r.top);
+    const lx = (wrap.scrollLeft + ox) / z, ly = (wrap.scrollTop + oy) / z; z = nz; NOTE.z = z;
+    cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px'; wrap.scrollLeft = lx * z - ox; wrap.scrollTop = ly * z - oy;
+    const zv = document.getElementById('nzv'); if (zv) zv.textContent = Math.round(z * 100) + '%';
+  };
+  wrap.style.height = Math.min(H, Math.round(window.innerHeight * 0.62)) + 'px'; setZ(z);
   const bg = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore();
-    ctx.strokeStyle = 'rgba(90,140,200,.18)'; ctx.lineWidth = 1; for (let y = 20; y < H; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } for (let x = 20; x < W; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } };
+    ctx.strokeStyle = 'rgba(90,140,200,.18)'; ctx.lineWidth = 0.6; for (let y = 15; y < H; y += 15) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } for (let x = 15; x < W; x += 15) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } };
   const load = (url, cb) => { const im = new Image(); im.onload = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(im, 0, 0, cv.width, cv.height); ctx.restore(); if (cb) cb(); }; im.src = url; };
   bg(); if (NOTE.img) load(NOTE.img);
   const store = () => { try { NOTE.img = cv.toDataURL('image/png'); noteSave(); } catch (e) {} };
-  let drawing = false, last = null;
-  const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  cv.onpointerdown = (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing = true; last = pt(e); NUNDO.push(cv.toDataURL('image/png')); if (NUNDO.length > 15) NUNDO.shift();
-    ctx.strokeStyle = NOTE.er ? '#fffdf6' : NOTE.col; ctx.lineWidth = NOTE.er ? 18 : NOTE.w * (e.pointerType === 'pen' && e.pressure ? 0.6 + e.pressure : 1);
+  const pts = new Map(); let drawing = false, last = null, pinch = null, panSt = null;
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  const two = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  cv.onpointerdown = (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) { if (drawing) { drawing = false; const u = NUNDO.pop(); if (u) { bg(); load(u); } } const t = two(); pinch = { d: t.d, z, x: t.x, y: t.y }; return; }
+    if (pts.size > 2) return;
+    if (NOTE.pan) { panSt = { x: e.clientX, y: e.clientY, l: wrap.scrollLeft, t: wrap.scrollTop }; return; }
+    drawing = true; last = pt(e); NUNDO.push(cv.toDataURL('image/png')); if (NUNDO.length > 15) NUNDO.shift();
+    ctx.strokeStyle = NOTE.er ? '#fffdf6' : NOTE.col; ctx.lineWidth = (NOTE.er ? 16 : NOTE.w * (e.pointerType === 'pen' && e.pressure ? 0.6 + e.pressure : 1)) / Math.sqrt(z);
     ctx.beginPath(); ctx.arc(last[0], last[1], ctx.lineWidth / 2, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); };
-  cv.onpointermove = (e) => { if (!drawing) return; e.preventDefault(); const p = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; };
-  cv.onpointerup = cv.onpointercancel = () => { if (!drawing) return; drawing = false; store(); };
+  cv.onpointermove = (e) => { if (!pts.has(e.pointerId)) return; e.preventDefault(); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size === 2) { const t = two(); setZ(pinch.z * t.d / pinch.d, t.x, t.y); wrap.scrollLeft -= t.x - pinch.x; wrap.scrollTop -= t.y - pinch.y; pinch.x = t.x; pinch.y = t.y; return; }
+    if (panSt) { wrap.scrollLeft = panSt.l - (e.clientX - panSt.x); wrap.scrollTop = panSt.t - (e.clientY - panSt.y); return; }
+    if (!drawing) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; };
+  cv.onpointerup = cv.onpointercancel = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { panSt = null; noteSave(); } if (!drawing) return; drawing = false; store(); };
+  document.getElementById('nzi').onclick = () => setZ(z * 1.5); document.getElementById('nzo').onclick = () => setZ(z / 1.5); document.getElementById('nz1').onclick = () => setZ(1);
+  document.getElementById('npan').onclick = () => { NOTE.pan = !NOTE.pan; noteSave(); document.getElementById('npan').classList.toggle('on', NOTE.pan); };
   sh.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { NOTE.col = b.dataset.c; NOTE.er = false; noteSave(); notesOpen(); });
   document.getElementById('ner').onclick = () => { NOTE.er = !NOTE.er; noteSave(); notesOpen(); };
   document.getElementById('nw').onclick = () => { NOTE.w = NOTE.w <= 2 ? 3.5 : NOTE.w <= 4 ? 6 : 2; noteSave(); notesOpen(); };
