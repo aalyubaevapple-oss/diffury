@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Диффуры">
+<meta name="theme-color" content="#2b8a4a">
 <title>Тренажёр по диффурам</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=Caveat:wght@600&display=swap">
@@ -157,6 +161,7 @@ math { font-size: 1.12em; }
 .resume { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; background: var(--card); border: 2px solid var(--pen); border-radius: 20px; padding: 10px 12px; box-shadow: 0 3px 0 var(--pad2); }
 .resume .rs { display: flex; flex-direction: column; min-width: 0; } .resume .rs small { color: var(--muted); font-size: 0.82rem; }
 .resume .go { grid-column: 1 / -1; padding: 10px; } .resume .ghost.sm { grid-column: 1 / -1; }
+.bta { width: 100%; font: 0.8rem/1.3 ui-monospace, monospace; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; background: var(--paper); color: var(--ink); word-break: break-all; margin-bottom: 8px; }
 .tlabel { margin: 0 0 4px; font-size: 0.78rem; color: var(--pen); text-transform: uppercase; letter-spacing: 0.04em; }
 .tlabel b { text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
 .hint .th { margin-top: 8px; }
@@ -255,6 +260,24 @@ h1 { font-size: 1.5rem; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 .hero .ico { animation: bob 3s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .hero .ico, .hop.go2 { animation: none; } .hop { transition: none; } .opt { transition: none; } }
+/* пропуск и объяснение с нуля */
+.nb { white-space: nowrap; }
+.qbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.qbtns .ghost { flex: 1 1 200px; padding: 10px 12px; font-size: 0.9rem; color: var(--pen); }
+.card.mini { padding-right: 18px; }
+.zero { display: flex; flex-direction: column; gap: 10px; }
+.zero h2 { margin-top: 8px; }
+.zero p { margin: 0; line-height: 1.6; }
+.zw { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.zw > div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; }
+.zw dt { font-weight: 600; color: var(--pen); } .zw dd { margin: 2px 0 0; font-size: 0.95rem; }
+.zs, .zst { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; line-height: 1.55; }
+.zst li::marker, .zs li::marker { color: var(--pen); font-weight: 600; }
+.zf { overflow-x: auto; background: var(--good-bg); border-radius: 12px; padding: 8px 10px; margin-top: 4px; }
+.zq { background: var(--card); border: 1.5px dashed var(--pad); border-radius: 14px; padding: 10px 12px; }
+.zz, .warn2 { margin: 0; background: var(--card); border: 1.5px solid var(--margin); border-radius: 14px; padding: 10px 12px; }
+.fb.sol { margin-top: 12px; }
+.th .zero { margin-top: 10px; } .th .zst { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -267,7 +290,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-094038';
+const APP_VERSION = '2026-12-20-130436';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -277,11 +300,32 @@ const APP_VERSION = '2026-12-20-094038';
 })();
 
 // ---------- математика ----------
+const KMAC = { '\\tg': '\\operatorname{tg}', '\\ctg': '\\operatorname{ctg}', '\\arctg': '\\operatorname{arctg}' };
+const texLen = (t) => t.replace(/\\(;|,|!|\s)/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}\\\s^_&]/g, '').length;
+// длинную формулу режем на куски по «=», «,» (а если и так длинно — по «+» и «−»), чтобы на телефоне она переносилась, а не вылезала
+function cutTex(t, re) {
+  const out = []; let d = 0, env = 0, from = 0;
+  for (let i = 0; i < t.length; i++) {
+    const rest = t.slice(i);
+    if (rest.startsWith('\\begin')) { env++; i += 5; continue; } if (rest.startsWith('\\end')) { env--; i += 3; continue; }
+    if (rest.startsWith('\\left')) { env++; i += 5; continue; } if (rest.startsWith('\\right')) { env--; i += 6; continue; }
+    const c = t[i]; if (c === '\\' && /[{}|;,! ]/.test(t[i + 1] || '')) { if (d || env) { i++; continue; } }
+    if (c === '{' || c === '(' || c === '[') d++; else if (c === '}' || c === ')' || c === ']') d--;
+    if (d < 0) return [t];
+    if (!d && !env) { const m = re.exec(rest); if (m && m.index === 0 && i > from) { const at = i + (m[1] || '').length; out.push(t.slice(from, at)); from = at; i = at + (m[0].length - (m[1] || '').length) - 1; } }
+  }
+  if (d || env) return [t]; out.push(t.slice(from)); return out.filter((x) => x.trim());
+}
+function splitTex(t) {
+  const step = (arr, n, re) => arr.flatMap((p) => texLen(p) <= n ? [p] : cutTex(p, re));
+  return step(step(step([t], 13, /^(,(?:\\;|\\,|\s)+)/), 20, /^ (?:=|\\approx|\\le|\\ge|\\ne|<|>) /), 24, /^ [+-] /);
+}
+// минус после «=», «(» и запятой — это знак числа, а не вычитание: без лишних пробелов
+const K = (t) => { try { return katex.renderToString(t, { output: 'mathml', throwOnError: false, macros: { ...KMAC } }).replace(/(<mo[^>]*>(?:[=≈≤≥≠(\[,;⋅<>{]|&lt;|&gt;)<\/mo>(?:<mspace[^>]*>(?:<\/mspace>)?)*)<mo>−<\/mo>/g, '$1<mo form="prefix" lspace="0em" rspace="0em">−</mo>'); } catch (e) { return t; } };
 function M(s) {
-  return String(s).replace(/\$([^$]+)\$/g, (_, t) => {
-    try { return katex.renderToString(t, { output: 'mathml', throwOnError: false,
-      macros: { '\\tg': '\\operatorname{tg}', '\\ctg': '\\operatorname{ctg}', '\\arctg': '\\operatorname{arctg}' } }); }
-    catch (e) { return t; }
+  return String(s).replace(/\$([^$]+)\$([,.;:!?»)]*)/g, (_, t, p) => {
+    const a = splitTex(t).map((x, i) => K((i && /^ (?:[=+<>-]|\\approx|\\le|\\ge|\\ne)/.test(x) ? '{}' : '') + x));
+    const last = a.pop(); return a.map((x) => x + '\u200B').join('') + (p ? `<span class="nb">${last}${p}</span>` : last);
   });
 }
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -527,7 +571,7 @@ const LEVELS = [
   { n: 4, name: 'Характеристическое уравнение', sub: R`корни → $y_{\text{о.о.}}$`, rule: [R`Разные $k$: $C_1e^{k_1x} + C_2e^{k_2x}$. Двойной: $(C_1 + C_2x)e^{kx}$. Комплексные $\alpha \pm i\beta$: $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`], bank: 4 },
   { n: 5, name: 'Метод подбора', sub: R`$\chi$, $r$ и проект`, rule: [R`$\chi = \alpha + i\beta$. $r$ — сколько раз $\chi$ среди корней. Проект: $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$, косинус и синус — оба.`], bank: 5 },
   { n: 6, name: 'Подбор или Лагранж', sub: 'и система для C′', rule: [R`Экспонента, многочлен, синус, косинус и их произведения — подбор. Всё остальное ($\frac1{\sin x}$, $\tg x$, $\ln x$, $\sqrt x$) — Лагранж: $C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f$.`], bank: 6 },
-  { n: 7, name: 'Системы', sub: 'λ, векторы, ответ', rule: [R`$|A - \lambda E| = 0$ → $\lambda$ → вектор из $(a_{11} - \lambda)a + a_{12}b = 0$ → $X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$. Комплексные — Re и Im, двойной — присоединённый вектор.`], bank: 7, types: 3 },
+  { n: 7, name: 'Системы', sub: 'λ, векторы, ответ', rule: [R`**1.** Матрица из чисел перед $x$ и $y$: $A = \begin{pmatrix}a_{11} & a_{12}\\ a_{21} & a_{22}\end{pmatrix}$.`, R`**2.** $(a_{11} - \lambda)(a_{22} - \lambda) - a_{12}a_{21} = 0$ → находим $\lambda_1$ и $\lambda_2$.`, R`**3.** Для каждого $\lambda$ ищем вектор $\vec h = \begin{pmatrix}a\\ b\end{pmatrix}$, где $a$ и $b$ — два неизвестных числа: $(a_{11} - \lambda)a + a_{12}b = 0$. Одно выбираем сами, второе считаем.`, R`**4.** Ответ: $X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$. Верхние числа — это $x$, нижние — $y$.`, R`Комплексные $\lambda$ — часть без $i$ и часть при $i$. Двойной — присоединённый вектор.`], bank: 7, types: 3 },
   { n: 8, name: 'Бернулли или однородное', sub: '20 уравнений: однородное, Бернулли, оба или ни то ни другое', rule: [R`**Однородное** — все слагаемые одной степени, $y'$ зависит только от $\frac yx$; нет $e^x$, $\sin x$, $\ln x$, свободных чисел.`, R`**Бернулли** — $y' + p(x)y = q(x)y^n$: $y$ стоит только **множителем** ($y$ и $y^n$), коэффициенты — любые функции $x$, слагаемого без $y$ нет.`], make: () => shuffle(HB).slice(0, 10).map(hbQ) },
   { n: 9, name: 'Финал: всё вперемешку', sub: 'как на защите', rule: ['Вопросы из всех уровней. Здесь проверяется, что вы узнаёте вид без подсказки.'], mix: true }
 ];
@@ -709,16 +753,34 @@ const TOPICS = {
     ex: R`$y'' + y = \frac1{\sin x}$: $y_1 = \cos x$, $y_2 = \sin x$, $\Delta = 1$, $C_1' = -1$, $C_2' = \ctg x$ → $y = c_1\cos x + c_2\sin x - x\cos x + \sin x\ln|\sin x|$.`,
     trap: R`Перед системой при $y''$ должна стоять 1 (иначе поделить). При интегрировании $C_1$, $C_2$ — не забыть $c_1$, $c_2$.` },
   sys: { t: 'Системы: однородные',
-    s: [R`Ищем решение в виде «вектор умножить на $e^{\lambda t}$». Подстановка даёт $A\vec h = \lambda\vec h$ — это собственные числа и собственные векторы матрицы.`,
-        R`**Шаги:** 1) матрица $A$ — коэффициенты при $x$ и $y$ **по порядку**; 2) $|A - \lambda E| = 0$ (из диагонали вычесть $\lambda$); 3) для каждого $\lambda$ вектор из первой строки $(a_{11} - \lambda)a + a_{12}b = 0$, обычно $a = 1$; 4) $X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$.`,
-        R`**Комплексные $\lambda$:** берём один корень, раскладываем $\vec he^{\lambda t}$ по формуле Эйлера — действительная и мнимая части дают два решения. **Двойной $\lambda$:** присоединённый вектор из $(A - \lambda E)\vec h_2 = \vec h_1$, решение $C_1\vec h_1e^{\lambda t} + C_2(\vec h_1t + \vec h_2)e^{\lambda t}$.`],
-    ex: R`$\dot x = x + 2y$, $\dot y = 4x + 3y$: $\lambda^2 - 4\lambda - 5 = 0$, $\lambda = 5;\,-1$; векторы $(1;\,2)$ и $(1;\,-1)$ → $x = C_1e^{5t} + C_2e^{-t}$, $y = 2C_1e^{5t} - C_2e^{-t}$.`,
+    s: [R`**Что дано.** Две неизвестные функции $x(t)$ и $y(t)$. Точка сверху — производная по $t$: $\dot x = \frac{dx}{dt}$. Переменная здесь $t$, поэтому в ответе пишем $e^{5t}$, а не $e^{5x}$.`,
+        R`**Шаг 1. Матрица $A$ и что такое $a_{11}$, $a_{12}$.** Любую такую систему можно записать так: $\begin{cases}\dot x = a_{11}x + a_{12}y,\\ \dot y = a_{21}x + a_{22}y.\end{cases}$ Числа перед $x$ и $y$ — это и есть $a_{11}$, $a_{12}$, $a_{21}$, $a_{22}$. Их записывают таблицей: $A = \begin{pmatrix}a_{11} & a_{12}\\ a_{21} & a_{22}\end{pmatrix}$. Первая цифра внизу — номер строки, вторая — номер столбца.`,
+        R`Например, $\dot x = -x - 2y$, $\dot y = -3x + 4y$. Здесь $a_{11} = -1$, $a_{12} = -2$, $a_{21} = -3$, $a_{22} = 4$, то есть $A = \begin{pmatrix}-1 & -2\\ -3 & 4\end{pmatrix}$. Дальше решаем именно эту систему.`,
+        R`**Шаг 2. Собственные числа $\lambda$.** Из чисел на диагонали ($a_{11}$ и $a_{22}$) вычитаем $\lambda$ и приравниваем определитель к нулю: $(a_{11} - \lambda)(a_{22} - \lambda) - a_{12}a_{21} = 0$. У нас: $(-1 - \lambda)(4 - \lambda) - (-2)\cdot(-3) = 0$, $\lambda^2 - 3\lambda - 10 = 0$, $D = 9 + 40 = 49$, $\lambda_1 = 5$, $\lambda_2 = -2$.`,
+        R`**Шаг 3. Собственный вектор: что такое $a$ и $b$.** Вектор — это столбик из двух чисел $\vec h = \begin{pmatrix}a\\ b\end{pmatrix}$. Мы их не знаем и ищем: $a$ — верхнее число, $b$ — нижнее. К числам матрицы $a_{11}$, $a_{12}$ они отношения не имеют, просто похожие буквы. Для каждого $\lambda$ вектор свой.`,
+        R`**Как его найти.** Берём первую строку матрицы, из первого числа вычитаем $\lambda$, умножаем первое число на $a$, второе на $b$, в сумме ноль: $(a_{11} - \lambda)a + a_{12}b = 0$. Одно уравнение и две неизвестные, поэтому одну выбираем сами (обычно $1$), вторую считаем.`,
+        R`**Для $\lambda_1 = 5$:** $(-1 - 5)a + (-2)b = 0$, то есть $-6a - 2b = 0$. Переносим: $-2b = 6a$, делим на $-2$: $b = -3a$. Выбираем $a = 1$, тогда $b = -3$. Вектор $\vec h_1 = \begin{pmatrix}1\\ -3\end{pmatrix}$.`,
+        R`**Для $\lambda_2 = -2$:** $(-1 - (-2))a + (-2)b = 0$, то есть $a - 2b = 0$, $a = 2b$. Выбираем $b = 1$ (чтобы не было дробей), тогда $a = 2$. Вектор $\vec h_2 = \begin{pmatrix}2\\ 1\end{pmatrix}$.`,
+        R`**Почему хватает первой строки.** Вторая строка даёт то же самое уравнение, только умноженное на число. Её используют для проверки: для $\lambda_1 = 5$ это $-3a + (4 - 5)b = 0$. Подставляем $a = 1$, $b = -3$: $-3 + 3 = 0$, верно.`,
+        R`**У меня получился другой вектор.** Вектор можно умножить на любое число: $\begin{pmatrix}1\\ -3\end{pmatrix}$ и $\begin{pmatrix}-1\\ 3\end{pmatrix}$ одинаково верные. Постоянные $C_1$, $C_2$ это учтут.`,
+        R`**Шаг 4. Общее решение.** Каждый вектор умножаем на $e$ в степени «его $\lambda$ умножить на $t$» и складываем с постоянными: $X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$. У нас: $X = C_1\begin{pmatrix}1\\ -3\end{pmatrix}e^{5t} + C_2\begin{pmatrix}2\\ 1\end{pmatrix}e^{-2t}$.`,
+        R`**Шаг 5. Расписать $x$ и $y$.** $X$ — это столбик $\begin{pmatrix}x\\ y\end{pmatrix}$. Верхние числа векторов идут в $x$, нижние — в $y$: $x = C_1e^{5t} + 2C_2e^{-2t}$, $y = -3C_1e^{5t} + C_2e^{-2t}$. Это ответ.`,
+        R`**Комплексные $\lambda$** ($D < 0$). Берём один корень, например $2 + i$, и так же находим вектор, в нём будет $i$. Потом заменяем $e^{(2 + i)t} = e^{2t}(\cos t + i\sin t)$, перемножаем с вектором и раскладываем: всё без $i$ — первое решение, всё при $i$ — второе. Ответ — их сумма с $C_1$ и $C_2$.`,
+        R`**Двойной $\lambda$** ($D = 0$). Вектор $\vec h_1$ один. Второй (присоединённый) ищем так же, из первой строки, только справа не ноль, а верхнее число $\vec h_1$: $(a_{11} - \lambda)a + a_{12}b = h_1$. Ответ: $X = C_1\vec h_1e^{\lambda t} + C_2(\vec h_1t + \vec h_2)e^{\lambda t}$. Примеры на оба случая — в разборе «с самого нуля».`],
+    ex: R`$\dot x = x + 2y$, $\dot y = 4x + 3y$: $\lambda^2 - 4\lambda - 5 = 0$, $\lambda_1 = 5$, $\lambda_2 = -1$. Для $5$: $(1 - 5)a + 2b = 0$, $b = 2a$, вектор $\begin{pmatrix}1\\ 2\end{pmatrix}$. Для $-1$: $(1 + 1)a + 2b = 0$, $b = -a$, вектор $\begin{pmatrix}1\\ -1\end{pmatrix}$. Ответ: $x = C_1e^{5t} + C_2e^{-t}$, $y = 2C_1e^{5t} - C_2e^{-t}$.`,
     trap: R`Если $\dot y = 3y - 2x$, то строка матрицы $(-2;\;3)$ — сначала $x$. Сводить к одному уравнению преподаватель не разрешает.` },
   sysn: { t: 'Системы: неоднородные',
-    s: [R`Как и для одного уравнения: $X = X_{\text{о.о.}} + X_{\text{ч}}$. Сначала решаем однородную (векторы), потом ищем частное решение.`,
-        R`**Вариация:** $C_1$, $C_2$ становятся функциями; условие $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$ — это два уравнения (по строкам), решаем по Крамеру и интегрируем.`,
-        R`**Подбор:** если в $F$ «удобные» функции — проект той же формы в **обеих** строках с неизвестными $a, b, \ldots$`],
-    ex: R`$\dot x = x + 2y$, $\dot y = 4x + 3y + 3e^{2t}$: $C_1' = e^{-3t}$, $C_2' = -e^{3t}$ → частное решение $-\frac13e^{2t}\begin{pmatrix}2\\ 1\end{pmatrix}$.`,
+    s: [R`**Чем отличается.** В уравнениях есть слагаемые только с $t$, без $x$ и $y$. Их собирают в столбик $F$: сверху слагаемое из первого уравнения, снизу из второго, если слагаемого нет — $0$. Ответ складывается из двух частей: $X = X_{\text{о.о.}} + X_{\text{ч}}$.`,
+        R`**Шаг 1.** Забываем про $F$ и решаем однородную систему: матрица, $\lambda$, векторы, $X_{\text{о.о.}} = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$.`,
+        R`**Шаг 2. Вариация.** Постоянные $C_1$, $C_2$ становятся функциями от $t$. Их производные находим из условия $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$. Это два обычных уравнения: верхние числа векторов и верхняя строка $F$, нижние числа и нижняя строка $F$.`,
+        R`**Шаг 3.** Решаем их сложением, вычитанием или по Крамеру и получаем $C_1'$, $C_2'$.`,
+        R`**Шаг 4.** Интегрируем: $\int e^{kt}dt = \frac1ke^{kt}$. Дописываем новые постоянные $c_1$ и $c_2$.`,
+        R`**Шаг 5.** Подставляем $C_1(t)$ и $C_2(t)$ в $X_{\text{о.о.}}$, раскрываем скобки, степени складываем: $e^{-3t}\cdot e^{5t} = e^{2t}$.`,
+        R`**Полный пример:** $\dot x = x + 2y$, $\dot y = 4x + 3y + 3e^{2t}$. Здесь $F = \begin{pmatrix}0\\ 3e^{2t}\end{pmatrix}$. Однородная: $\lambda_1 = 5$, $\vec h_1 = \begin{pmatrix}1\\ 2\end{pmatrix}$, $\lambda_2 = -1$, $\vec h_2 = \begin{pmatrix}1\\ -1\end{pmatrix}$.`,
+        R`Верхняя строка: $C_1'e^{5t} + C_2'e^{-t} = 0$. Нижняя: $2C_1'e^{5t} - C_2'e^{-t} = 3e^{2t}$. Складываем: $3C_1'e^{5t} = 3e^{2t}$, $C_1' = e^{-3t}$. Из верхней: $C_2' = -e^{3t}$.`,
+        R`Интегрируем: $C_1 = -\frac13e^{-3t} + c_1$, $C_2 = -\frac13e^{3t} + c_2$. Подставляем: $x = c_1e^{5t} + c_2e^{-t} - \frac23e^{2t}$, $y = 2c_1e^{5t} - c_2e^{-t} - \frac13e^{2t}$.`,
+        R`**Второй способ — подбор.** Если в $F$ «удобные» функции, пишем заготовку той же формы в **обеих** строках: для $3e^{2t}$ это $X_{\text{ч}} = \begin{pmatrix}a\\ b\end{pmatrix}e^{2t}$. Подставляем в систему и находим $a$ и $b$.`],
+    ex: R`Та же система подбором: $x = ae^{2t}$, $y = be^{2t}$. Первая строка: $2a = a + 2b$, $a = 2b$. Вторая: $2b = 4a + 3b + 3$, $-b = 8b + 3$, $b = -\frac13$, $a = -\frac23$. Совпало с вариацией.`,
     trap: R`При интегрировании $C_1'$ и $C_2'$ — писать постоянные $c_1$, $c_2$, иначе получится только частное решение.` }
 };
 const TORDER = ['cram', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'cram', 'sys', 'sysn'];
@@ -781,6 +843,7 @@ function topic(tp) {
     <div><div class="hand">${s.n ? 'верно ' + s.ok + ' из ' + s.n + ' · ' + STLABEL[s.st] : 'тема'}</div><h1>${M(T.t)}</h1></div>
     ${s.st === 'bad' || s.st === 'mid' ? `<p class="warn">В этой теме ты пока путаешься — прочитай объяснение ниже, оно специально простое.</p>` : ''}
     ${theoryHtml(tp, true)}
+    ${ZERO[tp] ? `<details class="th"><summary>Ничего не понятно — объясни с самого нуля</summary>${zeroHtml(tp)}</details>` : ''}
     ${FAQ.some((f) => f[0] === tp) ? `<p class="ftop">Мои вопросы по теме</p>${faqHtml(FAQ.filter((f) => f[0] === tp))}` : ''}
     ${(() => { const o = errsOf([tp]).filter((e) => !e.fixed); return o.length ? `<details class="el" open><summary>Мои ошибки в этой теме (${o.length})</summary>${o.map(errHtml).join('')}</details><button class="ghost" id="re">Перерешать эти ошибки</button>` : ''; })()}
     <button class="go" id="tr">Потренировать эту тему (6 вопросов)</button>`;
@@ -921,8 +984,8 @@ const ALGO = {
   pod: ['Метод подбора', [R_TABLE, String.raw`Пример: корни $1 \pm 2i$, $f = e^x\cos 2x$ → $\chi = 1 + 2i$ — это корень → $r = 1$ → $y_{\text{ч}} = xe^x(A\cos 2x + B\sin 2x)$.`, R`**Домножать ли на $x$:** найди $\chi$ слагаемого и посчитай, сколько раз оно среди корней: 0 — нет, 1 — $x$, 2 — $x^2$.`, MUL_TABLE, POD_TABLE, ROOT_TABLE, R`Сумма в правой части — сумма проектов (всегда «$+$»).`, R`$y_{\text{о.о.}}$ по корням $k$.`, R`$\chi = \alpha + i\beta$ из правой части.`, R`$r$ — сколько раз $\chi$ среди корней; $m$ — степень многочлена.`, R`Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$ — косинус и синус оба.`, R`Подставить, сравнить коэффициенты; $y = y_{\text{о.о.}} + y_{\text{ч}}$.`]],
   pl: ['Подбор или Лагранж', [R`Многочлен, $e^{\alpha x}$, $\sin$, $\cos$ и их произведения → подбор.`, R`Всё остальное ($\frac1{\sin x}$, $\tg x$, $\ln x$, $\sqrt x$, $\frac{e^x}x$) → Лагранж.`]],
   lag: ['Метод Лагранжа', [R`$y_{\text{о.о.}} = C_1y_1 + C_2y_2$ (при $y''$ коэффициент 1).`, R`$C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f(x)$.`, R`Крамер: $C_1' = \frac{\Delta_1}\Delta$, $C_2' = \frac{\Delta_2}\Delta$.`, R`Интегрировать с $c_1$, $c_2$ и подставить.`]],
-  sys: ['Однородная система', [R`Матрица $A$ (коэффициенты при $x$, $y$ по порядку).`, R`$|A - \lambda E| = 0$ → $\lambda_1$, $\lambda_2$.`, R`Вектор: $(a_{11} - \lambda)a + a_{12}b = 0$.`, R`$X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$.`, R`Комплексные: один корень, Re и Im. Двойной: $(A - \lambda E)\vec h_2 = \vec h_1$, $X_2 = (\vec h_1t + \vec h_2)e^{\lambda t}$.`]],
-  sysn: ['Неоднородная система', [R`$X_{\text{о.о.}}$ как у однородной.`, R`Вариация: $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$ (две строки).`, R`Крамер, интегрировать с $c_1$, $c_2$, подставить.`, R`Или подбор: проект в обеих строках, степень $m + s$.`]]
+  sys: ['Однородная система', [R`Матрица $A$: первая строка — числа перед $x$ и $y$ в первом уравнении ($a_{11}$, $a_{12}$), вторая — во втором ($a_{21}$, $a_{22}$).`, R`$(a_{11} - \lambda)(a_{22} - \lambda) - a_{12}a_{21} = 0$ → $\lambda_1$, $\lambda_2$.`, R`Вектор $\vec h = \begin{pmatrix}a\\ b\end{pmatrix}$ для каждого $\lambda$ отдельно: $(a_{11} - \lambda)a + a_{12}b = 0$. Вырази $b$ через $a$, выбери $a = 1$ (или $b = 1$), посчитай второе.`, R`Пример: $-6a - 2b = 0$ → $b = -3a$ → $\begin{pmatrix}1\\ -3\end{pmatrix}$.`, R`$X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$: у каждого вектора своё $\lambda$.`, R`Верхние числа векторов — в $x$, нижние — в $y$.`, R`Комплексные: один корень, $e^{(\alpha + i\beta)t} = e^{\alpha t}(\cos\beta t + i\sin\beta t)$, части без $i$ и при $i$ — два решения.`, R`Двойной: второй вектор из $(A - \lambda E)\vec h_2 = \vec h_1$, $X_2 = (\vec h_1t + \vec h_2)e^{\lambda t}$.`]],
+  sysn: ['Неоднородная система', [R`$X_{\text{о.о.}}$ как у однородной (без слагаемых с одним $t$).`, R`$F$ — столбик из этих слагаемых, пустое место — $0$.`, R`Вариация: $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$ — два уравнения: верхние числа и нижние числа.`, R`Найти $C_1'$, $C_2'$ (сложением или по Крамеру), интегрировать с $c_1$, $c_2$, подставить.`, R`Или подбор: проект в обеих строках, степень $m + s$.`]]
 };
 const ALGO_ORDER = ['vid', 'quad', 'dd_t', 'ii_t', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr', 'pon', 'char', 'lndu', 'ych', 'pod', 'pl', 'lag', 'sys', 'sysn'];
 let CUR = null;
@@ -993,7 +1056,7 @@ const HINT = {
   pod: R`**«Проект»** — это заготовка частного решения $y_{\text{ч}}$ с неизвестными буквами $A$, $B$, …: по виду правой части угадываем форму ответа. Корни в условии — корни характеристического уравнения (их уже нашли за тебя). Дальше: по правой части найди $\chi = \alpha + i\beta$, $r$ — сколько раз $\chi$ среди корней, проект $x^re^{\alpha x}(A\cos\beta x + B\sin\beta x)$.`,
   pl: R`Смотри только на правую часть: многочлен, $e^{\alpha x}$, $\sin$, $\cos$ — подбор; всё остальное — Лагранж.`,
   lag: R`Система: $C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f(x)$, решается по Крамеру.`,
-  sys: R`Матрица $A$ → $|A - \lambda E| = 0$ → вектор для каждого $\lambda$ → ответ.`,
+  sys: R`Матрица $A$ — числа перед $x$ и $y$. Из диагонали вычти $\lambda$, приравняй определитель к нулю — найдёшь $\lambda$. Вектор $\begin{pmatrix}a\\ b\end{pmatrix}$: первая строка этой матрицы, первое число на $a$, второе на $b$, сумма равна нулю. Ответ: каждый вектор на $e^{\lambda t}$.`,
   sysn: R`$X = X_{\text{о.о.}} + X_{\text{ч}}$; частное — вариацией ($C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$) или подбором.`
 };
 function hintFor(q) {
@@ -1281,7 +1344,7 @@ function gSysQ(S) {
   const nv = (x, y) => { const g = gcd(x, y); x /= g; y /= g; if (x < 0 || (x === 0 && y < 0)) { x = -x; y = -y; } return vec(x, y); };
   const c = [nv(g1, g2), nv(h2, h1), nv(h1, -h2), nv(h1 + 1, h2), nv(h1, h2 + 1)];
   return choiceQ('Собственный вектор для $\\lambda = ' + S.l1 + '$:', sysTex(S), right, uniq(right, c),
-    `Матрица $A - ${S.l1}E$, первая строка: $(${S.a} - ${S.l1})a + (${S.b})b = 0$, то есть $${S.a - S.l1}a ${S.b < 0 ? '-' : '+'} ${Math.abs(S.b)}b = 0$. Подходит $\\vec h = ${right}$. Проверка: $${S.a - S.l1}\\cdot ${h1} + (${S.b})\\cdot ${h2} = 0$.`, 'sys');
+    `Вектор — это столбик $\\begin{pmatrix}a\\\\ b\\end{pmatrix}$, его числа и ищем. Берём первую строку матрицы, из первого числа вычитаем $\\lambda$: $(${S.a} - ${pr(S.l1)})a + ${pr(S.b)}b = 0$, то есть $${abTex(S.a - S.l1, S.b)} = 0$. Подходит $\\vec h = ${right}$. Проверка: $${S.a - S.l1}\\cdot ${pr(h1)} + ${pr(S.b)}\\cdot ${pr(h2)} = 0$.`, 'sys');
 }
 
 // верно / неверно: [утверждение, верно?, почему, тема]
@@ -1519,7 +1582,7 @@ function play(L, st) {
     const tl = q.ask === 'Какой это вид?' || q.vid ? 'как узнать вид уравнения' : M(TOPICS[q.topic].t);
     const h = L.exam ? '' : hintFor(q); const pc = solved / total * 100;
     return `<div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${pc}%"></i><span class="hop go2" style="left:${pc}%">${ICO.frog(26)}</span></div>${L.exam ? `<div class="timer2" id="tmx">${fmtT(examLeft)}</div>` : `<div class="combo">${combo >= 2 ? ICO.fly(16) + '×' + Math.min(combo, 3) : ''}</div>`}</div>
-      <div class="card"><span class="critter">${CRITTER(q)}</span><p class="tlabel">Тема: <b>${tl}</b></p><p class="ask">${M(md(q.ask))}${q.tries ? ' · повтор' : ''}</p>${q.eq ? `<div class="eq">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}${h ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(h))}</p>${q.ask !== 'Какой это вид?' && !q.vid && TOPICS[q.topic] ? theoryHtml(q.topic, false, 'Открыть тему «' + TOPICS[q.topic].t + '»') : ''}</details>` : ''}</div>`;
+      <div class="card"><span class="critter">${CRITTER(q)}</span><p class="tlabel">Тема: <b>${tl}</b></p><p class="ask">${M(md(q.ask))}${q.tries ? ' · повтор' : q.skipped ? ' · вернулось из пропущенных' : ''}</p>${q.eq ? `<div class="eq">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}${h ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(h))}</p>${q.ask !== 'Какой это вид?' && !q.vid && TOPICS[q.topic] ? theoryHtml(q.topic, false, 'Открыть тему «' + TOPICS[q.topic].t + '»') : ''}</details>` : ''}</div>`;
   }
   function show() {
     if (!queue.length) return finish();
@@ -1532,9 +1595,11 @@ function play(L, st) {
     if (kind === 'bug') body = `<div class="opts">${q.lines.map((l, i) => `<button class="opt line" data-b="${i}"><span class="ln">${i + 1}</span> ${M(l)}</button>`).join('')}</div>`;
     if (kind === 'order') { q._sh = shuffle(q.steps.map((_, i) => i)); q._pick = []; body = `<p class="foot" style="text-align:left">Нажимай шаги в правильном порядке.</p><div id="ordset" class="ordset"></div><div class="opts" id="ordrest"></div><button class="ghost" id="ordreset">Начать заново</button>`; }
     if (kind === 'match') { q._r = shuffle(q.pairs.map((_, i) => i)); q._as = q.pairs.map(() => -1); q._sel = 0; body = `<p class="foot" style="text-align:left">Выбери строку слева (она подсвечена), потом нажми подходящий ответ ниже.</p><div id="mleft" class="opts"></div><p class="ftop">Ответы</p><div id="mright" class="opts"></div><button class="go" id="mok" disabled>Проверить</button>`; }
-    app.innerHTML = head(q) + body + (L.exam ? '' : moreHtml(q)) + '<div id="fb"></div>';
+    app.innerHTML = head(q) + body + `<div class="qbtns" id="qbtns">${queue.length > 1 ? '<button class="ghost" id="skip">Пропустить — вернётся в конце</button>' : ''}${L.exam ? '' : '<button class="ghost" id="dunno">Вообще не знаю, как решать</button>'}</div>` + (L.exam ? '' : moreHtml(q)) + '<div id="fb"></div>';
     app.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { const a = document.getElementById('ans' + b.dataset.x); a.hidden = !a.hidden; b.textContent = a.hidden ? 'Показать' : 'Скрыть'; });
     document.getElementById('bk').onclick = () => { stopX(); (L.back || home)(); };
+    const sk = document.getElementById('skip'); if (sk) sk.onclick = () => { queue.shift(); queue.push({ ...strip(q), skipped: 1 }); show(); window.scrollTo(0, 0); };
+    const dn = document.getElementById('dunno'); if (dn) dn.onclick = () => lesson(q);
     if (kind === 'choice') app.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
       const i = +b.dataset.i; app.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
       resolve(q, i === q.a, { i, my: q.opts[i], right: q.opts[q.a], no: q.no && q.optT ? q.no[q.optT[i]] : '' });
@@ -1586,12 +1651,49 @@ function play(L, st) {
       };
     }
   }
+  function strip(q) { const c = { ...q }; ['_sh', '_pick', '_r', '_as', '_sel'].forEach((k) => delete c[k]); return c; }
+  // вернуть вопрос в конец раунда (не больше трёх попыток), варианты перемешать
+  function again(q) {
+    if (q.tries >= 3) { solved++; return; }
+    const r = { ...q }; if (r.opts) { const idx = shuffle(r.opts.map((_, k) => k)); r.opts = idx.map((k) => q.opts[k]); r.a = idx.indexOf(q.a); if (q.optT) r.optT = idx.map((k) => q.optT[k]); } queue.push(r);
+  }
+  function rightOf(q) {
+    const k = q.kind || 'choice';
+    if (k === 'num') return { right: '$' + q.ansTex + '$' };
+    if (k === 'multi') return { right: q.items.filter((x) => x.ok).map((x) => x.t).join('; '), extra: '<ul class="ol">' + q.items.map((it) => `<li>${M(it.t)} — <b>${it.ok ? 'да' : 'нет'}</b>. ${M(md(it.why))}</li>`).join('') + '</ul>' };
+    if (k === 'bug') return { right: 'ошибка в строке ' + (q.bad + 1) + ': ' + q.lines[q.bad] };
+    if (k === 'order') return { right: olist(q.steps), html: true };
+    if (k === 'match') return { right: olist(q.pairs.map((p) => p[0] + ' → ' + p[1])), html: true };
+    return { right: q.opts[q.a] };
+  }
+  const qMini = (q) => `<div class="card mini"><p class="tlabel">Твоё задание</p><p class="ask">${M(md(q.ask))}</p>${q.eq ? `<div class="eq">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}</div>`;
+  function lesson(q) {
+    const k = zeroKey(q), Z = k === 'vid' ? 'Как узнать вид уравнения' : M((TOPICS[k] || { t: 'Как выбрать формулу' }).t);
+    app.innerHTML = `<div class="top"><button class="back" id="bk">← К заданию</button></div>
+      <div class="hero">${ICO.turtle(70)}<div class="bubble">Ничего страшного! Объясню с самого начала, как будто темы ещё не было.</div></div>
+      <div><div class="hand">с самого нуля</div><h1>${Z}</h1></div>${qMini(q)}
+      ${ZKIND[q.kind] ? `<p class="warn2">${ZKIND[q.kind]}</p>` : ''}${zeroHtml(k)}
+      <button class="go" id="try">Понятно, попробую решить</button><button class="ghost" id="sol">Всё равно не знаю — покажи решение моего задания</button>`;
+    window.scrollTo(0, 0); const back = () => { show(); window.scrollTo(0, 0); };
+    document.getElementById('bk').onclick = back; document.getElementById('try').onclick = back; document.getElementById('sol').onclick = () => solution(q);
+  }
+  function solution(q) {
+    const info = { my: '', ...rightOf(q) };
+    queue.shift(); if (!q.tries) { rec(q.topic, false); logAnswer(q, false, info); mistakes.push({ q, info }); }
+    combo = 0; q.tries++; again(q); persist();
+    app.innerHTML = `<div class="top"><div class="hand">решение задания</div></div>${qMini(q)}
+      ${q.extra && q.extra.length ? `<section class="zero"><h2>Решаем по шагам</h2>${zSteps(q.extra)}</section>` : ''}
+      <div class="fb ok sol"><span class="critter2">${ICO.turtle(56)}</span><div class="why"><p><b>Верный ответ:</b> ${info.html ? '' : M(info.right)}</p>${info.html ? info.right : ''}<p><b>Почему так.</b> ${M(md(q.why))}</p>${info.extra || ''}${q.H ? `<p><b>Однородное?</b> ${M(q.H)}</p><p><b>Бернулли?</b> ${M(q.B)}</p>` : ''}</div>
+      <p class="foot" style="text-align:left">Это задание вернётся в конце — попробуешь решить его сама.</p><button class="go" id="nx">Дальше</button></div>`;
+    window.scrollTo(0, 0); document.getElementById('nx').onclick = () => { show(); window.scrollTo(0, 0); };
+  }
   function resolve(q, ok, info) {
+    const qb = document.getElementById('qbtns'); if (qb) qb.remove();
     queue.shift();
     if (!q.tries) { rec(q.topic, ok); logAnswer(q, ok, info); if (ok) bump(); }
     if (L.exam) { if (ok) firstOk++; else mistakes.push({ q, info }); solved++; persist(); return show(); }
     if (ok) { if (!q.tries) { firstOk++; combo++; gained += 10 * Math.min(Math.max(combo, 1), 3); } else { combo = 1; gained += 5; } solved++; }
-    else { combo = 0; q.tries++; if (q.tries === 1) mistakes.push({ q, info }); if (q.tries < 3) { const r = { ...q }; if (r.opts) { const idx = shuffle(r.opts.map((_, k) => k)); r.opts = idx.map((k) => q.opts[k]); r.a = idx.indexOf(q.a); if (q.optT) r.optT = idx.map((k) => q.optT[k]); } queue.push(r); } else solved++; }
+    else { combo = 0; q.tries++; if (q.tries === 1) mistakes.push({ q, info }); again(q); }
     let det = '';
     if (!ok && q.H) det = `<div class="why"><p><b>Ты выбрала «${q.opts[info.i]}», а верно «${q.opts[q.a]}».</b> Две проверки на этом уравнении:</p><p><b>1. Однородное?</b> ${M(q.H)}</p><p><b>2. Бернулли?</b> ${M(q.B)}</p></div>`;
     else if (!ok && info.no) det = `<div class="why"><p><b>Ты выбрала «${M(info.my)}».</b> Почему нет: ${M(md(info.no))}</p><p><b>Почему «${M(info.right)}»:</b> ${M(md(q.why))}</p></div>`;
@@ -1601,7 +1703,7 @@ function play(L, st) {
     persist();
     const fb = document.getElementById('fb');
     fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : pick([ICO.turtleHide(58), ICO.turtleBog(56), ICO.turtleRed(56)])}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
-    const nx = document.getElementById('nx'); nx.onclick = show; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const nx = document.getElementById('nx'); nx.onclick = () => { show(); window.scrollTo(0, 0); }; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
     stopX(); if (finish.done) return; finish.done = true; delete P.round; save();
@@ -1777,7 +1879,7 @@ function gdTable() {
   if (t === 'pow') { const n = pick([2, 3, 4, 5, -1, -2]); const f = ex([tm(c, 1, 'x^{' + n + '}', 'x**(' + n + ')')]);
     return dQ('Найди производную', f, ex([tm(c * n, 1, powT(n - 1), powP(n - 1))]), [ex([tm(c, 1, powT(n - 1), powP(n - 1))]), ex([tm(c * n, 1, 'x^{' + n + '}', 'x**(' + n + ')')]), ex([tm(c, n + 1, 'x^{' + (n + 1) + '}', 'x**(' + (n + 1) + ')')])], `$(x^n)' = n\\,x^{n - 1}$: степень выносим вперёд и уменьшаем на 1. Число $${c}$ остаётся множителем.`, 'dd_p'); }
   if (t === 'e') { const f = ex([tm(c, 1, 'e^{' + arg + '}', 'exp(' + argp + ')')]);
-    return dQ('Найди производную', f, ex([tm(c * k, 1, 'e^{' + arg + '}', 'exp(' + argp + ')')]), [f, ex([tm(c, k, 'e^{' + arg + '}', 'exp(' + argp + ')')]), ex([tm(c * k, 1, 'e^{' + kx(k - 1) + '}', 'exp(' + (k - 1) + '*x)')])], `$(e^{kx})' = k\\,e^{kx}$ — сложная функция: производная внешней ($e^{\\square}$) на производную внутренней ($${arg}$)' = ${k}$.`, 'dd_p'); }
+    return dQ('Найди производную', f, ex([tm(c * k, 1, 'e^{' + arg + '}', 'exp(' + argp + ')')]), [f, ex([tm(c, k, 'e^{' + arg + '}', 'exp(' + argp + ')')]), ex([tm(c * k, 1, 'e^{' + kx(k - 1) + '}', 'exp(' + (k - 1) + '*x)')])], `$(e^{kx})' = k\\,e^{kx}$ — сложная функция: производная внешней ($e^{\\square}$) на производную внутренней $(${arg})' = ${k}$.`, 'dd_p'); }
   if (t === 's') { const f = ex([tm(c, 1, '\\sin ' + arg, 'sin(' + argp + ')')]);
     return dQ('Найди производную', f, ex([tm(c * k, 1, '\\cos ' + arg, 'cos(' + argp + ')')]), [ex([tm(c, 1, '\\cos ' + arg, 'cos(' + argp + ')')]), ex([tm(-c * k, 1, '\\cos ' + arg, 'cos(' + argp + ')')]), ex([tm(c, k, '\\cos ' + arg, 'cos(' + argp + ')')])], `$(\\sin kx)' = k\\cos kx$ — не забыть множитель $${k}$ от производной $${arg}$.`, 'dd_p'); }
   if (t === 'c') { const f = ex([tm(c, 1, '\\cos ' + arg, 'cos(' + argp + ')')]);
@@ -2209,10 +2311,23 @@ function podExtra(C) {
   const S = solvePod(C); C.sol = S;
   return [...charExtra(C.R), ['$\\chi$ и $r$', `\\chi = ${C.chi},\\; r = ${C.r}`], ['Проект', 'y_{\\text{ч}} = ' + proj(C.T, C.m, C.r, C.a, C.be)], ['Частное решение (найденные коэффициенты)', 'y_{\\text{ч}} = ' + S.tex], ['Общее решение', 'y = ' + joinSum(yoo(C.R), S.tex)]];
 }
+const abTex = (c1, c2) => ex([tm(c1, 1, 'a', ''), tm(c2, 1, 'b', '')]).tex;
+function vecWhy(S, l, h) {           // как из первой строки получился вектор h
+  const c = S.a - l;
+  const k = fr(-c, S.b), inv = fr(-S.b, c); const byA = Math.abs(h[0]) === 1 || Math.abs(h[1]) !== 1;
+  const rel = byA ? 'b = ' + ex([tm(k[0], k[1], 'a', '')]).tex : 'a = ' + ex([tm(inv[0], inv[1], 'b', '')]).tex;
+  return { eq: `(${S.a} - ${pr(l)})a + ${pr(S.b)}b = 0,\\;\\; ${abTex(c, S.b)} = 0`, rel: rel + (byA ? `,\\;\\; a = ${h[0]},\\; b = ${h[1]}` : `,\\;\\; b = ${h[1]},\\; a = ${h[0]}`) };
+}
+const sysLine = (c1, l1, c2, l2) => { const a = ex([tm(c1, 1, 'C_1' + E(l1, 't'), '')]).tex, b = ex([tm(c2, 1, 'C_2' + E(l2, 't'), '')]).tex; return !c1 ? b : !c2 ? a : joinSum(a, b); };
 function sysExtra(S) {
-  const [h1, h2] = evec(S, S.l1), [g1, g2] = evec(S, S.l2);
-  return [['$|A - \\lambda E| = 0$', '\\lambda^2' + term(-S.tr, '\\lambda') + term(S.det, '') + ' = 0'], ['Собственные числа', `\\lambda_1 = ${S.l1},\\; \\lambda_2 = ${S.l2}`], ['Собственные векторы', '\\vec h_1 = ' + vec(h1, h2) + ',\\; \\vec h_2 = ' + vec(g1, g2)],
-    ['Общее решение', 'X = C_1' + vec(h1, h2) + E(S.l1, 't') + ' + C_2' + vec(g1, g2) + E(S.l2, 't')]];
+  const h = evec(S, S.l1), g = evec(S, S.l2), [h1, h2] = h, [g1, g2] = g, v1 = vecWhy(S, S.l1, h), v2 = vecWhy(S, S.l2, g);
+  return [['Матрица: числа перед $x$ и $y$', `A = \\begin{pmatrix}${S.a} & ${S.b}\\\\ ${S.c} & ${S.d}\\end{pmatrix}`],
+    ['Из диагонали вычитаем $\\lambda$, определитель равен нулю', `(${S.a} - \\lambda)(${S.d} - \\lambda) - ${pr(S.b)}\\cdot${pr(S.c)} = 0`], ['Раскрываем скобки', '\\lambda^2' + term(-S.tr, '\\lambda') + term(S.det, '') + ' = 0'],
+    ['Собственные числа', `D = ${S.tr * S.tr - 4 * S.det},\\;\\; \\lambda_1 = ${S.l1},\\; \\lambda_2 = ${S.l2}`],
+    [`Вектор для $\\lambda_1 = ${S.l1}$: первая строка, первое число на $a$, второе на $b$`, v1.eq], ['Выражаем одно число через другое, одно выбираем сами', v1.rel], ['Первый вектор: $a$ сверху, $b$ снизу', '\\vec h_1 = ' + vec(h1, h2)],
+    [`Вектор для $\\lambda_2 = ${S.l2}$: то же самое, подставляем другое число`, v2.eq], ['Снова выражаем и выбираем', v2.rel], ['Второй вектор', '\\vec h_2 = ' + vec(g1, g2)],
+    ['Общее решение: каждый вектор со своим $\\lambda$', 'X = C_1' + vec(h1, h2) + E(S.l1, 't') + ' + C_2' + vec(g1, g2) + E(S.l2, 't')],
+    ['Верхние числа векторов дают $x$', 'x = ' + sysLine(h1, S.l1, g1, S.l2)], ['Нижние числа дают $y$', 'y = ' + sysLine(h2, S.l1, g2, S.l2)]];
 }
 function cauchyExtra(k1, k2, C1, C2, a, b) {
   const d1 = term(k1, 'C_1' + E(k1), true), d2 = term(k2, 'C_2' + E(k2), !d1), s1 = term(k1, 'C_1', true), s2 = term(k2, 'C_2', !s1);
@@ -2229,6 +2344,224 @@ const OOPS = ['Плюх… мимо', 'Почти допрыгнула', 'Чер
 const app = document.getElementById('app');
 const esc = (s) => s;
 const starHtml = (n) => `<span class="stars">${[1, 2, 3].map((i) => ICO.lily(20, i <= n)).join('')}</span>`;
+
+// ---------- «Вообще не знаю, как решать»: темы с нуля ----------
+// { a: о чём тема, w: [[слово или буква, что это], …], s: [шаги], q: условие примера, e: [[что делаем и зачем, формула], …], z: запомни }
+const ZERO = {
+  vid: { a: R`Дифференциальное уравнение (ДУ) — это уравнение, в котором неизвестна не цифра, а целая **функция** $y(x)$, и в нём есть её производная $y'$. У каждого вида ДУ свой способ решения, поэтому сначала нужно понять, какой это вид. Решать в этом задании ничего не надо.`,
+    w: [['$y$', 'неизвестная функция от $x$, её и ищут'], [R`$y'$ или $\frac{dy}{dx}$`, 'её производная, это одно и то же, просто две записи'], [R`$y''$`, 'производная от производной; если она есть, уравнение второго порядка'], ['степень слагаемого', R`сколько раз в нём встречаются $x$ и $y$: у $xy$ степень $2$, у $x^2$ тоже $2$, у $y$ — $1$`]],
+    s: [R`Посмотри, есть ли $y''$. **Нет** — первый порядок, иди по шагам 2–7. **Есть** — шаг 8.`, R`Вырази $y'$: оставь его слева одного, всё остальное перенеси и раздели.`, R`Справа получилось «кусок только с $x$» умножить на «кусок только с $y$»? Это **разделяющиеся переменные**.`, R`$x$ и $y$ везде стоят одной и той же парой, например $(x + y)^2$ и $\cos(x + y)$? Это замена $z = ax + by$.`, R`У всех слагаемых одинаковая степень? Это **однородное**. Если мешают только свободные числа в дроби — приводящееся к однородному.`, R`$y$ и $y'$ стоят просто так, без степеней и не внутри синуса? Это **линейное**. Справа ещё множитель $y^2$ или $y^3$ — это **Бернулли**.`, R`Уравнение записано как $M\,dx + N\,dy = 0$? Найди производную $M$ по $y$ и производную $N$ по $x$. Равны — **полные дифференциалы**.`, R`Второй порядок. При $y''$, $y'$, $y$ стоят числа — **линейное с постоянными коэффициентами** (характеристическое уравнение). Нет буквы $y$ или нет буквы $x$ — **понижение порядка**.`],
+    q: R`Какого вида уравнение $xy' = y + x$?`,
+    e: [[R`Второй производной нет — первый порядок. Делим обе части на $x$, чтобы $y'$ остался один`, R`y' = \frac yx + 1`], ['Можно ли записать справа как «только $x$» умножить на «только $y$»? Нет, здесь сложение', R`\frac yx + 1 \ne f(x)\cdot g(y)`], ['Считаем степени слагаемых в исходном уравнении (производная степени не добавляет)', R`xy' - 1,\;\; y - 1,\;\; x - 1`], ['Все одинаковые', R`\text{однородное}`]],
+    z: 'Проверяй всегда в одном и том же порядке, сверху вниз, и останавливайся на первом «да».' },
+
+  dxdy: { a: R`В ДУ производную часто пишут дробью $\frac{dy}{dx}$. С $dx$ и $dy$ можно обращаться как с обычными буквами: переносить, умножать на них и делить.`,
+    w: [['$dy$ и $dx$', 'маленькие изменения $y$ и $x$; для нас это просто множители'], [R`$\frac{dy}{dx}$`, R`то же самое, что $y'$`], [R`$\frac{dx}{dy}$`, 'перевёрнутая дробь: когда $x$ считают функцией от $y$']],
+    s: [R`Собери слагаемые с $dy$ слева, а с $dx$ справа. **Когда слагаемое переходит через «=», его знак меняется.**`, R`Раздели обе части на $dx$. Там, где было $dy$, появится $\frac{dy}{dx}$, а $dx$ справа исчезнет.`, R`Раздели обе части на то, что стоит множителем рядом с $\frac{dy}{dx}$.`],
+    q: R`Вырази $y'$ из $(x + 1)\,dy - 2y\,dx = 0$.`,
+    e: [[R`Переносим $-2y\,dx$ вправо, минус стал плюсом`, R`(x + 1)\,dy = 2y\,dx`], ['Делим обе части на $dx$', R`(x + 1)\frac{dy}{dx} = 2y`], ['Делим обе части на $(x + 1)$', R`\frac{dy}{dx} = \frac{2y}{x + 1}`]],
+    z: 'Множитель убирают делением, слагаемое — переносом с другим знаком. Не перепутай.' },
+
+  integ: { a: R`Чтобы из производной получить саму функцию, берут **интеграл**. Это обратное действие к производной. В ДУ обычно хватает нескольких табличных интегралов.`,
+    w: [[R`$\int f(x)\,dx$`, 'интеграл: ищем функцию, производная которой равна $f(x)$'], ['$C$', 'любое число: производная числа равна нулю, поэтому его всегда дописывают'], [R`$\ln$`, R`натуральный логарифм; $\ln a = \ln b$ значит $a = b$`]],
+    s: [R`Посмотри, нет ли подходящей строки в таблице: $\int x^n\,dx = \frac{x^{n + 1}}{n + 1}$, $\int\frac{dx}x = \ln|x|$, $\int e^x\,dx = e^x$.`, R`Внизу линейное выражение $kx + b$? Тогда $\int\frac{dx}{kx + b} = \frac1k\ln|kx + b|$. При $k = -1$ впереди появляется минус.`, R`Дробь, и сверху производная нижней части? Тогда ответ $\ln|\text{низ}|$. Если сверху половина производной — $\frac12\ln|\text{низ}|$.`, R`Внизу произведение? Разложи на две простые дроби.`, R`Логарифмы складывают так: $\ln a + \ln b = \ln(ab)$; число впереди уходит в степень: $k\ln a = \ln a^k$.`],
+    q: R`Найди $\int\frac{x\,dx}{x^2 + 1}$.`,
+    e: [['Берём производную нижней части', R`(x^2 + 1)' = 2x`], ['Сверху стоит $x$ — это ровно половина от $2x$', R`x = \frac12\cdot2x`], ['Выносим половину вперёд', R`\int\frac{x\,dx}{x^2 + 1} = \frac12\int\frac{2x\,dx}{x^2 + 1}`], ['Сверху теперь производная низа — получается логарифм', R`\frac12\ln(x^2 + 1) + C`], ['Проверка: берём производную ответа', R`\frac12\cdot\frac{2x}{x^2 + 1} = \frac x{x^2 + 1}`]],
+    z: 'Любой интеграл можно проверить: возьми производную ответа, должно получиться то, что стояло под интегралом.' },
+
+  sep: { a: R`Самый простой вид ДУ. Идея: собрать всё с буквой $y$ с одной стороны, всё с буквой $x$ с другой, а потом взять интеграл от каждой стороны.`,
+    w: [[R`$y'$`, R`производная, пишем её дробью $\frac{dy}{dx}$`], ['разделить переменные', 'добиться, чтобы слева были только $y$ и $dy$, а справа только $x$ и $dx$'], ['$C$', 'произвольное число, появляется после интеграла (достаточно одного, справа)'], ['общее решение', 'ответ с буквой $C$: это сразу все решения']],
+    s: [R`Замени $y'$ на $\frac{dy}{dx}$.`, R`Умножь обе части на $dx$ — он уйдёт направо.`, R`Раздели обе части на всё, что содержит $y$ и стоит справа. Слева должны остаться только $y$.`, 'Поставь знак интеграла слева и справа. Справа допиши $+C$.', R`Вырази $y$, если это просто. Если слева $\ln|y|$, то $y = Ce^{\ldots}$.`, R`Проверь, не потеряла ли ты решение: ты делила на выражение с $y$, а вдруг оно равно нулю?`],
+    q: R`Реши $y' = 2xy$.`,
+    e: [['Пишем производную дробью', R`\frac{dy}{dx} = 2xy`], ['Умножаем на $dx$', R`dy = 2xy\,dx`], ['Справа мешает $y$. Делим обе части на $y$', R`\frac{dy}y = 2x\,dx`], ['Слева только $y$, справа только $x$ — ставим интегралы', R`\int\frac{dy}y = \int2x\,dx`], ['Берём их по таблице', R`\ln|y| = x^2 + C`], [R`Чтобы убрать логарифм, берём $e$ в степени обеих частей`, R`y = e^{x^2 + C} = e^C\cdot e^{x^2}`], ['$e^C$ — это просто какое-то число, снова называем его $C$', R`y = Ce^{x^2}`], ['Делили на $y$. Проверяем $y = 0$: $0 = 0$ верно, и оно получается при $C = 0$', R`y = 0 \text{ уже входит в ответ}`]],
+    z: R`Если $y$ и $x$ стоят в произведении — их можно развести. Если в сумме, как $x + y$, — просто так нельзя.` },
+
+  fab: { a: R`Здесь $x$ и $y$ перемешаны сложением, но всегда одной и той же парой, например $x + y$. Назовём эту пару одной буквой $z$, и уравнение станет простым.`,
+    w: [['$a$, $b$', R`числа при $x$ и $y$ в паре; в $3x + 2y$: $a = 3$, $b = 2$`], ['$z$', R`новая буква вместо всей пары: $z = ax + by$`], [R`$z'$`, R`производная пары: $z' = a + by'$, потому что производная $x$ равна $1$, а производная $y$ равна $y'$`]],
+    s: [R`Найди пару, которая повторяется. Обозначь её $z = ax + by$.`, R`Возьми производную: $z' = a + by'$.`, R`Вырази отсюда $y' = \frac{z' - a}b$ и подставь в уравнение. $x$ и $y$ должны исчезнуть, останется только $z$.`, 'Это разделяющиеся переменные: $z$ — влево, $dx$ — вправо, интегрируй.', R`В конце вместо $z$ поставь обратно $ax + by$.`],
+    q: R`Реши $y' = (x + y)^2$.`,
+    e: [['Повторяется пара $x + y$. Называем её $z$', R`z = x + y`], [R`Производная: у $x$ она $1$, у $y$ — $y'$`, R`z' = 1 + y'`], [R`Вместо $y'$ пишем правую часть уравнения, а это $z^2$`, R`z' = 1 + z^2`], ['Разделяем переменные', R`\frac{dz}{1 + z^2} = dx`], ['Интеграл слева табличный', R`\arctg z = x + C`], ['Выражаем $z$ и возвращаем $x + y$', R`x + y = \tg(x + C)`], ['Ответ', R`y = \tg(x + C) - x`]],
+    z: R`Не забудь $a$ в производной: $z' = a + by'$, а не $by'$.` },
+
+  hom: { a: R`В однородном уравнении важно только отношение $\frac yx$. Обозначаем его одной буквой $z$, и уравнение превращается в разделяющиеся переменные.`,
+    w: [['степень слагаемого', R`складываем степени $x$ и $y$: $x^2$ — $2$, $xy$ — $1 + 1 = 2$, $y^2$ — $2$`], ['однородное', 'все слагаемые одной степени'], ['$z$', R`новая функция: $z = \frac yx$, значит $y = zx$`], [R`$y' = z'x + z$`, R`производная произведения $z\cdot x$: производная первого на второе плюс первое на производную второго, а $x' = 1$`]],
+    s: [R`Вырази $y'$.`, R`Вместо $y$ везде поставь $zx$, а вместо $y'$ поставь $z'x + z$.`, R`Справа сократи $x$. Должно остаться только $z$.`, R`Перенеси $z$ слева направо. Останется $z'x = \ldots$`, R`Замени $z'$ на $\frac{dz}{dx}$ и раздели переменные: $z$ влево, $x$ вправо.`, R`Возьми интегралы и в конце верни $z = \frac yx$.`],
+    q: R`Реши $xy' = x + y$.`,
+    e: [['Степени: все слагаемые первой степени — однородное. Делим на $x$', R`y' = 1 + \frac yx`], [R`Ставим $y = zx$, $y' = z'x + z$`, R`z'x + z = 1 + z`], ['$z$ есть слева и справа — сокращаем', R`z'x = 1`], [R`Пишем $z' = \frac{dz}{dx}$`, R`\frac{dz}{dx}\cdot x = 1`], ['Делим на $x$, умножаем на $dx$', R`dz = \frac{dx}x`], ['Интегрируем', R`z = \ln|x| + C`], [R`Возвращаем $z = \frac yx$`, R`\frac yx = \ln|x| + C`], ['Умножаем на $x$', R`y = x\ln|x| + Cx`]],
+    z: R`$y' = z'x + z$. Главная ошибка — забыть второе слагаемое $z$.` },
+
+  rhom: { a: R`Это почти однородное уравнение, но в дроби мешают свободные числа, например $-2$ и $+4$. Сдвигаем начало координат в такую точку, чтобы эти числа исчезли.`,
+    w: [[R`$(x_0;\,y_0)$`, 'точка, где и числитель, и знаменатель равны нулю'], ['$X$, $Y$', R`новые координаты: $X = x - x_0$, $Y = y - y_0$`], ['определитель', R`$a_1b_2 - a_2b_1$ — число из коэффициентов; если оно $0$, такой точки нет`]],
+    s: ['Приравняй к нулю числитель и знаменатель — это система из двух простых уравнений.', R`Реши её. Получишь $x_0$ и $y_0$.`, R`Подставь $x = X + x_0$, $y = Y + y_0$. Свободные числа пропадут.`, R`Осталось обычное однородное: замена $Y = ZX$.`, R`В конце верни $X = x - x_0$, $Y = y - y_0$.`],
+    q: R`Убери свободные числа: $y' = \frac{x + y - 3}{x - y - 1}$.`,
+    e: [['Приравниваем числитель и знаменатель к нулю', R`x + y = 3,\;\; x - y = 1`], ['Складываем уравнения: $y$ пропадает', R`2x = 4,\;\; x_0 = 2`], ['Подставляем в первое', R`2 + y = 3,\;\; y_0 = 1`], ['Делаем сдвиг', R`x = X + 2,\;\; y = Y + 1`], ['Считаем числитель', R`(X + 2) + (Y + 1) - 3 = X + Y`], ['Считаем знаменатель', R`(X + 2) - (Y + 1) - 1 = X - Y`], ['Получилось обычное однородное', R`\frac{dY}{dX} = \frac{X + Y}{X - Y}`]],
+    z: 'Если точка пересечения не находится (прямые параллельны), это другой вид: замена $z = ax + by$.' },
+
+  lin: { a: R`В линейном уравнении $y$ и $y'$ стоят «просто так»: без квадратов, без корней, не внутри синуса. Решаем в два захода: сначала без правой части, потом с ней.`,
+    w: [['$p(x)$', 'то, что стоит множителем перед $y$'], ['$q(x)$', 'правая часть, в ней нет $y$'], ['однородное', R`то же уравнение, но вместо $q(x)$ стоит $0$`], ['вариация постоянной', R`приём: число $C$ заменяем на функцию $C(x)$`]],
+    s: [R`Приведи к виду $y' + p(x)y = q(x)$: при $y'$ не должно быть множителя.`, R`Замени правую часть нулём и реши $y' + p(x)y = 0$. Это разделяющиеся переменные. Ответ вида $y = C\cdot y_1(x)$.`, R`Теперь считай $C$ функцией: $y = C(x)\cdot y_1(x)$. Найди $y'$ как производную произведения.`, R`Подставь $y$ и $y'$ в исходное уравнение. Слагаемые с $C$ без штриха сократятся. Останется $C'\cdot y_1 = q(x)$.`, R`Найди $C'$, возьми интеграл и получи $C(x)$. Здесь появится новая постоянная.`, R`Подставь $C(x)$ в $y = C(x)\,y_1(x)$ — это ответ.`],
+    q: R`Реши $y' - \frac yx = x$.`,
+    e: [['Сначала без правой части', R`y' - \frac yx = 0`], ['Разделяем переменные', R`\frac{dy}y = \frac{dx}x`], ['Интегрируем', R`\ln|y| = \ln|x| + \ln|C|,\;\; y = Cx`], ['Теперь $C$ — функция', R`y = C(x)\cdot x`], ['Производная произведения', R`y' = C'x + C`], ['Подставляем в исходное уравнение', R`C'x + C - \frac{Cx}x = x`], ['$C$ и $-C$ сократились', R`C'x = x,\;\; C' = 1`], ['Интегрируем', R`C(x) = x + C_1`], ['Подставляем обратно', R`y = (x + C_1)x = x^2 + C_1x`]],
+    z: 'Если после подстановки $C$ без штриха не сократилось — где-то ошибка, проверь первый заход.' },
+
+  linx: { a: R`Бывает, что относительно $y$ уравнение сложное, а если поменять роли и искать $x$ как функцию от $y$, оно становится обычным линейным.`,
+    w: [[R`$x(y)$`, 'теперь неизвестная функция — $x$, а $y$ играет роль переменной'], [R`$x'$ или $\frac{dx}{dy}$`, R`производная $x$ по $y$; это перевёрнутая дробь $\frac{dy}{dx}$`]],
+    s: [R`Признак: рядом с $dy$ или $y'$ стоят $y^2$, $\ln y$, а $x$ только в первой степени.`, R`Вырази $\frac{dx}{dy}$: раздели уравнение на $dy$ и на то, что стоит при $dx$.`, R`Собери в виде $x' + p(y)x = q(y)$.`, R`Дальше как обычное линейное, только вместо $x$ буква $y$, а вместо $y$ буква $x$.`],
+    q: R`Реши $y\,dx = (x + y^2)\,dy$.`,
+    e: [['Делим на $dy$', R`y\frac{dx}{dy} = x + y^2`], ['Делим на $y$', R`x' = \frac xy + y`], [R`Переносим $\frac xy$ влево — линейное для $x(y)$`, R`x' - \frac xy = y`], ['Без правой части', R`\frac{dx}x = \frac{dy}y,\;\; x = Cy`], ['$C$ — функция от $y$', R`x = C(y)\,y,\;\; x' = C'y + C`], ['Подставляем, $C$ сокращается', R`C'y = y,\;\; C' = 1,\;\; C = y + C_1`], ['Ответ', R`x = y^2 + C_1y`]],
+    z: R`Ответ «$x$ через $y$» — это нормально, переделывать его не надо.` },
+
+  ber: { a: R`Уравнение Бернулли похоже на линейное, но справа есть лишний множитель $y$ в степени. От него избавляются заменой.`,
+    w: [['$n$', R`степень $y$ справа: в $xy^2$ это $n = 2$`], [R`$y = u\cdot v$`, R`способ: ищем $y$ как произведение двух функций; одну выберем удобной, вторую досчитаем`], [R`$y' = u'v + uv'$`, 'производная произведения']],
+    s: [R`Приведи к виду $y' + p(x)y = q(x)y^n$.`, R`Запиши отдельно решение $y = 0$ — оно потом потеряется.`, R`Подставь $y = uv$, $y' = u'v + uv'$.`, R`Собери слагаемые с $v$: $v(u' + pu) + uv' = \ldots$ Скобку приравняй к нулю и найди $u$ (без $C$).`, R`Остаётся $uv' = q\,u^nv^n$. Это разделяющиеся переменные для $v$. Здесь пишем $+C$.`, R`Перемножь: $y = uv$.`],
+    q: R`Реши $y' - y = e^xy^2$.`,
+    e: [[R`$n = 2$. Сразу записываем`, R`y = 0 \text{ — решение}`], [R`Подставляем $y = uv$`, R`u'v + uv' - uv = e^xu^2v^2`], [R`Выносим $v$ из первого и третьего`, R`v(u' - u) + uv' = e^xu^2v^2`], ['Скобка равна нулю', R`u' = u,\;\; u = e^x`], ['Что осталось', R`e^xv' = e^x\cdot e^{2x}v^2`], ['Сокращаем $e^x$ и разделяем', R`\frac{dv}{v^2} = e^{2x}\,dx`], ['Интегрируем', R`-\frac1v = \frac12e^{2x} + C`], ['Выражаем $v$', R`v = -\frac1{\frac12e^{2x} + C}`], ['Ответ', R`y = uv = -\frac{e^x}{\frac12e^{2x} + C},\;\; y = 0`]],
+    z: R`Функцию $u$ берём без постоянной, $v$ — с постоянной. И не забудь $y = 0$.` },
+
+  hb: { a: R`Здесь не нужно решать. Нужно сделать две проверки и сказать: однородное, Бернулли, и то и другое или ни то ни другое.`,
+    w: [['однородное', 'все слагаемые одной степени'], ['Бернулли', R`$y' + p(x)y = q(x)y^n$: $y$ стоит только множителем, и есть слагаемое с $y^2$, $y^3$, …`], ['степень', R`$x^2y$ — это $2 + 1 = 3$; число — это $0$; у $y'$ степень $0$`]],
+    s: [R`**Проверка 1.** Посчитай степень каждого слагаемого. Все равны — однородное. Есть $e^x$, $\sin x$, $\ln x$ или просто число — обычно уже нет.`, R`**Проверка 2.** Вырази $y'$. Каждое слагаемое должно быть «функция от $x$» умножить на $y$ или на $y$ в одной и той же степени. Получилось — Бернулли.`, R`Во второй проверке не должно быть слагаемого совсем без $y$ и не должно быть $y$ в знаменателе вместе с $x$, как $\frac1{x + y}$.`, 'Обе проверки «да» — ответ «и то, и другое».'],
+    q: R`Проверь $y' = \frac yx + \frac{y^2}{x^2}$.`,
+    e: [['Проверка 1. Степень первого слагаемого: $1 - 1$', R`\frac yx:\; 0`], ['Степень второго: $2 - 2$', R`\frac{y^2}{x^2}:\; 0`], ['Все нулевые, всё через отношение', R`y' = z + z^2,\;\; z = \frac yx`], ['Проверка 2. Первое слагаемое — функция от $x$ на $y$', R`\frac1x\cdot y`], ['Второе — функция от $x$ на $y^2$', R`\frac1{x^2}\cdot y^2`], ['Обе проверки прошли', R`\text{и то, и другое}`]],
+    z: 'Делай обе проверки всегда, даже если первая прошла.' },
+
+  full: { a: R`Уравнение записано как $M\,dx + N\,dy = 0$, и слева стоит «готовый» дифференциал какой-то функции $F(x, y)$. Нужно угадать эту функцию по её производным.`,
+    w: [['$M$', 'то, что стоит при $dx$'], ['$N$', 'то, что стоит при $dy$'], [R`$\frac{\partial M}{\partial y}$`, 'производная по $y$, при этом $x$ считаем обычным числом'], [R`$\varphi(y)$`, 'кусочек, который зависит только от $y$; стоит вместо постоянной $C$']],
+    s: [R`Выпиши $M$ и $N$ вместе со знаками.`, R`Проверь: производная $M$ по $y$ равна производной $N$ по $x$. Если да — полные дифференциалы.`, R`Найди $F = \int M\,dx + \varphi(y)$ (при этом $y$ — число).`, R`Возьми производную $F$ по $y$ и приравняй к $N$. Отсюда найдётся $\varphi'(y)$.`, R`Проинтегрируй $\varphi'$, подставь в $F$. Ответ: $F(x, y) = C$.`],
+    q: R`Реши $(2x + y)\,dx + (x + 2y)\,dy = 0$.`,
+    e: [['Выписываем', R`M = 2x + y,\;\; N = x + 2y`], ['Производная $M$ по $y$ ($2x$ — число, даёт $0$)', R`\frac{\partial M}{\partial y} = 1`], ['Производная $N$ по $x$', R`\frac{\partial N}{\partial x} = 1`], ['Равны. Интегрируем $M$ по $x$', R`F = x^2 + xy + \varphi(y)`], ['Производная $F$ по $y$', R`x + \varphi'(y)`], ['Она должна быть равна $N$', R`x + \varphi' = x + 2y,\;\; \varphi' = 2y`], ['Интегрируем', R`\varphi = y^2`], ['Ответ', R`x^2 + xy + y^2 = C`]],
+    z: R`Проверка «крест-накрест»: $M$ по $y$, а $N$ по $x$.` },
+
+  clr: { a: R`Уравнение Клеро выглядит так: $y = x\cdot y'$ плюс что-то, где есть только $y'$. Главное решение пишется мгновенно.`,
+    w: [['$p$', R`короткое обозначение для $y'$`], [R`$\psi(y')$`, R`слагаемое, где есть только $y'$ (без $x$ и $y$)`], ['особое решение', 'ещё одно решение, которое не получается из общего ни при каком $C$']],
+    s: [R`Узнай вид: $y$ один слева, справа $x\cdot y'$ с коэффициентом $1$ и ещё кусок с $y'$.`, R`**Общее решение:** вместо $y'$ везде напиши $C$.`, R`**Особое решение:** возьми $\psi'(p)$ и запиши $x + \psi'(p) = 0$. Вырази $p$ и подставь его в $y = xp + \psi(p)$.`],
+    q: R`Реши $y = xy' - (y')^2$.`,
+    e: [[R`Обозначаем $y' = p$`, R`y = xp - p^2,\;\; \psi(p) = -p^2`], [R`Общее: вместо $y'$ пишем $C$`, R`y = Cx - C^2`], [R`Для особого: производная $\psi$`, R`\psi'(p) = -2p`], ['Приравниваем к нулю', R`x - 2p = 0,\;\; p = \frac x2`], [R`Подставляем $p$ в уравнение`, R`y = x\cdot\frac x2 - \frac{x^2}4 = \frac{x^2}4`]],
+    z: R`Общее решение — просто замени $y'$ на $C$.` },
+
+  pon: { a: R`Уравнение второго порядка содержит $y''$. Если в нём не хватает какой-то буквы, его можно превратить в уравнение первого порядка: назвать $y'$ новой буквой $p$.`,
+    w: [['нет $y$', R`нет самой буквы $y$ без штрихов; $y'$ и $y''$ не считаются`], ['нет $x$', 'буквы $x$ нет нигде'], ['$p$', R`новое имя для $y'$`], [R`$p\frac{dp}{dy}$`, R`так записывается $y''$, если $p$ зависит от $y$`]],
+    s: [R`Найди, какой буквы нет.`, R`**Нет $y$:** пиши $y' = p$, $y'' = p'$, где $p$ зависит от $x$.`, R`**Нет $x$:** пиши $y' = p$, $y'' = p\frac{dp}{dy}$, где $p$ зависит от $y$.`, R`Реши получившееся уравнение первого порядка и найди $p$. Появится $C_1$.`, R`Вспомни, что $p = y'$, и реши ещё раз. Появится $C_2$.`, R`Если слева только $y''$, а справа только $x$ — никаких замен, просто проинтегрируй два раза.`],
+    q: R`Реши $xy'' = y'$.`,
+    e: [['Буквы $y$ без штрихов нет', R`y' = p,\;\; y'' = p'`], ['Подставляем', R`xp' = p`], ['Разделяем переменные', R`\frac{dp}p = \frac{dx}x`], ['Интегрируем', R`p = C_1x`], [R`$p$ — это $y'$`, R`y' = C_1x`], ['Интегрируем ещё раз', R`y = \frac{C_1x^2}2 + C_2`]],
+    z: R`В ответе всегда две постоянные: $C_1$ и $C_2$, потому что порядок второй.` },
+
+  char: { a: R`Так решают уравнения вида $y'' + 3y' + 2y = 0$, где перед $y''$, $y'$, $y$ стоят обычные числа, а справа ноль. Вместо производных пишем буквы $k$ и решаем квадратное уравнение.`,
+    w: [['$k$', R`число, которое ищем: решение имеет вид $e^{kx}$`], ['$D$', R`дискриминант $b^2 - 4ac$: по его знаку видно, какие корни`], [R`$\alpha$ и $\beta$`, R`части комплексного корня $\alpha \pm i\beta$: $\alpha$ — число без $i$, $\beta$ — число при $i$`], ['$i$', R`особое число, для которого $i^2 = -1$; поэтому $\sqrt{-4} = 2i$`], [R`$y_{\text{о.о.}}$`, 'общее решение однородного уравнения (справа ноль)']],
+    s: [R`Замени: $y''$ на $k^2$, $y'$ на $k$, $y$ на $1$. Числа и знаки остаются на местах.`, R`Реши квадратное уравнение. $D = b^2 - 4ac$, $k = \frac{-b \pm \sqrt D}{2a}$.`, R`**Два разных корня:** $y = C_1e^{k_1x} + C_2e^{k_2x}$.`, R`**Один корень** ($D = 0$): $y = (C_1 + C_2x)e^{kx}$.`, R`**$D < 0$, корни $\alpha \pm i\beta$:** $y = e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`],
+    q: R`Реши $y'' + 2y' + 5y = 0$.`,
+    e: [[R`Меняем $y''$, $y'$, $y$ на $k^2$, $k$, $1$`, R`k^2 + 2k + 5 = 0`], ['Выписываем $a$, $b$, $c$', R`a = 1,\;\; b = 2,\;\; c = 5`], ['Считаем дискриминант', R`D = 2^2 - 4\cdot1\cdot5 = 4 - 20 = -16`], ['Корень из отрицательного числа', R`\sqrt{-16} = 4i`], ['Считаем $k$, на $2$ делим оба слагаемых', R`k = \frac{-2 \pm 4i}2 = -1 \pm 2i`], [R`Число без $i$ — это $\alpha$, число при $i$ — это $\beta$`, R`\alpha = -1,\;\; \beta = 2`], [R`$\alpha$ в степень $e$, $\beta$ под косинус и синус`, R`y = e^{-x}(C_1\cos2x + C_2\sin2x)`]],
+    z: R`Знак корня не меняй: $k = -1$ даёт $e^{-x}$.` },
+
+  pod: { a: R`Справа теперь не ноль, а функция. Ответ складывается из двух частей: решение с нулём справа плюс одно частное решение. Частное решение **угадываем по виду правой части**, а числа в нём находим подстановкой.`,
+    w: [['проект', R`заготовка частного решения с неизвестными числами $A$, $B$, например $Ae^{4x}$`], [R`$\alpha$`, R`число в степени $e$: у $e^{3x}$ это $3$, нет $e$ — $0$`], [R`$\beta$`, R`число под синусом или косинусом: у $\sin2x$ это $2$, нет их — $0$`], [R`$\chi = \alpha + i\beta$`, 'одно число, которое собирают из этих двух; его сравнивают с корнями'], ['$r$', R`сколько раз $\chi$ встретилось среди корней: $0$, $1$ или $2$`], ['$m$', 'степень многочлена справа: у $x^2$ это $2$, у числа $0$']],
+    s: [R`Реши с нулём справа: характеристическое уравнение, корни, $y_{\text{о.о.}}$. Корни выпиши.`, R`Посмотри на правую часть и собери $\chi$.`, R`Есть ли $\chi$ среди корней? Посчитай, сколько раз. Это $r$.`, R`Запиши проект: то же, что справа, но с буквами вместо чисел. Многочлен берём полный: для $x^2$ — $Ax^2 + Bx + C$. Для синуса или косинуса пишем **оба**: $A\cos\beta x + B\sin\beta x$.`, R`Умножь проект на $x^r$: $r = 0$ — ничего, $r = 1$ — на $x$, $r = 2$ — на $x^2$.`, R`Найди $y'$ и $y''$ проекта, подставь в исходное уравнение и найди буквы.`, R`Сложи: $y = y_{\text{о.о.}} + y_{\text{ч}}$.`],
+    q: R`Реши $y'' - y = 3e^{2x}$.`,
+    e: [['С нулём справа', R`k^2 - 1 = 0,\;\; k_1 = 1,\;\; k_2 = -1`], ['Первая часть ответа', R`y_{\text{о.о.}} = C_1e^x + C_2e^{-x}`], [R`Справа $3e^{2x}$: в степени $2$, синусов нет`, R`\alpha = 2,\;\; \beta = 0,\;\; \chi = 2`], ['Есть ли $2$ среди корней $1$ и $-1$? Нет', R`r = 0`], ['Проект: вместо тройки буква $A$', R`y_{\text{ч}} = Ae^{2x}`], ['Производные: каждый раз выходит множитель $2$', R`y' = 2Ae^{2x},\;\; y'' = 4Ae^{2x}`], ['Подставляем в уравнение', R`4Ae^{2x} - Ae^{2x} = 3e^{2x}`], [R`Сокращаем $e^{2x}$`, R`3A = 3,\;\; A = 1`], ['Складываем обе части', R`y = C_1e^x + C_2e^{-x} + e^{2x}`]],
+    z: R`Домножаем на $x$ только когда $\chi$ есть среди корней.` },
+
+  pl: { a: R`Нужно только выбрать способ. Решать не надо. Смотрим исключительно на **правую часть** уравнения.`,
+    w: [['подбор', 'угадываем форму частного решения; работает только для «удобных» функций'], ['метод Лагранжа', R`способ для любой правой части; постоянные $C_1$, $C_2$ становятся функциями`]],
+    s: [R`Перенеси всё с $y$ влево. Посмотри, что справа.`, R`Справа многочлен, $e^{\alpha x}$, $\sin\beta x$, $\cos\beta x$ или их произведение и сумма? Это **подбор**.`, R`Есть $x$ в знаменателе, $\ln x$, $\tg x$, $\sqrt x$, $\frac1{\sin x}$? Это **Лагранж**.`],
+    q: R`Каким способом решать $y'' + y = \tg x$?`,
+    e: [['Смотрим только направо', R`f(x) = \tg x`], ['Это многочлен? Экспонента? Синус или косинус отдельно? Нет', R`\tg x = \frac{\sin x}{\cos x}`], ['Есть деление на косинус — подбор не работает', R`\text{метод Лагранжа}`]],
+    z: 'Дробь с $x$ внизу, тангенс, логарифм или корень — сразу Лагранж.' },
+
+  lag: { a: R`Метод Лагранжа находит решение, когда справа «неудобная» функция. Сначала решаем с нулём справа, потом постоянные $C_1$ и $C_2$ делаем функциями и находим их.`,
+    w: [['$y_1$, $y_2$', R`функции, которые стоят при $C_1$ и $C_2$ в решении с нулём справа`], [R`$C_1'$, $C_2'$`, 'производные постоянных, когда они стали функциями; их находим из системы'], ['$f(x)$', R`правая часть, когда перед $y''$ стоит $1$`], [R`$\Delta$`, R`определитель: $\begin{vmatrix}a & b\\ c & d\end{vmatrix} = ad - bc$`]],
+    s: [R`Если перед $y''$ есть число — раздели на него всё уравнение.`, R`Реши с нулём справа: получишь $y = C_1y_1 + C_2y_2$. Выпиши $y_1$ и $y_2$, найди их производные.`, R`Запиши систему: $C_1'y_1 + C_2'y_2 = 0$ и $C_1'y_1' + C_2'y_2' = f(x)$. Она всегда такая.`, R`Реши её (сложением или по Крамеру) и найди $C_1'$, $C_2'$.`, R`Проинтегрируй их. Новые постоянные — $c_1$ и $c_2$.`, R`Подставь $C_1(x)$ и $C_2(x)$ в $y = C_1y_1 + C_2y_2$.`],
+    q: R`Реши $y'' - 2y' + y = \frac{e^x}x$.`,
+    e: [['С нулём справа', R`k^2 - 2k + 1 = 0,\;\; k = 1 \text{ (двойной)}`], ['Решение и функции при постоянных', R`y = C_1e^x + C_2xe^x,\;\; y_1 = e^x,\;\; y_2 = xe^x`], ['Их производные', R`y_1' = e^x,\;\; y_2' = e^x + xe^x`], ['Первое уравнение системы', R`C_1'e^x + C_2'xe^x = 0`], ['Второе уравнение системы', R`C_1'e^x + C_2'(e^x + xe^x) = \frac{e^x}x`], ['Вычитаем первое из второго: почти всё сокращается', R`C_2'e^x = \frac{e^x}x,\;\; C_2' = \frac1x`], ['Подставляем в первое уравнение', R`C_1' = -xC_2' = -1`], ['Интегрируем', R`C_1 = -x + c_1,\;\; C_2 = \ln|x| + c_2`], ['Подставляем', R`y = (-x + c_1)e^x + (\ln|x| + c_2)xe^x`], [R`$-xe^x$ прячется в $c_2xe^x$`, R`y = e^x(c_1 + c_2x + x\ln|x|)`]],
+    z: R`В первом уравнении системы справа всегда $0$, во втором — $f(x)$.` },
+
+  cram: { a: R`Метод Крамера решает систему из двух уравнений с двумя неизвестными. Нужно посчитать три маленьких определителя и два раза поделить.`,
+    w: [['$u$, $v$', 'неизвестные числа'], ['коэффициенты', 'числа, которые стоят перед неизвестными'], ['определитель', R`табличка $2\times2$ и правило: слева сверху умножить на справа снизу, минус справа сверху умножить на слева снизу`], [R`$\Delta$, $\Delta_1$, $\Delta_2$`, 'три определителя: главный, для первой неизвестной, для второй']],
+    s: [R`Запиши уравнения так, чтобы $u$ стояло под $u$, $v$ под $v$, числа справа.`, R`$\Delta$ — определитель из чисел перед $u$ и $v$.`, R`$\Delta_1$ — в $\Delta$ замени **первый** столбец на числа справа.`, R`$\Delta_2$ — в $\Delta$ замени **второй** столбец на числа справа.`, R`$u = \frac{\Delta_1}\Delta$, $v = \frac{\Delta_2}\Delta$.`],
+    q: R`Реши систему $2u + v = 5$, $u - v = 1$.`,
+    e: [['Числа перед $u$ и $v$ по строкам', R`\begin{vmatrix}2 & 1\\ 1 & -1\end{vmatrix}`], ['Главный определитель', R`\Delta = 2\cdot(-1) - 1\cdot1 = -3`], ['Первый столбец меняем на $5$ и $1$', R`\Delta_1 = \begin{vmatrix}5 & 1\\ 1 & -1\end{vmatrix} = 5\cdot(-1) - 1\cdot1 = -6`], ['Второй столбец меняем на $5$ и $1$', R`\Delta_2 = \begin{vmatrix}2 & 5\\ 1 & 1\end{vmatrix} = 2\cdot1 - 5\cdot1 = -3`], ['Делим', R`u = \frac{-6}{-3} = 2,\;\; v = \frac{-3}{-3} = 1`], ['Проверка', R`2\cdot2 + 1 = 5,\;\; 2 - 1 = 1`]],
+    z: 'Отрицательные числа бери в скобки, тогда знаки не потеряются.' },
+
+  sys: { a: R`Здесь две неизвестные функции: $x(t)$ и $y(t)$. Точка сверху — это производная по $t$: $\dot x = \frac{dx}{dt}$. Каждая производная зависит от обеих функций, поэтому решаем их вместе, с помощью матрицы.`,
+    w: [['$t$', R`переменная (время). **В ответе будет $e^{5t}$, а не $e^{5x}$**: $x$ — это неизвестная функция`], ['$A$', R`матрица: таблица $2\times2$ из чисел, которые стоят перед $x$ и $y$`],
+      [R`$a_{11}$, $a_{12}$, $a_{21}$, $a_{22}$`, R`номера клеток этой таблицы. Первая цифра — строка, вторая — столбец. $a_{11}$ — первая строка, первый столбец (слева сверху), $a_{12}$ — первая строка, второй столбец (справа сверху)`],
+      ['$E$', R`единичная матрица; $A - \lambda E$ значит: из чисел слева сверху и справа снизу вычесть $\lambda$`], [R`$\lambda$`, 'собственное число: число, которое встанет в степень $e$'], [R`$\vec h$`, R`собственный вектор: столбик из двух чисел, который подходит к этому $\lambda$`],
+      ['$a$ и $b$', R`просто два неизвестных числа в этом столбике: $a$ — верхнее, $b$ — нижнее, $\vec h = \begin{pmatrix}a\\ b\end{pmatrix}$. Это не числа из матрицы!`]],
+    s: [R`**Матрица.** Первая строка — числа перед $x$ и $y$ в первом уравнении, вторая — во втором. Сначала $x$, потом $y$.`, R`**Собственные числа.** Из двух чисел на диагонали вычти $\lambda$, посчитай определитель и приравняй к нулю. Получится квадратное уравнение, его корни — $\lambda_1$ и $\lambda_2$.`,
+      R`**Вектор для $\lambda_1$.** Подставь число $\lambda_1$ в матрицу $A - \lambda E$. Возьми **первую строку**: первое число умножь на $a$, второе — на $b$, сумма равна нулю. Вторая строка ничего нового не даст, она такая же с точностью до множителя.`,
+      R`Вырази $b$ через $a$ (или $a$ через $b$). Решений бесконечно много, поэтому одно число выбираем сами, самое удобное: обычно $1$. Второе посчитается.`, R`**Вектор для $\lambda_2$** — точно так же, только подставляешь другое число.`,
+      R`**Ответ:** $X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$: каждому вектору — своё $\lambda$ в степени.`, R`**Расписать по строкам:** верхние числа векторов идут в $x$, нижние — в $y$.`],
+    q: R`Реши $\dot x = -x - 2y$, $\dot y = -3x + 4y$.`,
+    e: [['Матрица: в первой строке числа из первого уравнения, во второй из второго', R`A = \begin{pmatrix}-1 & -2\\ -3 & 4\end{pmatrix}`], ['Значит, клетки такие', R`a_{11} = -1,\; a_{12} = -2,\; a_{21} = -3,\; a_{22} = 4`], [R`Вычитаем $\lambda$ на диагонали и считаем определитель`, R`(-1 - \lambda)(4 - \lambda) - (-2)\cdot(-3) = 0`], ['Раскрываем скобки и собираем', R`\lambda^2 - 3\lambda - 10 = 0`], ['Дискриминант и корни', R`D = 9 + 40 = 49,\;\; \lambda = \frac{3 \pm 7}2,\;\; \lambda_1 = 5,\;\; \lambda_2 = -2`],
+      [R`**Вектор для $\lambda_1 = 5$.** Из диагонали вычитаем $5$`, R`A - 5E = \begin{pmatrix}-1 - 5 & -2\\ -3 & 4 - 5\end{pmatrix} = \begin{pmatrix}-6 & -2\\ -3 & -1\end{pmatrix}`], [R`Первая строка: первое число на $a$, второе на $b$, в сумме ноль`, R`-6a - 2b = 0`], ['Выражаем $b$: переносим и делим на $2$', R`2b = -6a,\;\; b = -3a`], ['Выбираем $a = 1$, тогда $b = -3$', R`\vec h_1 = \begin{pmatrix}1\\ -3\end{pmatrix}`], ['Проверяем второй строкой', R`-3\cdot1 - 1\cdot(-3) = -3 + 3 = 0`],
+      [R`**Вектор для $\lambda_2 = -2$.** Вычитаем $-2$, то есть прибавляем $2$`, R`A + 2E = \begin{pmatrix}-1 + 2 & -2\\ -3 & 4 + 2\end{pmatrix} = \begin{pmatrix}1 & -2\\ -3 & 6\end{pmatrix}`], ['Первая строка', R`1\cdot a - 2b = 0,\;\; a = 2b`], ['Выбираем $b = 1$, тогда $a = 2$ (так без дробей)', R`\vec h_2 = \begin{pmatrix}2\\ 1\end{pmatrix}`],
+      [R`**Собираем ответ:** к $\vec h_1$ идёт $e^{5t}$, к $\vec h_2$ идёт $e^{-2t}$`, R`X = C_1\begin{pmatrix}1\\ -3\end{pmatrix}e^{5t} + C_2\begin{pmatrix}2\\ 1\end{pmatrix}e^{-2t}`], ['Верхние числа — это $x$', R`x = C_1e^{5t} + 2C_2e^{-2t}`], ['Нижние числа — это $y$', R`y = -3C_1e^{5t} + C_2e^{-2t}`]],
+    z: R`Вектор можно умножать на любое число: $\begin{pmatrix}1\\ -3\end{pmatrix}$ и $\begin{pmatrix}-2\\ 6\end{pmatrix}$ — оба верные. Если у тебя другой, проверь, что он отличается только множителем.` },
+
+  sysn: { a: R`Та же система, но в уравнениях есть лишние слагаемые, где только $t$, например $3e^{2t}$. Сначала решаем без них, потом постоянные $C_1$ и $C_2$ делаем функциями и находим их.`,
+    w: [['$F$', R`столбик из лишних слагаемых: верхнее из первого уравнения, нижнее из второго; если слагаемого нет — пишем $0$`], [R`$X_{\text{о.о.}}$`, R`решение без $F$: $C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$`], [R`$C_1'$, $C_2'$`, 'производные постоянных, которые стали функциями'], ['$c_1$, $c_2$', 'новые постоянные, появляются после интеграла']],
+    s: [R`Зачеркни слагаемые без $x$ и $y$ и реши однородную систему: $\lambda$, векторы.`, R`Запиши $F$ столбиком.`, R`Составь два уравнения: верхние числа векторов — для первой строки, нижние — для второй. Слева $C_1'$ и $C_2'$, справа строки $F$.`, R`Реши их сложением, вычитанием или по Крамеру.`, R`Проинтегрируй $C_1'$ и $C_2'$, допиши $c_1$ и $c_2$. Напоминание: $\int e^{kt}dt = \frac1ke^{kt}$.`, R`Подставь $C_1(t)$ и $C_2(t)$ в $X_{\text{о.о.}}$ и раскрой скобки. Степени складываются: $e^{-3t}\cdot e^{5t} = e^{2t}$.`],
+    q: R`Реши $\dot x = x + 2y$, $\dot y = 4x + 3y + 3e^{2t}$.`,
+    e: [['Без лишнего слагаемого: определитель', R`(1 - \lambda)(3 - \lambda) - 8 = \lambda^2 - 4\lambda - 5 = 0`], ['Корни', R`\lambda_1 = 5,\;\; \lambda_2 = -1`], [R`Вектор для $5$: $-4a + 2b = 0$, $b = 2a$`, R`\vec h_1 = \begin{pmatrix}1\\ 2\end{pmatrix}`], [R`Вектор для $-1$: $2a + 2b = 0$, $b = -a$`, R`\vec h_2 = \begin{pmatrix}1\\ -1\end{pmatrix}`], ['Решение без правой части', R`x = C_1e^{5t} + C_2e^{-t},\;\; y = 2C_1e^{5t} - C_2e^{-t}`], ['В первом уравнении лишнего нет, во втором $3e^{2t}$', R`F = \begin{pmatrix}0\\ 3e^{2t}\end{pmatrix}`], ['Верхняя строка', R`C_1'e^{5t} + C_2'e^{-t} = 0`], ['Нижняя строка', R`2C_1'e^{5t} - C_2'e^{-t} = 3e^{2t}`], [R`Складываем их: $C_2'$ пропадает`, R`3C_1'e^{5t} = 3e^{2t},\;\; C_1' = e^{-3t}`], ['Из верхней строки', R`C_2'e^{-t} = -e^{-3t}e^{5t} = -e^{2t},\;\; C_2' = -e^{3t}`], ['Интегрируем', R`C_1 = -\frac13e^{-3t} + c_1,\;\; C_2 = -\frac13e^{3t} + c_2`], ['Подставляем в $x$ и складываем степени', R`x = c_1e^{5t} + c_2e^{-t} - \frac13e^{2t} - \frac13e^{2t} = c_1e^{5t} + c_2e^{-t} - \frac23e^{2t}`], ['Подставляем в $y$', R`y = 2c_1e^{5t} - c_2e^{-t} - \frac23e^{2t} + \frac13e^{2t} = 2c_1e^{5t} - c_2e^{-t} - \frac13e^{2t}`]],
+    z: R`Не забудь $c_1$ и $c_2$ после интеграла, иначе получится не общее решение, а одно частное.` },
+
+  ii_t: { a: R`Интеграл — это действие, обратное производной. Производная от $x^2$ равна $2x$, значит интеграл от $2x$ равен $x^2$.`,
+    w: [['первообразная', R`функция $F(x)$, производная которой равна данной $f(x)$`], [R`$\int$ и $dx$`, R`значок интеграла и буква, по которой его берут`], ['$+C$', 'любое число; его нельзя угадать по производной, поэтому пишем буквой']],
+    s: ['Если под интегралом сумма — раздели на отдельные интегралы.', 'Число-множитель вынеси вперёд.', R`Найди каждый интеграл в таблице. Для степени: прибавь к показателю $1$ и раздели на новый показатель.`, R`Допиши $+C$.`, 'Проверь: возьми производную ответа.'],
+    q: R`Найди $\int(6x^2 + \cos x)\,dx$.`,
+    e: [['Разбиваем сумму', R`\int6x^2\,dx + \int\cos x\,dx`], ['Выносим $6$', R`6\int x^2\,dx + \int\cos x\,dx`], ['Степень: $2 + 1 = 3$, делим на $3$', R`6\cdot\frac{x^3}3 = 2x^3`], ['Интеграл косинуса — синус', R`\sin x`], ['Ответ', R`2x^3 + \sin x + C`]],
+    z: R`$\int\frac{dx}x = \ln|x|$ — единственная степень, для которой общее правило не работает.` },
+
+  ii_p: { a: R`Практика: тот же табличный интеграл, но внутри функции стоит не просто $x$, а $3x$ или $2x + 1$. Появляется множитель.`,
+    w: [['внутренняя функция', R`то, что стоит внутри: у $e^{3x}$ это $3x$`], ['$k$', R`число перед $x$ внутри: у $3x$ это $3$`], ['замена $t$', 'называем внутренность одной буквой, чтобы получился табличный интеграл']],
+    s: ['Разбей сумму, вынеси числа.', R`Если внутри $kx$ или $kx + b$ — возьми интеграл по таблице и **раздели** на $k$.`, R`Если рядом с функцией стоит производная её внутренности — сделай замену $t$.`, R`Допиши $+C$ и проверь производной.`],
+    q: R`Найди $\int e^{3x}\,dx$.`,
+    e: [['По таблице интеграл от $e$ в степени — оно само', R`e^{3x}`], ['Проверяем производной: выскакивает лишняя тройка', R`(e^{3x})' = 3e^{3x}`], ['Чтобы её убрать, делим на $3$', R`\frac13e^{3x}`], ['Проверяем ещё раз', R`\left(\frac13e^{3x}\right)' = e^{3x}`], ['Ответ', R`\frac13e^{3x} + C`]],
+    z: 'В интеграле на $k$ делим, в производной умножаем.' },
+
+  ii_parts: { a: R`По частям берут интеграл от **произведения** разных функций, например $x\cdot e^x$. Одну часть дифференцируем, другую интегрируем, и интеграл становится проще.`,
+    w: [['$u$', 'часть, от которой возьмём производную: она должна упроститься'], ['$dv$', 'всё остальное вместе с $dx$: от него возьмём интеграл'], ['$du$', R`производная $u$, умноженная на $dx$`], ['$v$', R`интеграл от $dv$, здесь без $C$`]],
+    s: [R`Выбери $u$ по порядку: логарифм, потом арктангенс, потом многочлен ($x$, $x^2$), потом синус и косинус, потом $e^x$. Что раньше в списке — то $u$.`, R`Остальное — $dv$.`, R`Найди $du$ (производная) и $v$ (интеграл).`, R`Подставь в формулу $\int u\,dv = uv - \int v\,du$.`, R`Возьми новый интеграл, допиши $+C$.`],
+    q: R`Найди $\int xe^{2x}\,dx$.`,
+    e: [['Многочлен в списке раньше экспоненты', R`u = x,\;\; dv = e^{2x}\,dx`], ['Производная $u$', R`du = dx`], ['Интеграл $dv$: внутри $2x$, делим на $2$', R`v = \frac12e^{2x}`], ['Формула', R`uv - \int v\,du = \frac x2e^{2x} - \int\frac12e^{2x}\,dx`], ['Новый интеграл: ещё раз делим на $2$', R`\int\frac12e^{2x}\,dx = \frac14e^{2x}`], ['Ответ', R`\frac x2e^{2x} - \frac14e^{2x} + C`]],
+    z: 'Перед вторым интегралом стоит минус — не потеряй.' },
+
+  dd_t: { a: R`Производная показывает, как быстро меняется функция. Считать её с нуля не нужно: есть таблица и простые правила.`,
+    w: [[R`$f'(x)$`, 'производная функции $f$'], [R`$(\ldots)'$`, 'штрих за скобкой: взять производную от того, что внутри']],
+    s: ['Разбей функцию на слагаемые, от каждого бери производную отдельно.', 'Число-множитель оставь впереди.', R`Степень: показатель выходит вперёд, а сам уменьшается на $1$: $(x^3)' = 3x^2$.`, R`Производная просто числа равна $0$, производная $x$ равна $1$.`, 'Остальное — по таблице в шпаргалке.'],
+    q: R`Найди $(5x^3 - 2x + 7)'$.`,
+    e: [[R`Первое слагаемое: $5$ остаётся, тройка выходит вперёд`, R`5\cdot3x^2 = 15x^2`], ['Второе: производная $x$ равна $1$', R`-2\cdot1 = -2`], ['Третье: число', R`(7)' = 0`], ['Складываем', R`15x^2 - 2`]],
+    z: R`$(\cos x)' = -\sin x$: минус появляется у косинуса, а не у синуса.` },
+
+  dd_p: { a: R`Практика: производные сумм и функций, у которых внутри $kx$, и значение производной в точке.`,
+    w: [['$k$', R`число перед $x$ внутри: у $\sin5x$ это $5$`], [R`$f'(3)$`, R`сначала найти производную, потом вместо $x$ поставить $3$`]],
+    s: ['Разбей на слагаемые.', R`Возьми производную по таблице. Если внутри $kx$, **умножь** на $k$.`, 'Если нужно значение в точке — подставь число в готовую производную.'],
+    q: R`$f(x) = x^2 + e^{2x}$. Найди $f'(0)$.`,
+    e: [['Первое слагаемое', R`(x^2)' = 2x`], ['Второе: внутри $2x$, умножаем на $2$', R`(e^{2x})' = 2e^{2x}`], ['Вся производная', R`f'(x) = 2x + 2e^{2x}`], ['Вместо $x$ ставим $0$, а $e^0 = 1$', R`f'(0) = 0 + 2\cdot1 = 2`]],
+    z: 'Сначала производная, потом подстановка. Наоборот нельзя: производная числа всегда ноль.' },
+
+  dd_r: { a: R`Если функции перемножены, поделены или вложены одна в другую, есть три отдельных правила.`,
+    w: [['$u$, $v$', 'две функции в произведении или дроби'], ['внешняя функция', R`та, что снаружи: у $\sin(x^2)$ это синус`], ['внутренняя функция', R`та, что внутри: у $\sin(x^2)$ это $x^2$`]],
+    s: [R`**Произведение:** $(uv)' = u'v + uv'$.`, R`**Дробь:** $\left(\frac uv\right)' = \frac{u'v - uv'}{v^2}$.`, R`**Вложенная:** производная внешней (внутренность не трогаем) умножить на производную внутренней.`],
+    q: R`Найди $(x^2\sin x)'$.`,
+    e: [['Это произведение', R`u = x^2,\;\; v = \sin x`], ['Производные каждой', R`u' = 2x,\;\; v' = \cos x`], [R`Подставляем в $u'v + uv'$`, R`2x\sin x + x^2\cos x`]],
+    z: R`Производная произведения — это **не** произведение производных.` }
+};
+ZERO.sys.more = [
+  ['Если корни комплексные', R`Реши $\dot x = 2x - y$, $\dot y = x + 2y$.`, [['Определитель', R`(2 - \lambda)^2 + 1 = 0`], ['Корни: из $-1$ корень равен $i$', R`\lambda = 2 \pm i`], [R`Берём один корень $\lambda = 2 + i$, первая строка`, R`(2 - 2 - i)a - b = 0,\;\; b = -ia`], ['Выбираем $a = 1$', R`\vec h = \begin{pmatrix}1\\ -i\end{pmatrix}`], [R`Формула Эйлера`, R`e^{(2 + i)t} = e^{2t}(\cos t + i\sin t)`], ['Верхняя строка: умножаем на $1$', R`\cos t + i\sin t`], [R`Нижняя: умножаем на $-i$, а $i^2 = -1$`, R`-i\cos t - i^2\sin t = \sin t - i\cos t`], ['Всё без $i$ — первое решение', R`e^{2t}\begin{pmatrix}\cos t\\ \sin t\end{pmatrix}`], ['Всё, что стоит при $i$, — второе решение', R`e^{2t}\begin{pmatrix}\sin t\\ -\cos t\end{pmatrix}`], ['Ответ', R`x = e^{2t}(C_1\cos t + C_2\sin t),\;\; y = e^{2t}(C_1\sin t - C_2\cos t)`]]],
+  ['Если корень один (двойной)', R`Реши $\dot x = 3x - y$, $\dot y = x + y$.`, [['Определитель', R`(3 - \lambda)(1 - \lambda) + 1 = \lambda^2 - 4\lambda + 4 = 0`], ['Корень один', R`(\lambda - 2)^2 = 0,\;\; \lambda = 2`], ['Первая строка: $3 - 2 = 1$', R`a - b = 0,\;\; \vec h_1 = \begin{pmatrix}1\\ 1\end{pmatrix}`], [R`Второй вектор ищем так же, но справа не ноль, а верхнее число $\vec h_1$`, R`a - b = 1`], ['Выбираем $b = 0$, тогда $a = 1$', R`\vec h_2 = \begin{pmatrix}1\\ 0\end{pmatrix}`], [R`Во втором решении $\vec h_1$ умножаем на $t$ и прибавляем $\vec h_2$`, R`X = C_1\begin{pmatrix}1\\ 1\end{pmatrix}e^{2t} + C_2\left[\begin{pmatrix}1\\ 1\end{pmatrix}t + \begin{pmatrix}1\\ 0\end{pmatrix}\right]e^{2t}`], ['По строкам', R`x = (C_1 + C_2t + C_2)e^{2t},\;\; y = (C_1 + C_2t)e^{2t}`]]]
+];
+const ZKIND = { order: 'Здесь нужно расставить шаги решения по порядку: нажимай на них от первого к последнему.', match: 'Здесь нужно соединить пары: выбери строку слева, потом её ответ ниже.', multi: 'Здесь может быть несколько верных ответов. Проверь каждую строку отдельно по правилу ниже.', bug: 'Здесь дано готовое решение, и в одной строке спрятана ошибка. Проверяй строки сверху вниз и сравнивай каждую с шагами ниже.', num: 'Здесь нужно посчитать и ввести число.' };
+const zeroKey = (q) => q.tvw ? 'tv_which' : (q.ask === 'Какой это вид?' || q.vid) ? 'vid' : q.topic;
+const zSteps = (e) => `<ol class="zst">${e.map((x) => `<li><span>${M(md(x[0]))}</span><div class="zf">${M('$' + x[1] + '$')}</div></li>`).join('')}</ol>`;
+function zeroHtml(k) {
+  const Z = ZERO[k]; if (!Z) return TOPICS[k] ? theoryHtml(k, true) : '';
+  return `<section class="zero"><h2>О чём это</h2><p>${M(md(Z.a))}</p>
+    <h2>Что значат слова и буквы</h2><dl class="zw">${Z.w.map((w) => `<div><dt>${M(w[0])}</dt><dd>${M(md(w[1]))}</dd></div>`).join('')}</dl>
+    <h2>Что делать по шагам</h2><ol class="zs">${Z.s.map((s) => `<li>${M(md(s))}</li>`).join('')}</ol>
+    <h2>Решаем пример вместе</h2><p class="zq">${M(md(Z.q))}</p>${zSteps(Z.e)}
+    ${(Z.more || []).map((m) => `<details class="th"><summary>${M(m[0])}</summary><p class="zq">${M(md(m[1]))}</p>${zSteps(m[2])}</details>`).join('')}
+    <p class="zz"><b>Запомни.</b> ${M(md(Z.z))}</p></section>`;
+}
 
 // ---------- главный экран ----------
 function home() {
@@ -2266,12 +2599,14 @@ function home() {
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
         ${next === l ? `<span class="sitter">${[ICO.frog(34), ICO.dart(30), ICO.water(32), ICO.horn(36), ICO.dart(30, '#f2c230')][l.n % 5]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
+    <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
     <p class="foot">Раунд — 8–15 вопросов в разных форматах. Вопросы не повторяются, пока не пройдены остальные; задания с числами каждый раз новые. За достижения в террариуме появляются новые жители.</p>`;
   app.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => intro(LEVELS[b.dataset.l - 1]));
   document.getElementById('bolt').onclick = bolt;
   document.getElementById('th').onclick = topics;
   document.getElementById('faq').onclick = faqScreen;
   document.getElementById('zoo').onclick = zooScreen;
+  document.getElementById('bkp').onclick = backupScreen;
   document.getElementById('exam').onclick = examIntro;
   const rs = document.getElementById('resume'); if (rs) rs.onclick = resumeRound;
   const rd = document.getElementById('rdrop'); if (rd) rd.onclick = () => { delete P.round; save(); home(); };
@@ -2288,6 +2623,32 @@ function levelFromId(id, name) {
 }
 function resumeRound() { const R = P.round; if (!R || !R.queue || !R.queue.length) return home(); play(levelFromId(R.id, R.name), R); }
 function roundTitle(R) { return R.id.t === 'lvl' ? 'Уровень ' + R.id.n + ' · ' + LEVELS[R.id.n - 1].name : R.id.t === 'exam' ? 'Пробная защита' : R.id.t === 'int' ? INTENS[R.id.fam].name + ' · ' + INTENS[R.id.fam].levels[R.id.i].name : (R.name || 'Тренировка'); }
+function backupScreen() {
+  let code = ''; try { code = btoa(unescape(encodeURIComponent(JSON.stringify(P)))); } catch (e) {}
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div class="hero">${ICO.turtleRed(70)}<div class="bubble">Черепаха бережёт прогресс: скопируй код — и ничего не пропадёт.</div></div>
+    <div><div class="hand">резервная копия</div><h1>Перенос прогресса</h1></div>
+    <div class="rule"><p><b>1. Сохранить.</b> Нажми «Скопировать код» и вставь его куда-нибудь: в Заметки или себе в Telegram.</p>
+      <textarea id="bcode" class="bta" readonly rows="4">${code}</textarea><button class="go" id="bcopy">Скопировать код</button><p class="foot" id="bmsg1" style="text-align:left"></p></div>
+    <div class="rule"><p><b>2. Восстановить.</b> Например, после того как заново добавила иконку на экран «Домой». Вставь код и нажми «Восстановить».</p>
+      <textarea id="bin" class="bta" rows="4" placeholder="вставь сюда код"></textarea><button class="go" id="bload">Восстановить прогресс</button><p class="foot" id="bmsg2" style="text-align:left"></p></div>`;
+  document.getElementById('bk').onclick = home;
+  document.getElementById('bcopy').onclick = () => {
+    const ta = document.getElementById('bcode'), msg = document.getElementById('bmsg1');
+    const manual = () => { ta.focus(); ta.select(); msg.textContent = 'Код выделен — нажми «Скопировать» в меню телефона.'; };
+    try { navigator.clipboard.writeText(code).then(() => { msg.textContent = 'Скопировано! Сохрани код в Заметках.'; }, manual); } catch (e) { manual(); }
+  };
+  document.getElementById('bload').onclick = () => {
+    const msg = document.getElementById('bmsg2');
+    try {
+      const obj = JSON.parse(decodeURIComponent(escape(atob(document.getElementById('bin').value.trim()))));
+      if (!obj || typeof obj !== 'object' || !obj.stars) throw new Error('bad');
+      P = Object.assign({ stars: {}, xp: 0, best: 0, days: [], topics: {}, err: {} }, obj); save();
+      msg.textContent = 'Готово! Прогресс восстановлен.'; setTimeout(home, 900);
+    } catch (e) { msg.textContent = 'Не получилось прочитать код. Проверь, что вставлен весь код целиком.'; }
+  };
+}
 function zooScreen() {
   const have = zooHave();
   app.innerHTML = `
