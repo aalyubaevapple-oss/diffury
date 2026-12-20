@@ -278,6 +278,13 @@ h1 { font-size: 1.5rem; }
 .zz, .warn2 { margin: 0; background: var(--card); border: 1.5px solid var(--margin); border-radius: 14px; padding: 10px 12px; }
 .fb.sol { margin-top: 12px; }
 .th .zero { margin-top: 10px; } .th .zst { margin-top: 10px; }
+.subtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .subtop span { font-weight: 700; color: var(--pen); font-size: 0.95rem; text-align: right; }
+.subjs { display: grid; gap: 12px; }
+.subj { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 var(--pad2); font: inherit; cursor: pointer; }
+.subj.tv { border-color: #b9b2f0; } .subj:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--pad2); }
+.subj .sj { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .subj b { font-size: 1.05rem; line-height: 1.25; } .subj small { color: var(--muted); font-size: 0.82rem; }
+.sjbar { display: block; height: 7px; border-radius: 9px; background: var(--water); overflow: hidden; margin: 4px 0 1px; } .sjbar i { display: block; height: 100%; background: var(--pen); border-radius: 9px; }
+.subj.tv .sjbar i { background: #7d74e0; } .sjgo { font-size: 1.4rem; color: var(--pen); }
 .subs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--water); border-radius: 999px; padding: 4px; }
 .subs button { border: 0; background: none; border-radius: 999px; padding: 10px 8px; font-weight: 600; font-size: 0.92rem; min-height: 44px; }
 .subs button.on { background: var(--pen); color: var(--pen-ink); }
@@ -298,7 +305,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-132229';
+const APP_VERSION = '2026-12-20-135608';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -2756,7 +2763,7 @@ Object.assign(TOPICS, {
         R`**Неравенство Чебышёва:** $P(|X - M[X]| \ge \varepsilon) \le \frac{D[X]}{\varepsilon^2}$. Нужно, когда закон распределения **неизвестен**, а есть только $M$ и $D$. Оценка грубая: для $3\sigma$ даёт $\frac19 \approx 0{,}11$, а у нормального закона на самом деле $0{,}0027$.`],
     ex: R`$n = 100$, $p = 0{,}5$. $np = 50$, $\sqrt{npq} = \sqrt{25} = 5$. $P(45 \le k \le 60) \approx \Phi_0\left(\frac{60 - 50}5\right) - \Phi_0\left(\frac{45 - 50}5\right) = \Phi_0(2) + \Phi_0(1) = 0{,}4772 + 0{,}3413 = 0{,}8185$.`,
     trap: R`Делить на $npq$ вместо $\sqrt{npq}$. И путать: Пуассон — когда $p$ маленькое, Муавр — Лаплас — когда $p$ обычное, а $n$ большое.` },
-  tv_vec: { t: 'Дискретный случайный вектор',
+  tv_vec: { t: 'Случайный вектор: таблица и плотность',
     s: [R`**Случайный вектор** $Z = (X; Y)$ — упорядоченный набор случайных величин. Закон дискретного вектора — таблица с вероятностями $p_{ij} = P(X = x_i, Y = y_j)$. Сумма **всех** клеток равна 1.`,
         R`**Законы компонент:** складываем клетки по столбцу — получаем вероятность значения $X$, по строке — вероятность значения $Y$ (смотри, как подписана таблица).`,
         R`**$P(X > Y)$, $P(X < Y)$, $P(X + Y = \ldots)$:** идём по всем клеткам, проверяем условие для пары $(x; y)$ и складываем подходящие вероятности.`,
@@ -3431,7 +3438,7 @@ const TVGEN = {
 TVGEN.tv_klass = [tvgUrn, () => tvgBilet(false), () => tvgBilet(false)];
 const tvStat = (tp) => [
   ...TVQ.filter((b) => b[0] === tp).map((b) => ({ k: 'tvq|' + b[1], f: () => tvqQ(b) })), ...TVTF.filter((t) => t[3] === tp).map((t) => ({ k: 'tvtf|' + t[0], f: () => tvtfQ(t) })),
-  ...TVORD.filter((o) => o[2] === tp).map((o) => ({ k: 'tvord|' + o[0], f: () => tvordQ(o) })), ...TVBUG.filter((b) => b[4] === tp).map((b) => ({ k: 'tvbug|' + b[0], f: () => tvbugQ(b) }))];
+  ...TVORD.filter((o) => o[2] === tp).map((o) => ({ k: 'tvord|' + o[0], f: () => tvordQ(o) })), ...TVBUG.filter((b) => b[4] === tp).map((b) => ({ k: 'tvbug|' + b[0], f: () => tvbugQ(b) })), ...(typeof SEM === 'undefined' ? [] : semStat(tp))];
 const tvGen = (tp) => TVGEN[tp].map((fn) => ({ k: 'g|' + Math.random(), f: () => fn() }));
 const tvWho = () => TVW.map((it) => ({ k: 'tvw|' + it[1], f: () => tvwQ(it) }));
 const TV_POOL = (tp) => [...tvStat(tp), ...tvGen(tp)];
@@ -3585,7 +3592,8 @@ const TV_LEVELS = [
   { n: 'T13', name: 'Оценки', sub: 'среднее, дисперсия, правдоподобие', t: ['tv_och'], size: 8 },
   { n: 'T14', name: 'Доверительный интервал', sub: 'точность, границы, сколько измерений', t: ['tv_int'], size: 8 },
   { n: 'T15', name: 'Какая формула нужна?', sub: 'только узнать тип задачи, без счёта', who: 1, t: ['tv_which'], size: 12 },
-  { n: 'T16', name: 'Большая тренировка', sub: 'всё вперемешку, как на зачёте', all: 1, t: [], size: 15 }
+  { n: 'T16', name: 'Большая тренировка', sub: 'всё вперемешку, как на зачёте', all: 1, t: [], size: 15 },
+  { n: 'T17', name: 'Задачи с семинаров', sub: 'урны, встреча, Байес, ковариация — из твоей тетради', sem: 1, t: [], size: 12 }
 ];
 function tvBig() {
   const ts = shuffle(TV_ORDER); const st = TV_ORDER.flatMap(tvStat);
@@ -3593,14 +3601,15 @@ function tvBig() {
 }
 function tvLevel(i) {
   const l = TV_LEVELS[i];
-  return { id: { t: 'tv', i }, n: l.n, name: l.name, custom: () => l.who ? fresh(tvWho(), l.size) : l.all ? tvBig() : tvRound(l.t, l.size), nextL: TV_LEVELS[i + 1] ? () => introTv(i + 1) : null };
+  return { id: { t: 'tv', i }, n: l.n, name: l.name, custom: () => l.sem ? fresh(semAll(), l.size) : l.who ? fresh(tvWho(), l.size) : l.all ? tvBig() : tvRound(l.t, l.size), nextL: TV_LEVELS[i + 1] ? () => introTv(i + 1) : null };
 }
 function introTv(i) {
   const l = TV_LEVELS[i], R0 = P.round, has = R0 && R0.id.t === 'tv' && R0.id.i === i && R0.queue.length;
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${l.who ? ICO.chameleon(70) : l.all ? ICO.croc(84) : ANIMAL(l.t[0])}<div class="bubble">${l.who ? 'Считать не нужно: только узнай, какой формулой решать.' : l.all ? 'Здесь все темы сразу. Соберись — и прыгаем!' : 'Прочитай объяснение — и прыгаем! Если тема совсем незнакома, открой «с самого нуля».'}</div></div>
+    <div class="hero">${l.sem ? ICO.book(56) + ICO.turtleBog(60) : l.who ? ICO.chameleon(70) : l.all ? ICO.croc(84) : ANIMAL(l.t[0])}<div class="bubble">${l.sem ? 'Это задачи из твоих семинаров — те же числа, что в тетради. Реши на бумаге, потом сверь каждый шаг.' : l.who ? 'Считать не нужно: только узнай, какой формулой решать.' : l.all ? 'Здесь все темы сразу. Соберись — и прыгаем!' : 'Прочитай объяснение — и прыгаем! Если тема совсем незнакома, открой «с самого нуля».'}</div></div>
     <div><div class="hand">уровень ${i + 1}</div><h1>${M(l.name)}</h1></div>
+    ${l.sem ? `<div class="rule"><p>12 задач из ${SEM.length}: классическая и геометрическая вероятность, условная, Байес, Бернулли, случайные величины, нормальный закон, двумерные величины, ковариация, доверительный интервал. В каждой — решение по шагам. Ответ вводи десятичной дробью (до тысячных) или обычной.</p></div>` : ''}
     ${l.all ? `<div class="rule"><p>15 вопросов: теория, выбор формулы и задачи со случайными числами. Ответы вводи десятичной дробью (округли до тысячных) или обычной, например 3/8.</p></div>` : ''}
     ${l.who ? `<div class="ztw">${M(TV_WHICH)}</div>` : ''}
     ${l.t.map((t) => (ZERO[t] ? `<details class="th"><summary>С самого нуля${l.t.length > 1 ? ': ' + M(TOPICS[t].t) : ''}</summary>${zeroHtml(t)}</details>` : '') + (TOPICS[t] ? theoryHtml(t, l.t.length === 1, l.t.length > 1 ? TOPICS[t].t : 'Теория уровня') : '')).join('')}
@@ -3678,6 +3687,171 @@ const TV_SLIPS = [
   [R`Таблица двумерного вектора на семинаре: во второй строке переставлены $\frac4{12}$ и $\frac1{12}$`, R`Верно $\frac1{12}, \frac4{12}, \frac1{12}$ — тогда суммы сходятся: $\frac5{24}, \frac7{12}, \frac5{24}$.`],
   [R`Метод правдоподобия для Пуассона: $e^{-\lambda}$`, R`Множителей $n$, поэтому $e^{-\lambda n}$. Иначе $\hat\lambda = \overline x$ не получится.`]
 ];
+
+TOPICS.tv_vec.s.push(
+  R`**Непрерывный вектор (семинар 23.11).** Вместо таблицы — плотность $f(x, y) \ge 0$. Связь с функцией распределения: $F(x, y) = \int_{-\infty}^x\int_{-\infty}^y f(t, \tau)\,d\tau\,dt$ и обратно $f(x, y) = \frac{\partial^2F}{\partial x\,\partial y}$ (сначала производная по $x$, потом по $y$).`,
+  R`**Нормировка:** $\iint f(x, y)\,dx\,dy = 1$ по всей области. Так находят неизвестное $a$: например, $f = a(x + y)$ в треугольнике $x, y \ge 0$, $x + y \le 3$ даёт $9a = 1$, $a = \frac19$.`,
+  R`**Вероятность попасть в область $D$** — двойной интеграл по ней: $P((X, Y) \in D) = \iint_D f(x, y)\,dx\,dy$. Если $f$ — произведение «часть с $x$» на «часть с $y$», а $D$ — прямоугольник, интеграл распадается на два обычных.`);
+
+// ---------- задачи с семинаров (фото тетради, «Телефон 2/тренажер») ----------
+// [тема, название, () => вопрос]; последний шаг extra — ответ
+const semN = (tp, text, ans, ansTex, st, o = {}) => tvN(tp, text, ans, ansTex, '$' + st[st.length - 1][1] + '$.', st, o);
+const SEM = [
+  ['tv_klass', 'Красные и синие шары', () => semN('tv_klass', R`В урне $10$ красных и $5$ синих шаров. Наугад вынимают $2$. Найди вероятность того, что оба шара одного цвета.`, 11 / 21, R`\frac{11}{21} \approx 0{,}524`, [
+    ['Все способы взять 2 из 15 (порядок не важен — сочетания)', R`n = C_{15}^2 = \frac{15!}{2!\,13!} = \frac{15\cdot14}2 = 105`],
+    ['«Одного цвета» = оба красных **или** оба синих — складываем', R`m = C_{10}^2 + C_5^2 = 45 + 10 = 55`],
+    ['Вероятность', R`P = \frac mn = \frac{55}{105} = \frac{11}{21} \approx 0{,}524`]])],
+  ['tv_comb', 'Шестизначные числа из цифр 4, 5, 6', () => semN('tv_comb', R`Из цифр $4, 5, 6$ составляют шестизначные числа (цифры могут повторяться). Найди вероятность того, что в числе одна четвёрка, две пятёрки и три шестёрки.`, 20 / 243, R`\frac{20}{243} \approx 0{,}082`, [
+    ['Все числа: на каждое из 6 мест — любая из 3 цифр (размещения с повторениями)', R`n = \tilde A_3^6 = 3^6 = 729`],
+    [R`Нужные: переставляем набор $4, 5, 5, 6, 6, 6$ (перестановки с повторениями)`, R`m = \tilde P_{1,2,3} = \frac{6!}{1!\,2!\,3!} = \frac{720}{12} = 60`],
+    ['Вероятность', R`P = \frac{60}{729} = \frac{20}{243} \approx 0{,}082`]])],
+  ['tv_klass', 'Дни рождения', () => semN('tv_klass', R`В компании $5$ человек. Все дни рождения (365 дней) равновероятны. Найди вероятность того, что все $5$ родились в разные дни.`, perm365(5), R`\approx 0{,}973`, [
+    ['Все варианты: у каждого из 5 — любой из 365 дней', R`n = 365^5`],
+    ['Разные дни: первому — 365 вариантов, второму — 364, … (размещения)', R`m = A_{365}^5 = 365\cdot364\cdot363\cdot362\cdot361`],
+    ['Вероятность', R`P = \frac{365\cdot364\cdot363\cdot362\cdot361}{365^5} \approx 0{,}973`]])],
+  ['tv_klass', 'Карты: 3 короля и 2 туза', () => semN('tv_klass', R`$52$ карты раздают $4$ игрокам по $13$. Найди вероятность того, что у первого игрока ровно $3$ короля и ровно $2$ туза.`, 0.0067, R`\approx 0{,}007`, [
+    ['Все способы получить 13 карт из 52', R`n = C_{52}^{13}`],
+    ['3 короля из 4, 2 туза из 4 и ещё 8 карт из 44 «ни туз, ни король» — умножаем', R`m = C_4^3\cdot C_4^2\cdot C_{44}^8`],
+    [R`Проверка: верхние числа $3 + 2 + 8 = 13$ — столько карт и взяли`, R`P = \frac{C_4^3\,C_4^2\,C_{44}^8}{C_{52}^{13}} \approx 0{,}0067 \approx 0{,}007`]], { eps: 0.0011 })],
+  ['tv_geom', 'Монета и параллельные прямые', () => semN('tv_geom', R`Плоскость расчерчена параллельными прямыми на расстоянии $10$ см друг от друга. Бросают монету радиусом $2$ см. Найди вероятность того, что монета не пересечёт ни одной прямой.`, 0.6, '0{,}6', [
+    ['Важно только, где центр монеты между двумя соседними прямыми', R`\text{все положения: отрезок } 2a = 10`],
+    [R`Не пересечёт, если центр дальше $r$ от обеих прямых`, R`\text{нужные: } 2a - 2r = 10 - 4 = 6`],
+    ['Геометрическая вероятность', R`P = \frac{2a - 2r}{2a} = 1 - \frac ra = \frac6{10} = 0{,}6`]])],
+  ['tv_geom', 'Два числа из отрезка [0; 2]', () => semN('tv_geom', R`Из отрезка $[0; 2]$ наудачу выбирают два числа $x$ и $y$. Найди вероятность того, что $x^2 \le 4y \le 4x$.`, 1 / 3, R`\frac13`, [
+    [R`Все пары — квадрат $2\times2$`, R`S = 4`],
+    [R`Условие: $y \ge \frac{x^2}4$ и $y \le x$ — область между параболой и прямой`, R`S_A = \int_0^2\left(x - \frac{x^2}4\right)dx`],
+    ['Считаем интеграл', R`S_A = \frac{x^2}2\Big|_0^2 - \frac{x^3}{12}\Big|_0^2 = 2 - \frac8{12} = \frac43`],
+    ['Вероятность', R`P = \frac{S_A}S = \frac{4/3}4 = \frac13`]])],
+  ['tv_geom', 'Радиолокатор', () => semN('tv_geom', R`В течение часа в случайный момент на экране радиолокатора появляется объект и остаётся $15$ мин. Оператор в случайный момент того же часа смотрит на экран $30$ мин. Найди вероятность того, что оператор увидит объект (выход за пределы часа не учитываем).`, 19 / 32, R`\frac{19}{32} \approx 0{,}594`, [
+    [R`$x$ — когда появился объект, $y$ — когда оператор начал смотреть; все пары — квадрат $60\times60$`, R`S = 60^2 = 3600`],
+    [R`Увидит, если отрезки $[x; x + 15]$ и $[y; y + 30]$ пересекаются`, R`y \le x + 15 \;\text{ и }\; x \le y + 30`],
+    [R`Не увидит — два угловых треугольника: $y > x + 15$ (катеты 45) и $y < x - 30$ (катеты 30)`, R`\frac{45^2}2 + \frac{30^2}2 = 1012{,}5 + 450 = 1462{,}5`],
+    ['Вероятность', R`P = 1 - \frac{1462{,}5}{3600} = \frac{19}{32} \approx 0{,}594`]])],
+  ['tv_usl', 'Парадокс Монти Холла', () => tvCh('tv_usl', 'Какова вероятность выиграть, если сменить дверь?', R`Три двери, за одной приз. Ты выбрала дверь. Ведущий, зная, где приз, открывает другую пустую дверь и предлагает сменить выбор.`, R`\frac23`, [R`\frac12`, R`\frac13`, '1'], R`Сразу угадать можно с вероятностью $\frac13$. В остальных $\frac23$ случаев приз за одной из двух других дверей, и ведущий убирает пустую. Поэтому смена выигрывает с вероятностью $\frac23\cdot1 = \frac23$.`, [['Первый выбор верный', R`P = \frac13 \;\Rightarrow\; \text{смена проигрывает}`], ['Первый выбор неверный', R`P = \frac23 \;\Rightarrow\; \text{смена выигрывает всегда}`], ['Ответ', R`P = \frac23\cdot1 = \frac23`]])],
+  ['tv_usl', 'P(AB) по условной вероятности', () => semN('tv_usl', R`$P(A) = \frac13$, $P(B) = \frac27$, $P(A/B) = \frac17$. Найди $P(AB)$.`, 2 / 49, R`\frac2{49} \approx 0{,}041`, [
+    ['Определение условной вероятности', R`P(A/B) = \frac{P(AB)}{P(B)}`],
+    ['Отсюда теорема умножения', R`P(AB) = P(B)\cdot P(A/B)`],
+    ['Подставляем', R`P(AB) = \frac27\cdot\frac17 = \frac2{49} \approx 0{,}041`]])],
+  ['tv_usl', 'Ровно одно из двух независимых', () => semN('tv_usl', R`События $A$ и $B$ независимы, $P(A) = \frac27$, $P(B) = \frac47$. Найди вероятность того, что произойдёт ровно одно из них.`, 26 / 49, R`\frac{26}{49} \approx 0{,}531`, [
+    [R`Ровно одно: «$A$ и не $B$» или «не $A$ и $B$»`, R`A\overline B + \overline AB`],
+    ['Эти варианты не бывают вместе — складываем; внутри независимые — умножаем', R`P = P(A)P(\overline B) + P(\overline A)P(B)`],
+    ['Подставляем', R`P = \frac27\cdot\frac37 + \frac57\cdot\frac47 = \frac{6 + 20}{49} = \frac{26}{49} \approx 0{,}531`]])],
+  ['tv_usl', 'Две бубны: 6 и 7', () => semN('tv_usl', R`Из колоды в $36$ карт по очереди вынимают $2$. Известно, что обе карты бубновые. Найди вероятность того, что первая — шестёрка, а вторая — семёрка.`, 1 / 72, R`\frac1{72} \approx 0{,}014`, [
+    [R`$B$ — обе бубны: первая бубна 9 из 36, вторая 8 из 35`, R`P(B) = \frac9{36}\cdot\frac8{35}`],
+    [R`$AB$ — первая шестёрка бубен, вторая семёрка бубен`, R`P(AB) = \frac1{36}\cdot\frac1{35}`],
+    ['Условная вероятность', R`P(A/B) = \frac{P(AB)}{P(B)} = \frac{1}{9\cdot8} = \frac1{72} \approx 0{,}014`]])],
+  ['tv_usl', 'Сумма очков 4', () => semN('tv_usl', R`Бросают две кости. Известно, что сумма очков равна $4$. Найди вероятность того, что выпала хотя бы одна единица.`, 2 / 3, R`\frac23 \approx 0{,}667`, [
+    [R`Сумма 4: пары $(1;3), (2;2), (3;1)$`, R`P(A) = \frac3{36}`],
+    [R`Из них с единицей: $(1;3), (3;1)$`, R`P(AB) = \frac2{36}`],
+    ['Условная вероятность', R`P(B/A) = \frac{2/36}{3/36} = \frac23 \approx 0{,}667`]])],
+  ['tv_bayes', 'Четыре урны', () => semN('tv_bayes', R`Есть $4$ урны: в трёх по $2$ белых и $1$ чёрному шару, в одной — $1$ белый и $1$ чёрный. Из случайно выбранной урны вынимают шар. Найди вероятность того, что он белый.`, 5 / 8, R`\frac58 = 0{,}625`, [
+    ['Гипотезы: какую урну выбрали', R`P(H_1) = \frac34,\;\; P(H_2) = \frac14`],
+    ['Белый шар при каждой гипотезе', R`P(A/H_1) = \frac23,\;\; P(A/H_2) = \frac12`],
+    ['Формула полной вероятности', R`P(A) = \frac34\cdot\frac23 + \frac14\cdot\frac12 = \frac12 + \frac18 = \frac58 = 0{,}625`]])],
+  ['tv_bayes', 'Две урны: Байес', () => semN('tv_bayes', R`В первой урне $10$ чёрных и $7$ белых шаров, во второй — $9$ чёрных и $13$ белых. Наугад выбрали урну и вынули белый шар. Найди вероятность того, что его вынули из первой урны.`, 154 / 375, R`\frac{154}{375} \approx 0{,}411`, [
+    ['Гипотезы', R`P(H_1) = P(H_2) = \frac12`],
+    ['Белый при каждой', R`P(A/H_1) = \frac7{17},\;\; P(A/H_2) = \frac{13}{22}`],
+    ['Полная вероятность', R`P(A) = \frac12\left(\frac7{17} + \frac{13}{22}\right) = \frac{375}{748}`],
+    ['Формула Байеса', R`P(H_1/A) = \frac{\frac12\cdot\frac7{17}}{375/748} = \frac{154}{375} \approx 0{,}411`]])],
+  ['tv_bayes', 'Перекладывание шаров', () => semN('tv_bayes', R`В первой урне $2$ белых и $6$ чёрных шаров, во второй — $4$ белых и $2$ чёрных. Из первой урны во вторую перекладывают $2$ шара, затем из второй вынимают шар. Найди вероятность того, что он белый.`, 9 / 16, R`\frac9{16} = 0{,}5625`, [
+    ['Гипотезы — сколько белых переложили', R`P(H_0) = \frac68\cdot\frac57 = \frac{15}{28},\; P(H_1) = 2\cdot\frac28\cdot\frac67 = \frac{12}{28},\; P(H_2) = \frac28\cdot\frac17 = \frac1{28}`],
+    ['Проверка: сумма гипотез', R`\frac{15 + 12 + 1}{28} = 1`],
+    ['Во второй урне стало 8 шаров, белых 4, 5 или 6', R`P(A/H_0) = \frac48,\; P(A/H_1) = \frac58,\; P(A/H_2) = \frac68`],
+    ['Полная вероятность', R`P(A) = \frac{15\cdot4 + 12\cdot5 + 1\cdot6}{28\cdot8} = \frac{126}{224} = \frac9{16} = 0{,}5625`]])],
+  ['tv_bern', '5 выстрелов, ровно 2 попадания', () => semN('tv_bern', R`Стрелок делает $5$ выстрелов, вероятность попадания $0{,}7$. Найди вероятность ровно $2$ попаданий.`, 0.1323, R`\approx 0{,}132`, [
+    ['Данные', R`n = 5,\; k = 2,\; p = 0{,}7,\; q = 0{,}3`],
+    ['Формула Бернулли', R`P_5(2) = C_5^2\cdot0{,}7^2\cdot0{,}3^3 = 10\cdot0{,}49\cdot0{,}027`],
+    ['Ответ', R`P_5(2) = 0{,}1323 \approx 0{,}132`]])],
+  ['tv_bern', 'Хотя бы одно попадание', () => semN('tv_bern', R`Стрелок делает $5$ выстрелов, вероятность попадания $0{,}7$. Найди вероятность хотя бы одного попадания.`, 0.99757, R`\approx 0{,}998`, [
+    ['Противоположное событие — ни одного попадания', R`P_5(0) = q^5 = 0{,}3^5 = 0{,}00243`],
+    ['Хотя бы одно', R`P = 1 - q^n = 1 - 0{,}00243 = 0{,}99757 \approx 0{,}998`]])],
+  ['tv_bern', 'Наивероятнейшее число', () => tvCh('tv_bern', 'Чему равно наивероятнейшее число успехов $k^*$?', R`$n = 11$, $p = 0{,}5$.`, R`5 \text{ и } 6`, ['5', '6', R`5{,}5`], R`$np - q \le k^* \le np + p$: $5{,}5 - 0{,}5 \le k^* \le 5{,}5 + 0{,}5$, то есть $5 \le k^* \le 6$. Отрезок длиной ровно 1 с целыми концами — подходят оба числа.`, [['Формула', R`np - q \le k^* \le np + p`], ['Подставляем', R`5 \le k^* \le 6`], ['Ответ', R`k^* = 5 \text{ и } 6`]])],
+  ['tv_bern', 'Шахматисты', () => tvCh('tv_bern', 'Что вероятнее для равных шахматистов (ничьих нет)?', R`Выиграть $n$ партий из $2n$ или $n + 1$ из $2n + 2$?`, R`n \text{ из } 2n`, [R`n + 1 \text{ из } 2n + 2`, R`\text{одинаково}`, R`\text{зависит от } n`], R`Отношение $\frac{P_{2n}(n)}{P_{2n + 2}(n + 1)} = \frac{4C_{2n}^n}{C_{2n + 2}^{n + 1}} = \frac{2n + 2}{2n + 1} > 1$ — первое вероятнее.`, [[R`Формула Бернулли, $p = q = \frac12$`, R`P_{2n}(n) = C_{2n}^n\left(\tfrac12\right)^{2n}`], ['Делим одно на другое', R`\frac{P_{2n}(n)}{P_{2n + 2}(n + 1)} = \frac{2n + 2}{2n + 1} = 1 + \frac1{2n + 1} > 1`], ['Ответ', R`n \text{ из } 2n \text{ вероятнее}`]])],
+  ['tv_dsv', 'Связка ключей', () => semN('tv_dsv', R`На связке $3$ ключа, подходит только один. Ключи пробуют по очереди, неподходящий откладывают. $X$ — число опробованных ключей. Найди $M[X]$.`, 2, '2', [
+    ['Первый подошёл', R`P(X = 1) = \frac13`],
+    ['Первый не подошёл, второй подошёл', R`P(X = 2) = \frac23\cdot\frac12 = \frac13`],
+    ['Первые два не подошли — третий точно', R`P(X = 3) = \frac23\cdot\frac12\cdot1 = \frac13`],
+    ['Матожидание', R`M[X] = 1\cdot\frac13 + 2\cdot\frac13 + 3\cdot\frac13 = 2`]], { int: 1 })],
+  ['tv_dsv', 'Чёрные машины', () => semN('tv_dsv', R`Из $15$ машин $7$ чёрных. Наугад выбирают $3$. $X$ — число чёрных среди них. Найди $P(X = 2)$.`, 24 / 65, R`\frac{24}{65} \approx 0{,}369`, [
+    ['Все способы выбрать 3 из 15', R`C_{15}^3 = 455`],
+    ['2 чёрных из 7 и 1 не чёрную из 8', R`C_7^2\cdot C_8^1 = 21\cdot8 = 168`],
+    ['Вероятность', R`P(X = 2) = \frac{168}{455} = \frac{24}{65} \approx 0{,}369`]])],
+  ['tv_dsv', 'Чёрные машины: M[X]', () => semN('tv_dsv', R`Из $15$ машин $7$ чёрных, выбирают $3$. Ряд: $P(X = 0) = \frac8{65}$, $P(1) = \frac{28}{65}$, $P(2) = \frac{24}{65}$, $P(3) = \frac5{65}$. Найди $M[X]$.`, 1.4, '1{,}4', [
+    ['Проверка ряда', R`\frac{8 + 28 + 24 + 5}{65} = 1`],
+    ['Матожидание', R`M[X] = 0\cdot\frac8{65} + 1\cdot\frac{28}{65} + 2\cdot\frac{24}{65} + 3\cdot\frac5{65} = \frac{91}{65} = 1{,}4`]])],
+  ['tv_zak', 'Биномиальный: 4 выстрела', () => semN('tv_zak', R`$X \sim Bi(4;\,0{,}6)$ — число попаданий при $4$ выстрелах. Найди $P(X = 1)$.`, 0.1536, R`0{,}1536 \approx 0{,}154`, [
+    ['Формула Бернулли', R`P(X = 1) = C_4^1\cdot0{,}6\cdot0{,}4^3`],
+    ['Ответ', R`P(X = 1) = 4\cdot0{,}6\cdot0{,}064 = 0{,}1536 \approx 0{,}154`]])],
+  ['tv_zak', 'Биномиальный: дисперсия', () => semN('tv_zak', R`$X \sim Bi(4;\,0{,}6)$. Найди $D[X]$.`, 0.96, '0{,}96', [
+    ['Для биномиального', R`M = np = 2{,}4,\;\; D = npq`],
+    ['Ответ', R`D[X] = 4\cdot0{,}6\cdot0{,}4 = 0{,}96`]])],
+  ['tv_norm', 'N(1; 4): P(|X| ≤ 2)', () => semN('tv_norm', R`$X \sim N(1;\,4)$. Найди $P(|X| \le 2)$.`, 0.6247, R`\approx 0{,}625`, [
+    [R`$4$ — это дисперсия`, R`m = 1,\;\; \sigma = \sqrt4 = 2`],
+    ['Модуль раскрываем', R`P(-2 \le X \le 2) = \Phi_0\left(\frac{2 - 1}2\right) - \Phi_0\left(\frac{-2 - 1}2\right)`],
+    [R`$\Phi_0$ нечётная`, R`= \Phi_0(0{,}5) + \Phi_0(1{,}5) = 0{,}1915 + 0{,}4332`],
+    ['Ответ', R`P = 0{,}6247 \approx 0{,}625`]], { eps: 0.002 })],
+  ['tv_norm', 'M[(2 − X)(1 + X)]', () => semN('tv_norm', R`$X \sim N(1;\,4)$. Найди $M[(2 - X)(1 + X)]$.`, -2, '-2', [
+    ['Раскрываем скобки', R`(2 - X)(1 + X) = 2 + X - X^2`],
+    [R`$M[X^2] = D + M^2$`, R`M[X^2] = 4 + 1 = 5`],
+    ['Ответ', R`M = 2 + M[X] - M[X^2] = 2 + 1 - 5 = -2`]], { int: 1 })],
+  ['tv_norm', 'Найти m по F(5) и F(9)', () => semN('tv_norm', R`$X \sim N(m;\,\sigma^2)$, $F(5) = \frac14$, $F(9) = \frac34$. Найди $m$.`, 7, '7', [
+    [R`$F(x) = \frac12 + \Phi_0\left(\frac{x - m}\sigma\right)$`, R`\Phi_0\left(\tfrac{5 - m}\sigma\right) = -\tfrac14,\;\; \Phi_0\left(\tfrac{9 - m}\sigma\right) = \tfrac14`],
+    [R`$\Phi_0$ нечётная — аргументы противоположны`, R`\frac{9 - m}\sigma = -\frac{5 - m}\sigma \;\Rightarrow\; 2m = 14`],
+    [R`Ответ (и $\sigma$: $\frac2\sigma = 0{,}675$, $\sigma \approx 2{,}96$)`, R`m = 7`]], { int: 1 })],
+  ['tv_vec', 'Плотность 1/(π²(1+x²)(1+y²))', () => semN('tv_vec', R`$f(x, y) = \frac1{\pi^2(1 + x^2)(1 + y^2)}$. Найди вероятность попасть в прямоугольник $0 \le x \le 1$, $\frac1{\sqrt3} \le y \le \sqrt3$.`, 1 / 24, R`\frac1{24} \approx 0{,}042`, [
+    ['Вероятность — двойной интеграл; переменные разделяются', R`P = \frac1{\pi^2}\int_0^1\frac{dx}{1 + x^2}\int_{1/\sqrt3}^{\sqrt3}\frac{dy}{1 + y^2}`],
+    [R`По $x$`, R`\arctg x\Big|_0^1 = \frac\pi4`],
+    [R`По $y$`, R`\arctg\sqrt3 - \arctg\frac1{\sqrt3} = \frac\pi3 - \frac\pi6 = \frac\pi6`],
+    ['Ответ', R`P = \frac1{\pi^2}\cdot\frac\pi4\cdot\frac\pi6 = \frac1{24} \approx 0{,}042`]])],
+  ['tv_vec', 'f(x, y) из F(x, y)', () => tvCh('tv_vec', 'Найди плотность $f(x, y)$', R`$F(x, y) = 1 + e^{-2x - 3y} - e^{-2x} - e^{-3y}$ при $x, y \ge 0$.`, R`6e^{-2x - 3y}`, [R`-6e^{-2x - 3y}`, R`e^{-2x - 3y}`, R`2e^{-2x} + 3e^{-3y}`], R`$f = \frac{\partial^2F}{\partial x\,\partial y}$: по $x$ — $-2e^{-2x - 3y} + 2e^{-2x}$, потом по $y$ — $6e^{-2x - 3y}$.`, [[R`Производная по $x$`, R`F'_x = -2e^{-2x - 3y} + 2e^{-2x}`], [R`Потом по $y$`, R`(F'_x)'_y = 6e^{-2x - 3y}`], ['Ответ', R`f(x, y) = 6e^{-2x - 3y}`]])],
+  ['tv_vec', 'Найти a: f = a(x + y)', () => semN('tv_vec', R`$f(x, y) = a(x + y)$ в треугольнике $x \ge 0$, $y \ge 0$, $x + y \le 3$, вне его $0$. Найди $a$.`, 1 / 9, R`\frac19 \approx 0{,}111`, [
+    ['Условие нормировки', R`a\int_0^3dx\int_0^{3 - x}(x + y)\,dy = 1`],
+    ['Внутренний интеграл', R`\left(xy + \frac{y^2}2\right)\Big|_0^{3 - x} = \frac{9 - x^2}2`],
+    ['Внешний', R`\frac a2\int_0^3(9 - x^2)dx = \frac a2(27 - 9) = 9a`],
+    ['Ответ', R`9a = 1,\;\; a = \frac19`]])],
+  ['tv_cov', 'Ковариация по таблице', () => semN('tv_cov', R`Таблица: строка $X = 0$: $\frac14, \frac13, \frac19$; строка $X = 1$: $0, \frac16, \frac19$; строка $X = 2$: $0, 0, \frac1{36}$; столбцы $Y = 0, 1, 2$. Найди $\operatorname{cov}(X, Y)$.`, 1 / 6, R`\frac16 \approx 0{,}167`, [
+    ['Суммы по строкам и столбцам', R`X:\; \tfrac{25}{36}, \tfrac{10}{36}, \tfrac1{36};\;\; Y:\; \tfrac14, \tfrac12, \tfrac14`],
+    ['Матожидания', R`M_x = \frac{10 + 2}{36} = \frac13,\;\; M_y = 1`],
+    [R`$M[XY]$ — только клетки, где оба не 0`, R`1\cdot1\cdot\tfrac16 + 1\cdot2\cdot\tfrac19 + 2\cdot2\cdot\tfrac1{36} = \tfrac12`],
+    ['Ковариация', R`\operatorname{cov} = M[XY] - M_xM_y = \frac12 - \frac13 = \frac16 \approx 0{,}167`]])],
+  ['tv_cov', 'D(2X − 3Y + 1)', () => semN('tv_cov', R`$D_x = \frac5{18}$, $D_y = \frac12$, $\operatorname{cov}(X, Y) = \frac16$. Найди $D(2X - 3Y + 1)$.`, 65 / 18, R`\frac{65}{18} \approx 3{,}611`, [
+    [R`Число $+1$ дисперсию не меняет, множители выходят в квадрате`, R`D = 4D_x + 9D_y + 2\cdot2\cdot(-3)\operatorname{cov}`],
+    ['Подставляем', R`D = \frac{20}{18} + \frac92 - 2 = \frac{20 + 81 - 36}{18}`],
+    ['Ответ', R`D = \frac{65}{18} \approx 3{,}611`]])],
+  ['tv_cov', 'Три величины: D(2X₁ + 2X₂ − 3X₃ − 16)', () => semN('tv_cov', R`Ковариационная матрица $X_1, X_2, X_3$: $\begin{pmatrix}6 & -3 & 0\\ -3 & 5 & 2\\ 0 & 2 & 5\end{pmatrix}$. Найди $D(2X_1 + 2X_2 - 3X_3 - 16)$.`, 41, '41', [
+    ['На диагонали — дисперсии', R`D_1 = 6,\; D_2 = 5,\; D_3 = 5`],
+    ['Квадраты коэффициентов на дисперсии', R`4\cdot6 + 4\cdot5 + 9\cdot5 = 24 + 20 + 45 = 89`],
+    [R`Удвоенные попарные: $2\cdot2\cdot(-3) = -12$, $2\cdot(-3)\cdot0 = 0$, $2\cdot(-3)\cdot2 = -12$`, R`2\cdot(-12 + 0 - 12) = -48`],
+    [R`Ответ (в тетради по ошибке $109 - 48 = 61$)`, R`D = 89 - 48 = 41`]], { int: 1 })],
+  ['tv_int', 'Доверительный интервал: верхняя граница', () => semN('tv_int', R`$n = 121$, $\overline x = 75{,}12$, $\sigma = 11$, $\gamma = 0{,}95$. Найди верхнюю границу доверительного интервала для $m_x$.`, 77.08, '77{,}08', [
+    [R`$2\Phi_0(t) = 0{,}95$, $\Phi_0(t) = 0{,}475$`, R`t = 1{,}96`],
+    ['Точность', R`\delta = \frac{t\sigma}{\sqrt n} = \frac{1{,}96\cdot11}{11} = 1{,}96`],
+    [R`Интервал $73{,}16 < m_x < 77{,}08$`, R`\overline x + \delta = 75{,}12 + 1{,}96 = 77{,}08`]], { eps: 0.006 })],
+  ['tv_int', 'Сколько измерений нужно', () => semN('tv_int', R`$X \sim N(m;\,\sigma^2)$, $\sigma = 1{,}2$. Какой нужен объём выборки $n$, чтобы с надёжностью $\gamma = 0{,}975$ точность была $\delta = 0{,}3$?`, 81, '81', [
+    [R`$2\Phi_0(t) = 0{,}975$, $\Phi_0(t) = 0{,}4875$`, R`t = 2{,}24`],
+    [R`$\delta = \frac{t\sigma}{\sqrt n}$, выражаем $\sqrt n$`, R`\sqrt n = \frac{2{,}24\cdot1{,}2}{0{,}3} = 8{,}96`],
+    [R`$n = 80{,}28$ — округляем **вверх**`, R`n = 81`]], { int: 1 })]
+];
+function perm365(k) { let r = 1; for (let i = 0; i < k; i++) r *= (365 - i) / 365; return r; }
+const semStat = (tp) => SEM.filter((s) => s[0] === tp).map((s) => ({ k: 'sem|' + s[1], f: s[2] }));
+const semAll = () => SEM.map((s) => ({ k: 'sem|' + s[1], f: s[2] }));
+
+// теория с семинаров, которой не было
+TVQ.push(
+  ['tv_usl', 'Парадокс Монти Холла: что выгоднее?', '', ['Сменить дверь: выигрыш $\\frac23$', 'Оставить: выигрыш $\\frac23$', 'Всё равно: по $\\frac12$', 'Сменить: выигрыш $\\frac12$'], R`Первый выбор угадывает с вероятностью $\frac13$, значит смена выигрывает в остальных $\frac23$ случаев.`],
+  ['tv_klass', 'Из $N$ деталей $M$ бракованных, взяли $n$. Вероятность, что бракованных ровно $m$:', '', ['$\\frac{C_M^m\\,C_{N - M}^{n - m}}{C_N^n}$', '$C_n^m\\left(\\frac MN\\right)^m\\left(1 - \\frac MN\\right)^{n - m}$', '$\\frac{C_N^n}{C_M^m}$', '$\\frac mn$'], R`Это схема урн (гипергеометрическое распределение): берём без возвращения. Формула Бернулли с $p = \frac MN$ даёт почти то же, только если $N \gg n$ и $M \gg m$.`],
+  ['tv_bern', 'Задача Банаха: в двух коробках по $N$ спичек, берут из случайной. Вероятность, что когда одна опустела, в другой осталось $k$:', '', ['$C_{2N - k}^{N}\\left(\\frac12\\right)^{2N - k}$', '$C_{2N}^{k}\\left(\\frac12\\right)^{2N}$', '$\\frac kN$', '$\\left(\\frac12\\right)^k$'], R`Это формула Бернулли с $p = \frac12$: из одной коробки взяли $N$ раз, из другой $N - k$, всего $2N - k$ опытов.`],
+  ['tv_vec', 'Как из $F(x, y)$ получить плотность $f(x, y)$?', '', ['$f = \\frac{\\partial^2F}{\\partial x\\,\\partial y}$', '$f = F\'_x + F\'_y$', '$f = \\int\\int F\\,dx\\,dy$', '$f = F\'_x\\cdot F\'_y$'], R`Смешанная производная: сначала по $x$, потом по $y$. Обратно: $F(x, y) = \int_{-\infty}^x\int_{-\infty}^y f(t, \tau)\,d\tau\,dt$.`],
+  ['tv_bern', 'Вероятность хотя бы одного успеха в $n$ опытах:', '', ['$1 - q^n$', '$p^n$', '$1 - p^n$', '$nq$'], R`Противоположное событие — ни одного успеха, его вероятность $q^n$.`]
+);
+TV_SLIPS.push(
+  [R`Задача о радиолокаторе: $P = \frac{60^2 - 30\cdot15}{60^2} - \frac{45\cdot45}2$`, R`Площадь «не увидел» — два треугольника с катетами $45$ и $30$: $P = 1 - \frac{45^2/2 + 30^2/2}{3600} = \frac{19}{32} \approx 0{,}594$.`],
+  [R`$D(2X_1 + 2X_2 - 3X_3 - 16) = 109 - 48 = 61$`, R`$24 + 20 + 45 = 89$, поэтому $D = 89 - 48 = 41$.`],
+  [R`Ряд $Bi(4;\,0{,}6)$: $0{,}0256;\ 0{,}3456;\ 0{,}3456;\ 0{,}1296$ — одно значение пропущено`, R`$P(0) = 0{,}0256$, $P(1) = 0{,}1536$, $P(2) = 0{,}3456$, $P(3) = 0{,}3456$, $P(4) = 0{,}1296$; в сумме $1$.`],
+  [R`После $M(X^2) - M(X)^2$ записано «$M(x) = 5{,}9 - 5{,}29 = 0{,}61$»`, R`Это дисперсия: $D(X) = 0{,}61$, а $M(X) = 2{,}3$.`],
+  [R`Карты: «$n = C_4^3C_4^2C_{44}^8 = m$» и $P = \frac nm$`, R`Наоборот: $n = C_{52}^{13}$ — все исходы, $m$ — нужные, $P = \frac mn$.`]
+);
+
 function krScreen() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
@@ -3689,9 +3863,33 @@ function krScreen() {
   app.querySelectorAll('[data-tv]').forEach((b) => b.onclick = () => { const [v, t] = b.dataset.tv.split(',').map(Number), T = TV_VARS[v].t[t]; play({ n: 0, name: T[0], custom: () => Array.from({ length: 4 }, () => T[3]()), back: krScreen }); });
 }
 
+function start() {
+  CUR = null; FAM = null;
+  const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length, er = (tv) => Object.values(P.err || {}).filter((e) => !e.fixed && isTv(e.t) === tv).length;
+  const card = (sub, ico, name, when, L) => `<button class="subj ${sub}" data-s="${sub}">${ico}<span class="sj"><b>${name}</b><small>${when}</small><span class="sjbar"><i style="width:${lv(L) / L.length * 100}%"></i></span><small>уровни ${lv(L)} из ${L.length}${er(sub === 'tv') ? ' · ошибок ждут: ' + er(sub === 'tv') : ''}</small></span><span class="sjgo">→</span></button>`;
+  app.innerHTML = `
+    <div class="hero">${ICO.frog(64)}${ICO.turtleRed(54)}<div class="bubble">Ква! К чему сегодня готовимся? У каждого предмета свои уровни, теория, шпаргалка и ошибки.</div></div>
+    <div><div class="hand">болото знаний · сессия</div><h1>Подготовка к сессии</h1></div>
+    ${resumeHtml()}
+    <div class="subjs">
+      ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'защита курсовой · пн 21.12, 13:00', LEVELS)}
+      ${card('tv', ICO.frog(54, '#7d74e0', '#e3dfff'), 'Теория вероятностей и математическая статистика', 'зачёт · пн 21.12', TV_LEVELS)}
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
+      <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
+      <div class="stat"><b>${ICO.turtle(22)}${zooHave().length}</b><span>жителей</span></div>
+    </div>
+    <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
+    <p class="foot">Очки, серия дней и террариум общие, уровни и ошибки — у каждого предмета свои. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
+  window.scrollTo(0, 0);
+  app.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { P.sub = b.dataset.s; save(); home(); window.scrollTo(0, 0); });
+  resumeBind(start); document.getElementById('bkp').onclick = backupScreen;
+}
+
 // ---------- главный экран теории вероятностей ----------
-const subTabs = () => `<div class="subs"><button class="${P.sub === 'tv' ? '' : 'on'}" data-sub="du">Диффуры</button><button class="${P.sub === 'tv' ? 'on' : ''}" data-sub="tv">Теория вероятностей</button></div>`;
-const subBind = () => app.querySelectorAll('[data-sub]').forEach((b) => b.onclick = () => { P.sub = b.dataset.sub; save(); home(); window.scrollTo(0, 0); });
+const subTabs = () => `<div class="subtop"><button class="back" id="tosubj">← Предметы</button><span>${P.sub === 'tv' ? 'Теория вероятностей' : 'Диффуры'}</span></div><div class="subs" hidden><button class="${P.sub === 'tv' ? '' : 'on'}" data-sub="du">Диффуры</button><button class="${P.sub === 'tv' ? 'on' : ''}" data-sub="tv">Теория вероятностей</button></div>`;
+const subBind = () => (document.getElementById('tosubj').onclick = start, app.querySelectorAll('[data-sub]')).forEach((b) => b.onclick = () => { P.sub = b.dataset.sub; save(); home(); window.scrollTo(0, 0); });
 const inSub = (t) => isTv(t) === (P.sub === 'tv');
 const blocksNow = () => P.sub === 'tv' ? TV_BLOCKS : BLOCKS.concat(IBLOCKS);
 const roundSub = (R0) => R0.id.t === 'tv' || R0.id.t === 'kr' || (R0.id.t === 'cus' && R0.queue[0] && isTv(R0.queue[0].topic)) ? 'tv' : 'du';
@@ -3734,9 +3932,9 @@ function homeTv() {
 
 // ---------- главный экран ----------
 const resumeHtml = () => P.round && P.round.queue && P.round.queue.length ? `<div class="resume">${ICO.frog(46)}<div class="rs"><b>Продолжить раунд</b><small>${M(roundTitle(P.round))} · пройдено ${P.round.solved} из ${P.round.total}${P.round.examLeft > 0 ? ' · осталось ' + Math.max(0, Math.floor(P.round.examLeft / 60)) + ' мин' : ''}</small></div><button class="go" id="resume">Продолжить</button><button class="ghost sm" id="rdrop">Сбросить</button></div>` : '';
-function resumeBind() {
+function resumeBind(back) {
   const rs = document.getElementById('resume'); if (rs) rs.onclick = resumeRound;
-  const rd = document.getElementById('rdrop'); if (rd) rd.onclick = () => { delete P.round; save(); home(); };
+  const rd = document.getElementById('rdrop'); if (rd) rd.onclick = () => { delete P.round; save(); (back || home)(); };
 }
 function home() {
   CUR = null; FAM = null;
@@ -3900,7 +4098,7 @@ function bolt() {
 
 document.getElementById('cheat').onclick = cheatOpen;
 document.getElementById('shade').onclick = cheatClose;
-home();
+start();
 </script>
 </body>
 </html>
