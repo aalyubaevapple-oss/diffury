@@ -247,6 +247,14 @@ h1 { font-size: 1.5rem; }
 .cheat-tab { background: var(--shell); color: #fff8e6; border-radius: 0 16px 16px 0;
   background-image: repeating-linear-gradient(60deg, transparent 0 9px, var(--shell2) 9px 11px), repeating-linear-gradient(-60deg, transparent 0 9px, var(--shell2) 9px 11px); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
 .sheet { border-left: 4px solid var(--shell); }
+.calc-tab { top: calc(42% + 128px); background: #7d74e0 !important; background-image: none !important; }
+.cdisp { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; text-align: right; min-height: 74px; display: flex; flex-direction: column; justify-content: center; gap: 4px; word-break: break-all; }
+.cexp { font: 500 1.15rem var(--f-body); color: var(--ink); } .cres { font: 700 1.5rem var(--f-display); color: var(--pen); }
+.ckeys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ck { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 12px 2px; font: 600 0.95rem var(--f-body); cursor: pointer; min-width: 0; }
+.ck.num { background: var(--paper); font-size: 1.15rem; } .ck.eq { background: var(--pen); color: #fff; font-size: 1.2rem; } .ck.del { color: #c0533d; }
+.ck:active { transform: translateY(1px); }
+.chist { width: 100%; text-align: left; padding: 6px 10px; font-size: 0.9rem; }
 /* террариум */
 .zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .zc { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-height: 140px; justify-content: center; }
@@ -308,13 +316,14 @@ h1 { font-size: 1.5rem; }
 
 <div class="wrap" id="app"></div>
 <button class="cheat-tab" id="cheat" aria-label="Открыть шпаргалку">Шпаргалка</button>
+<button class="cheat-tab calc-tab" id="calcb" aria-label="Открыть калькулятор">Калькулятор</button>
 <div class="shade" id="shade" hidden></div>
 <aside class="sheet" id="sheet" aria-label="Шпаргалка"></aside>
 
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-161110';
+const APP_VERSION = '2026-12-20-162009';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4713,7 +4722,83 @@ function bolt() {
     tm.textContent = left; document.getElementById('tb').style.width = (left / full * 100) + '%'; if (left <= 0) end(); }, 1000);
 }
 
+
+// ---------- калькулятор во вкладке сбоку ----------
+const CALC = { t: [], last: null, hist: [] };
+const CKEYS = [
+  ['C(n;k)', 'C('], ['A(n;k)', 'A('], ['n!', '!'], ['Φ₀(x)', 'F('], ['AC', 'AC'],
+  ['√', 'sqrt('], ['xʸ', '^'], ['eˣ', 'exp('], ['ln', 'ln('], ['⌫', 'BS'],
+  ['7', '7'], ['8', '8'], ['9', '9'], ['(', '('], [')', ')'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['·', '*'], [':', '/'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+'], ['−', '-'],
+  ['0', '0'], [',', '.'], ['π', 'pi'], [';', ';'], ['=', '=']
+];
+const CSHOW = { '*': '·', '/': ':', '-': '−', '.': ',', 'sqrt(': '√(', 'F(': 'Φ₀(', 'exp(': 'e^(', 'ln(': 'ln(', 'pi': 'π', 'C(': 'C(', 'A(': 'A(', '^': '^', ';': '; ' };
+const calcShow = (t) => t.map((x) => CSHOW[x] || x).join('') || '0';
+const calcFmt = (v) => { if (!isFinite(v)) return 'ошибка'; const r = Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10)); return r.replace('.', ','); };
+function calcEval(tokens) {
+  const s = tokens.join(''); let i = 0;
+  const peek = () => s[i], eat = (c) => { if (s.startsWith(c, i)) { i += c.length; return true; } return false; };
+  const fact = (n) => { if (n < 0 || n !== Math.floor(n) || n > 170) throw 0; let r = 1; for (let k = 2; k <= n; k++) r *= k; return r; };
+  const comb = (n, k) => { if (k < 0 || k > n || n !== Math.floor(n) || k !== Math.floor(k)) throw 0; let r = 1; for (let j = 1; j <= k; j++) r = r * (n - k + j) / j; return Math.round(r); };
+  const arr = (n, k) => { if (k < 0 || k > n || n !== Math.floor(n) || k !== Math.floor(k)) throw 0; let r = 1; for (let j = 0; j < k; j++) r *= n - j; return r; };
+  function expr() { let v = term(); for (;;) { if (eat('+')) v += term(); else if (eat('-')) v -= term(); else return v; } }
+  function term() { let v = unary(); for (;;) { if (eat('*')) v *= unary(); else if (eat('/')) { const d = unary(); if (d === 0) throw 0; v /= d; } else if (/[\d(.πpsFCAel]/.test(peek() || '') && !/[;)]/.test(peek())) v *= unary(); else return v; } }
+  function unary() { if (eat('-')) return -unary(); if (eat('+')) return unary(); return power(); }
+  function power() { const b = post(); if (eat('^')) return b ** unary(); return b; }
+  function post() { let v = prim(); while (eat('!')) v = fact(v); return v; }
+  function args(n) { const a = [expr()]; while (a.length < n) { if (!eat(';')) throw 0; a.push(expr()); } if (!eat(')')) throw 0; return a; }
+  function prim() {
+    if (eat('pi')) return Math.PI;
+    if (eat('sqrt(')) { const [x] = args(1); if (x < 0) throw 0; return Math.sqrt(x); }
+    if (eat('exp(')) return Math.exp(args(1)[0]);
+    if (eat('ln(')) { const [x] = args(1); if (x <= 0) throw 0; return Math.log(x); }
+    if (eat('F(')) return tvPhi(args(1)[0]);
+    if (eat('C(')) { const [n, k] = args(2); return comb(n, k); }
+    if (eat('A(')) { const [n, k] = args(2); return arr(n, k); }
+    if (eat('(')) { const v = expr(); if (!eat(')')) throw 0; return v; }
+    const m = /^\d*\.?\d+|^\d+\.?/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]);
+  }
+  const v = expr(); if (i !== s.length) throw 0; return v;
+}
+function calcHtml() {
+  const t = CALC.t;
+  return `<div class="shh"><b>Калькулятор</b><button class="back" id="shx">Закрыть ✕</button></div>
+    <div class="cdisp"><div class="cexp">${calcShow(t)}</div><div class="cres" id="cres">${CALC.last == null ? '&nbsp;' : '= ' + calcFmt(CALC.last)}</div></div>
+    <div class="ckeys">${CKEYS.map(([l, v]) => `<button class="ck ${/^[\d.]$|^pi$/.test(v) ? 'num' : v === '=' ? 'eq' : /^(AC|BS)$/.test(v) ? 'del' : ''}" data-k="${v}">${l}</button>`).join('')}</div>
+    ${CALC.last != null && document.getElementById('numin') ? `<button class="go" id="cput">Вставить ${calcFmt(+CALC.last.toFixed(4))} в ответ</button>` : ''}
+    <details class="alg"><summary>Как пользоваться</summary><ul class="plain">
+      <li>${M(R`$C(10; 3)$ — сочетания $C_{10}^3$, $A(10; 3)$ — размещения $A_{10}^3$. Между числами — точка с запятой.`)}</li>
+      <li>${M(R`$5!$ — факториал: набери $5$, потом $n!$.`)}</li>
+      <li>${M(R`$\Phi_0(1{,}5)$ — функция Лапласа без таблицы. Минус внутри работает: $\Phi_0(-1) = -0{,}3413$.`)}</li>
+      <li>${M(R`$x^y$ — степень: $0{,}3$ $x^y$ $5$ даёт $0{,}3^5$. $e^x$ — экспонента, $\ln$ — натуральный логарифм.`)}</li>
+      <li>Ответ в задачах вводи до тысячных: после «=» есть кнопка «Вставить в ответ».</li></ul></details>
+    ${CALC.hist.length ? `<details class="alg" open><summary>Последние вычисления</summary><ul class="plain">${CALC.hist.slice(-6).reverse().map((h) => `<li><button class="ghost chist" data-h="${h[0]}">${h[1]} = <b>${h[2]}</b></button></li>`).join('')}</ul></details>` : ''}`;
+}
+function calcOpen() {
+  const sh = document.getElementById('sheet'); sh.innerHTML = calcHtml(); sh.classList.add('open', 'calc'); document.getElementById('shade').hidden = false;
+  document.getElementById('shx').onclick = () => { sh.classList.remove('calc'); cheatClose(); };
+  sh.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { calcKey(b.dataset.k); });
+  sh.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { CALC.t = JSON.parse(b.dataset.h.replace(/'/g, '"')); CALC.last = null; calcOpen(); });
+  const cp = document.getElementById('cput'); if (cp) cp.onclick = () => { const inp = document.getElementById('numin'); if (inp) { inp.value = calcFmt(+CALC.last.toFixed(4)); sh.classList.remove('calc'); cheatClose(); inp.focus(); } };
+}
+function calcKey(k) {
+  const t = CALC.t;
+  if (k === 'AC') { CALC.t = []; CALC.last = null; }
+  else if (k === 'BS') { t.pop(); CALC.last = null; }
+  else if (k === '=') {
+    try { const v = calcEval(t); CALC.last = v; CALC.hist.push([JSON.stringify(t).replace(/"/g, "'"), calcShow(t), calcFmt(v)]); if (CALC.hist.length > 20) CALC.hist.shift(); }
+    catch (e) { CALC.last = NaN; }
+  } else {
+    if (CALC.last != null && isFinite(CALC.last) && /^[*/+\-^!]$/.test(k)) { CALC.t = [String(+CALC.last.toPrecision(12))]; }
+    else if (CALC.last != null && !/^[*/+\-^!;)]$/.test(k) && t.length && isFinite(CALC.last)) { CALC.t = []; }
+    CALC.t.push(k); CALC.last = null;
+  }
+  const y = document.getElementById('sheet').scrollTop; calcOpen(); document.getElementById('sheet').scrollTop = y;
+}
+
 document.getElementById('cheat').onclick = cheatOpen;
+document.getElementById('calcb').onclick = calcOpen;
 document.getElementById('shade').onclick = cheatClose;
 subInit();
 start();
