@@ -342,7 +342,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-191555';
+const APP_VERSION = '2026-12-20-191741';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4649,7 +4649,7 @@ function methodOf(q) {
   return [T0.t, T0.s.slice(0, 3)];
 }
 const methHtml = (q, open) => { const m = methodOf(q); if (!m) return ''; return `<details class="th meth" ${open ? 'open' : ''}><summary>Что это за метод и откуда формула</summary><p class="bsum" style="margin:4px 0 6px"><b>${M(m[0])}</b></p>${m[1].map((x) => `<p>${M(md(x))}</p>`).join('')}${TOPICS[q.topic] ? `<button class="ghost sm" data-meth="${q.topic}" style="width:100%">Вся теория темы «${M(TOPICS[q.topic].t)}»</button>` : ''}</details>`; };
-document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-meth]'); if (b) { e.preventDefault(); const tp = b.dataset.meth; const ov = document.createElement('div'); ov.className = 'methov'; ov.innerHTML = `<div class="methbox"><div class="shh"><b>Теория</b><button class="back" id="mclose">Закрыть ✕</button></div>${theoryHtml(tp, true, TOPICS[tp].t)}</div>`; document.body.appendChild(ov); ov.querySelector('#mclose').onclick = () => ov.remove(); ov.onclick = (ev) => { if (ev.target === ov) ov.remove(); }; } });
+if (document.addEventListener) document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-meth]'); if (b) { e.preventDefault(); const tp = b.dataset.meth; const ov = document.createElement('div'); ov.className = 'methov'; ov.innerHTML = `<div class="methbox"><div class="shh"><b>Теория</b><button class="back" id="mclose">Закрыть ✕</button></div>${theoryHtml(tp, true, TOPICS[tp].t)}</div>`; document.body.appendChild(ov); ov.querySelector('#mclose').onclick = () => ov.remove(); ov.onclick = (ev) => { if (ev.target === ov) ov.remove(); }; } });
 
 function krScreen() {
   app.innerHTML = `
