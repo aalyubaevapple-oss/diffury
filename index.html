@@ -305,7 +305,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-141112';
+const APP_VERSION = '2026-12-20-141834';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -2297,22 +2297,19 @@ const ICO = {
     `<path d="M30 36 l-4 9 M42 37 l1 9 M54 36 l-2 9 M62 35 l4 8" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`),
 
   horn: (w = 52) => svg(w, '0 0 70 58',
-    '<ellipse cx="35" cy="55" rx="27" ry="2.6" fill="#000" opacity=".1"/>' +
-    '<path d="M11 50 q-6 2.5 -8 -.5 q2.5 -4.5 8 -4 M59 50 q6 2.5 8 -.5 q-2.5 -4.5 -8 -4" fill="#86b545" stroke="#4f7a24" stroke-width="1.2"/>' +
-    '<path d="M35 15 C57 15 67 27 67 39 C67 50 54 54 35 54 C16 54 3 50 3 39 C3 27 13 15 35 15 Z" fill="#a3cf55" stroke="#4f7a24" stroke-width="1.5"/>' +
-    '<path d="M10 42 C16 50 26 52 35 52 C44 52 54 50 60 42 C50 47 20 47 10 42 Z" fill="#f6efcb"/>' +
-    '<ellipse cx="35" cy="24" rx="5" ry="3.4" fill="#7a5530" stroke="#3d2b15" stroke-width="1.1"/>' +
-    '<ellipse cx="9.5" cy="32" rx="3.6" ry="2.8" fill="#7a5530" stroke="#3d2b15" stroke-width="1.1" transform="rotate(-25 9.5 32)"/><ellipse cx="60.5" cy="32" rx="3.6" ry="2.8" fill="#7a5530" stroke="#3d2b15" stroke-width="1.1" transform="rotate(25 60.5 32)"/>' +
-    '<ellipse cx="25" cy="30" rx="2.6" ry="2" fill="#7a5530" stroke="#3d2b15" stroke-width="1"/><ellipse cx="45" cy="30" rx="2.6" ry="2" fill="#7a5530" stroke="#3d2b15" stroke-width="1"/>' +
-    '<path d="M33 23 q2 -1 4 0" stroke="#d98a45" stroke-width="1" fill="none" stroke-linecap="round"/>' +
-    '<path d="M9 21 C9 14 13 10 15.5 3 C19 9 28 12 28 21 C28 26.5 24 29 18.5 29 C13 29 9 26.5 9 21 Z" fill="#a3cf55" stroke="#4f7a24" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<path d="M61 21 C61 14 57 10 54.5 3 C51 9 42 12 42 21 C42 26.5 46 29 51.5 29 C57 29 61 26.5 61 21 Z" fill="#a3cf55" stroke="#4f7a24" stroke-width="1.5" stroke-linejoin="round"/>' +
-    '<path d="M15.5 4.5 L16.5 10 M54.5 4.5 L53.5 10" stroke="#d98a45" stroke-width="1.3" stroke-linecap="round"/>' +
-    '<circle cx="18.5" cy="21.5" r="5.4" fill="#f7c948" stroke="#3d2b15" stroke-width="1"/><circle cx="51.5" cy="21.5" r="5.4" fill="#f7c948" stroke="#3d2b15" stroke-width="1"/>' +
-    '<ellipse cx="18.8" cy="21.8" rx="3.3" ry="2.1" fill="#14241a"/><ellipse cx="51.2" cy="21.8" rx="3.3" ry="2.1" fill="#14241a"/><circle cx="20" cy="20.3" r="1.1" fill="#fff"/><circle cx="52.4" cy="20.3" r="1.1" fill="#fff"/>' +
-    '<path d="M8 35 Q35 48 62 35" stroke="#2c3d1a" stroke-width="2.3" fill="none" stroke-linecap="round"/>' +
-    '<circle cx="32" cy="29.5" r=".9" fill="#2c3d1a"/><circle cx="38" cy="29.5" r=".9" fill="#2c3d1a"/>' +
-    '<ellipse cx="14" cy="39" rx="3" ry="1.8" fill="#f08f8f" opacity=".55"/><ellipse cx="56" cy="39" rx="3" ry="1.8" fill="#f08f8f" opacity=".55"/>'),
+    '<path d="M11 51 q-6 3 -8 -1 q4 -5 10 -3 M59 51 q6 3 8 -1 q-4 -5 -10 -3" fill="#8fc145"/>' +
+    '<ellipse cx="35" cy="38" rx="31" ry="17.5" fill="#9fd04f"/>' +
+    '<ellipse cx="35" cy="45" rx="19" ry="8.5" fill="#eef6c8"/>' +
+    '<ellipse cx="9" cy="31" rx="4.2" ry="3" fill="#73a83a" transform="rotate(-30 9 31)"/><ellipse cx="61" cy="31" rx="4.2" ry="3" fill="#73a83a" transform="rotate(30 61 31)"/>' +
+    '<ellipse cx="35" cy="23.5" rx="5" ry="2.6" fill="#73a83a"/><circle cx="35" cy="23.5" r="1.1" fill="#f0a04b"/>' +
+    '<circle cx="9" cy="31" r=".9" fill="#f0a04b"/><circle cx="61" cy="31" r=".9" fill="#f0a04b"/>' +
+    '<path d="M11.5 15 Q13 7 17 5.5 Q19 10 25 12 Z" fill="#86bd40"/><path d="M58.5 15 Q57 7 53 5.5 Q51 10 45 12 Z" fill="#86bd40"/>' +
+    '<circle cx="19" cy="20" r="9.5" fill="#9fd04f"/><circle cx="51" cy="20" r="9.5" fill="#9fd04f"/>' +
+    '<circle cx="19" cy="19.5" r="6.3" fill="#f6cd52"/><circle cx="51" cy="19.5" r="6.3" fill="#f6cd52"/>' +
+    '<circle cx="20" cy="20.3" r="3.6" fill="#14241a"/><circle cx="50" cy="20.3" r="3.6" fill="#14241a"/>' +
+    '<circle cx="21.3" cy="18.6" r="1.3" fill="#fff"/><circle cx="51.3" cy="18.6" r="1.3" fill="#fff"/>' +
+    '<path d="M14 36 Q35 47 56 36" stroke="#14241a" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="11" cy="38" r="3" fill="#f08f8f" opacity=".55"/><circle cx="59" cy="38" r="3" fill="#f08f8f" opacity=".55"/>'),
   water: (w = 50) => svg(w, '0 0 64 60',
     '<path d="M8 52 q-4 4 -7 1 q3 -6 9 -5 M56 52 q4 4 7 1 q-3 -6 -9 -5" fill="#c9a66b"/>' +
     '<ellipse cx="32" cy="36" rx="27" ry="21" fill="#d4b47a"/><ellipse cx="32" cy="42" rx="18" ry="12" fill="#f3e6c6"/>' +
