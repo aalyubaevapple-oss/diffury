@@ -264,7 +264,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-091304';
+const APP_VERSION = '2026-12-20-091544';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -890,6 +890,15 @@ TORDER.unshift('dxdy');
 
 // ---------- шпаргалка сбоку: алгоритмы ----------
 const ALGO = {
+  quad: ['Квадратное уравнение: дискриминант и Виет', [
+    String.raw`$ak^2 + bk + c = 0$: $D = b^2 - 4ac$.`,
+    String.raw`$D > 0$: два корня $k_{1,2} = \frac{-b \pm \sqrt D}{2a}$; $D = 0$: один корень $k = -\frac b{2a}$; $D < 0$: $k = -\frac b{2a} \pm i\frac{\sqrt{|D|}}{2a}$ (на $2a$ делим обе части).`,
+    String.raw`**Виет:** $k_1 + k_2 = -\frac ba$, $k_1k_2 = \frac ca$. Для $k^2 + pk + q = 0$: $k_1 + k_2 = -p$, $k_1k_2 = q$.`,
+    String.raw`Корни часто угадываются сразу: $k^2 - 5k + 6 = 0$ — сумма $5$, произведение $6$ → $2$ и $3$.`]],
+  lndu: ['ЛНДУ: общее и частное решение', [
+    String.raw`**Ответ ЛНДУ:** $y = y_{\text{о.о.}} + y_{\text{ч}}$ — общее решение однородного плюс одно частное решение неоднородного.`,
+    String.raw`$y_{\text{о.о.}}$ — из корней характеристического уравнения (таблица выше; правую часть заменили на $0$).`, ROOTS_TABLE,
+    String.raw`$y_{\text{ч}}$ — методом подбора (правая часть «удобная»: многочлен, $e^{\alpha x}$, $\sin$, $\cos$) или методом Лагранжа (всё остальное). Алгоритм — в разделах «Частное решение — пошагово», «Метод подбора», «Метод Лагранжа».`]],
   ych: ['Частное решение (подбор) — пошагово', YCH_STEPS.map((x) => x === 'ABM' ? ABM_TABLE : x).concat([String.raw`**Пример:** $y'' + 2y' + 10y = 4e^{4x}$. Корни $-1 \pm 3i$. Правая часть: $\alpha = 4$, $\beta = 0$, $m = 0$, $\chi = 4$ — среди корней нет, $r = 0$. Проект $Ae^{4x}$. $y' = 4Ae^{4x}$, $y'' = 16Ae^{4x}$: $16A + 8A + 10A = 4$, $34A = 4$, $A = \frac2{17}$. Ответ: $y = e^{-x}(C_1\cos 3x + C_2\sin 3x) + \frac2{17}e^{4x}$.`])],
   vid: ['Как узнать вид', [R`Выразить $y'$.`, R`Разделяются переменные ($f(x)\cdot g(y)$)? → разделяющиеся.`, R`$x$ и $y$ везде парой $ax + by$? → замена $z = ax + by$.`, R`Все слагаемые одной степени (всё через $\frac yx$)? → однородное; дробь линейных выражений со свободными числами → приводящееся к однородному.`, R`$y$, $y'$ в первой степени → линейное; справа ещё $y^n$ → Бернулли; линейно по $x$ → «переворот».`, R`$M\,dx + N\,dy = 0$ и $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$ → полные дифференциалы.`, R`2-й порядок: линейное с числами → характеристическое; иначе — какой буквы нет.`]],
   dxdy: ['dx и dy', [R`Слагаемые с $dy$ — в одну сторону, с $dx$ — в другую (при переносе знак меняется).`, R`Разделить обе части на $dx$ — появится $\frac{dy}{dx} = y'$.`, R`Разделить на множитель рядом с $\frac{dy}{dx}$.`]],
@@ -906,20 +915,20 @@ const ALGO = {
   clr: ['Клеро (лекция 4)', [R`Вид $y = xy' + \psi(y')$.`, R`Общее: $y' \to C$: $y = Cx + \psi(C)$.`, R`Особое: $y' = p$, $x + \psi'(p) = 0$, выразить и подставить.`]],
   pon: ['Понижение порядка', [PON_TABLE, R`$y^{(n)} = f(x)$ → интегрировать $n$ раз.`, R`Нет $y$: $y' = p(x)$, $y'' = p'$ (нет и $y'$: $y'' = p(x)$).`, R`Нет $x$: $y' = p(y)$, $y'' = p\frac{dp}{dy}$.`, R`Найти $p$, потом $y$; проверить $p = 0$.`]],
   char: ['Характеристическое уравнение', [ROOTS_TABLE, CHAR_TABLE, R`$D < 0$: $k = -\frac b{2a} \pm i\frac{\sqrt{|D|}}{2a}$, то есть $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`, R`$y'' \to k^2$, $y' \to k$, $y \to 1$.`, R`Разные $k_1$, $k_2$: $C_1e^{k_1x} + C_2e^{k_2x}$.`, R`Двойной $k$: $(C_1 + C_2x)e^{kx}$.`, R`$k = \alpha \pm i\beta$: $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.`]],
-  pod: ['Метод подбора', [R`**Домножать ли на $x$:** найди $\chi$ слагаемого и посчитай, сколько раз оно среди корней: 0 — нет, 1 — $x$, 2 — $x^2$.`, MUL_TABLE, POD_TABLE, ROOT_TABLE, R`Сумма в правой части — сумма проектов (всегда «$+$»).`, R`$y_{\text{о.о.}}$ по корням $k$.`, R`$\chi = \alpha + i\beta$ из правой части.`, R`$r$ — сколько раз $\chi$ среди корней; $m$ — степень многочлена.`, R`Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$ — косинус и синус оба.`, R`Подставить, сравнить коэффициенты; $y = y_{\text{о.о.}} + y_{\text{ч}}$.`]],
+  pod: ['Метод подбора', [R_TABLE, String.raw`Пример: корни $1 \pm 2i$, $f = e^x\cos 2x$ → $\chi = 1 + 2i$ — это корень → $r = 1$ → $y_{\text{ч}} = xe^x(A\cos 2x + B\sin 2x)$.`, R`**Домножать ли на $x$:** найди $\chi$ слагаемого и посчитай, сколько раз оно среди корней: 0 — нет, 1 — $x$, 2 — $x^2$.`, MUL_TABLE, POD_TABLE, ROOT_TABLE, R`Сумма в правой части — сумма проектов (всегда «$+$»).`, R`$y_{\text{о.о.}}$ по корням $k$.`, R`$\chi = \alpha + i\beta$ из правой части.`, R`$r$ — сколько раз $\chi$ среди корней; $m$ — степень многочлена.`, R`Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$ — косинус и синус оба.`, R`Подставить, сравнить коэффициенты; $y = y_{\text{о.о.}} + y_{\text{ч}}$.`]],
   pl: ['Подбор или Лагранж', [R`Многочлен, $e^{\alpha x}$, $\sin$, $\cos$ и их произведения → подбор.`, R`Всё остальное ($\frac1{\sin x}$, $\tg x$, $\ln x$, $\sqrt x$, $\frac{e^x}x$) → Лагранж.`]],
   lag: ['Метод Лагранжа', [R`$y_{\text{о.о.}} = C_1y_1 + C_2y_2$ (при $y''$ коэффициент 1).`, R`$C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f(x)$.`, R`Крамер: $C_1' = \frac{\Delta_1}\Delta$, $C_2' = \frac{\Delta_2}\Delta$.`, R`Интегрировать с $c_1$, $c_2$ и подставить.`]],
   sys: ['Однородная система', [R`Матрица $A$ (коэффициенты при $x$, $y$ по порядку).`, R`$|A - \lambda E| = 0$ → $\lambda_1$, $\lambda_2$.`, R`Вектор: $(a_{11} - \lambda)a + a_{12}b = 0$.`, R`$X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$.`, R`Комплексные: один корень, Re и Im. Двойной: $(A - \lambda E)\vec h_2 = \vec h_1$, $X_2 = (\vec h_1t + \vec h_2)e^{\lambda t}$.`]],
   sysn: ['Неоднородная система', [R`$X_{\text{о.о.}}$ как у однородной.`, R`Вариация: $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$ (две строки).`, R`Крамер, интегрировать с $c_1$, $c_2$, подставить.`, R`Или подбор: проект в обеих строках, степень $m + s$.`]]
 };
-const ALGO_ORDER = ['vid', 'ych', 'dd_t', 'ii_t', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'sys', 'sysn'];
+const ALGO_ORDER = ['vid', 'quad', 'dd_t', 'ii_t', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr', 'pon', 'char', 'lndu', 'ych', 'pod', 'pl', 'lag', 'sys', 'sysn'];
 let CUR = null;
 function cheatOpen() {
   const sh = document.getElementById('sheet'); const cur = CUR ? (CUR.ask === 'Какой это вид?' ? 'vid' : CUR.topic) : null;
   const famOf = (t) => INT_ORDER.includes(t) ? INT_ORDER : DER_ORDER.includes(t) ? DER_ORDER : ALGO_ORDER;
   const base = cur ? famOf(cur) : FAM === 'int' ? INT_ORDER : FAM === 'der' ? DER_ORDER : ALGO_ORDER;
   const order = cur && ALGO[cur] ? [cur, ...base.filter((k) => k !== cur)] : base;
-  const pinned = base === ALGO_ORDER ? `<div class="pin"><p class="ftop">Под рукой: корни → общее решение</p><div class="ztw">${M(ROOTS_TABLE)}</div><p class="foot" style="text-align:left">${M(R`$D < 0$: $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`)}</p><p class="ftop">Дискриминант и Виет</p><p class="foot" style="text-align:left">${M(md(D_VIETA))}</p><p class="ftop">${M("Метод подбора: домножать ли на $x$")}</p><div class="ztw">${M(R_TABLE)}</div><p class="foot" style="text-align:left">${M(R`Пример: корни $1 \pm 2i$, $f = e^x\cos 2x$ → $\chi = 1 + 2i$ — это корень → $r = 1$ → $y_{\text{ч}} = xe^x(A\cos 2x + B\sin 2x)$. Общее решение: $y = y_{\text{о.о.}} + y_{\text{ч}}$.`)}</p></div>` : '';
+  const pinned = '';
   sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>${pinned}
     ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => M(x)).join('')}<${k === 'ych' ? 'ul class="plain"' : 'ol'}>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</${k === 'ych' ? 'ul' : 'ol'}></details>`).join('')}`;
   sh.classList.add('open'); document.getElementById('shade').hidden = false; sh.scrollTop = 0;
