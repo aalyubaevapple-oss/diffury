@@ -269,6 +269,9 @@ h1 { font-size: 1.5rem; }
 .ptree { display: block; margin: 6px 0; } .ptree .tl { stroke: #9bb3a3; stroke-width: 2; } .ptree .tl.hit { stroke: var(--pen); stroke-width: 3; }
 .ptree .tn { fill: var(--pen); } .ptree .tn.root { fill: #1d2b21; } .ptree text { font: 600 11px var(--f-body); fill: var(--ink); } .ptree .tp { fill: #7a5530; font-size: 11.5px; } .ptree .th { font-size: 10.5px; fill: var(--muted); }
 .ptree .tb { fill: var(--card); stroke: var(--line); stroke-width: 1.2; } .ptree .tb.hit { fill: #dff3e4; stroke: var(--pen); } .ptree .tb.key { stroke: #d23b3b; stroke-width: 2.4; } .ptree .tt { font-size: 11px; }
+.meth p { margin: 6px 0; } .meth summary { color: #7d4fc4; }
+.methov { position: fixed; inset: 0; z-index: 60; background: rgba(10,20,40,.4); display: flex; justify-content: center; align-items: flex-start; padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px 16px; overflow-y: auto; }
+.methbox { background: var(--paper); border-radius: 18px; padding: 14px; max-width: 640px; width: 100%; }
 /* террариум */
 .zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .zc { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-height: 140px; justify-content: center; }
@@ -339,7 +342,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-190342';
+const APP_VERSION = '2026-12-20-190719';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1853,7 +1856,7 @@ function play(L, st) {
     queue.shift(); if (!q.tries) { rec(q.topic, false); logAnswer(q, false, info); mistakes.push({ q, info }); }
     combo = 0; q.tries++; again(q); persist();
     app.innerHTML = `<div class="top"><div class="hand">решение задания</div></div>${qMini(q)}
-      ${q.extra && q.extra.length ? `<section class="zero"><h2>Решаем по шагам</h2>${typeof treeBlock === 'function' ? treeBlock(q) : ''}${zSteps(q.extra)}</section>` : ''}
+      ${q.extra && q.extra.length ? `<section class="zero"><h2>Решаем по шагам</h2>${typeof methHtml === 'function' ? methHtml(q, true) : ''}${typeof treeBlock === 'function' ? treeBlock(q) : ''}${zSteps(q.extra)}</section>` : ''}
       <div class="fb ok sol"><span class="critter2">${ICO.turtle(56)}</span><div class="why"><p><b>Верный ответ:</b> ${info.html ? '' : M(info.right)}</p>${info.html ? info.right : ''}<p><b>Почему так.</b> ${M(md(q.why))}</p>${info.extra || ''}${q.H ? `<p><b>Однородное?</b> ${M(q.H)}</p><p><b>Бернулли?</b> ${M(q.B)}</p>` : ''}</div>
       <p class="foot" style="text-align:left">Это задание вернётся в конце — попробуешь решить его сама.</p><button class="go" id="nx">Дальше</button></div>`;
     window.scrollTo(0, 0); document.getElementById('nx').onclick = () => { show(); window.scrollTo(0, 0); };
@@ -1873,7 +1876,7 @@ function play(L, st) {
     else det = `<div>${M(md(q.why))}</div>${info.extra || ''}`;
     persist();
     const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : pick([ICO.turtleHide(58), ICO.turtleBog(56), ICO.turtleRed(56)])}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${q.tv && typeof treeBlock === 'function' ? treeBlock(q) : ''}${q.tv && q.extra && q.extra.length ? `<details class="th" ${ok ? '' : 'open'}><summary>Решение по шагам</summary>${zSteps(q.extra)}</details>` : ''}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : pick([ICO.turtleHide(58), ICO.turtleBog(56), ICO.turtleRed(56)])}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${q.tv && typeof methHtml === 'function' ? methHtml(q, true) : ''}${q.tv && typeof treeBlock === 'function' ? treeBlock(q) : ''}${q.tv && q.extra && q.extra.length ? `<details class="th" ${ok ? '' : 'open'}><summary>Решение по шагам</summary>${zSteps(q.extra)}</details>` : ''}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
     const nx = document.getElementById('nx'); nx.onclick = () => { show(); window.scrollTo(0, 0); }; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
@@ -2540,7 +2543,7 @@ function moreHtml(q) {
   const lastE = q.tv ? q.extra[q.extra.length - 1] : null;
   const maskTex = (t) => { const ms = [...t.matchAll(/=|\\approx/g)]; for (let k = ms.length - 1; k >= 0; k--) { const pre = t.slice(0, ms[k].index); if ((pre.match(/\{/g) || []).length === (pre.match(/\}/g) || []).length && pre.trim()) return pre + '= \\;?'; } return null; };
   const lastHtml = lastE ? (() => { const mt = maskTex(lastE[1]); return `<div class="stp"><div class="stl"><span>${st.length + 1}. ${M(md(lastE[0]))}</span><button class="ghost sm" data-x="last">Показать</button></div><div class="ans" id="anslast" hidden>${mt ? M('$' + mt + '$') + '<p class="bsum" style="margin:4px 0 0">Вместо «?» — твой ответ: досчитай и введи его в поле.</p>' : '<p class="bsum" style="margin:0">Здесь получается сам ответ — досчитай по предыдущим шагам и введи в поле. Полное решение откроется после ответа.</p>'}</div></div>`; })() : '';
-  return `<details class="more" id="moreb"><summary>${ICO.tadpole(28)} ${q.tv ? 'Решение по шагам — открывай по одному' : 'Дорешай до конца — проверь промежуточные ответы'}</summary><p class="foot" style="text-align:left">${q.tv ? 'Нажимай «Показать» у каждого шага. В последнем шаге итоговое число скрыто — его посчитай сама.' : 'Реши на бумаге, потом нажимай «Показать» — сверишь каждый шаг.'}</p>${st.map((e, i) => `<div class="stp"><div class="stl"><span>${i + 1}. ${M(md(e[0]))}</span><button class="ghost sm" data-x="${i}">Показать</button></div><div class="ans" id="ans${i}" hidden>${M('$' + e[1] + '$')}</div></div>`).join('')}${lastHtml}</details>`;
+  return `<details class="more" id="moreb"><summary>${ICO.tadpole(28)} ${q.tv ? 'Решение по шагам — открывай по одному' : 'Дорешай до конца — проверь промежуточные ответы'}</summary><p class="foot" style="text-align:left">${q.tv ? 'Нажимай «Показать» у каждого шага. В последнем шаге итоговое число скрыто — его посчитай сама.' : 'Реши на бумаге, потом нажимай «Показать» — сверишь каждый шаг.'}</p>${q.tv && typeof methHtml === 'function' ? methHtml(q, false) : ''}${st.map((e, i) => `<div class="stp"><div class="stl"><span>${i + 1}. ${M(md(e[0]))}</span><button class="ghost sm" data-x="${i}">Показать</button></div><div class="ans" id="ans${i}" hidden>${M('$' + e[1] + '$')}</div></div>`).join('')}${lastHtml}</details>`;
 }
 
 const PRAISE = ['Ква! Точно!', 'Муха поймана!', 'Прыг — и в цель!', 'Отлично, головастик растёт!', 'Именно так!', 'Болото аплодирует!'];
@@ -2775,7 +2778,7 @@ function twinOf(q) {
 function twinHtml(c, r) {
   return `<section class="zero"><h2>Разберём похожую задачу</h2><p class="bsum">Такая же, как твоя, только с другими числами. Прочитай каждый шаг, а потом реши свою так же.</p>
     <p class="bsum">${M(md(c.ask))}</p>${c.eq ? `<p class="zq">${c.plain ? M(md(c.eq)) : M(W$(c.eq))}</p>` : ''}
-    <h2>Решение по шагам</h2>${typeof treeBlock === 'function' ? treeBlock(c) : ''}${zSteps(c.extra)}
+    <h2>Решение по шагам</h2>${typeof methHtml === 'function' ? methHtml(c, true) : ''}${typeof treeBlock === 'function' ? treeBlock(c) : ''}${zSteps(c.extra)}
     <p class="zz"><b>Ответ:</b> ${r.html ? r.right : M(r.right)}</p>${c.why ? `<p><b>Почему так.</b> ${M(md(c.why))}</p>` : ''}</section>`;
 }
 function zeroHtml(k) {
@@ -4579,6 +4582,66 @@ LZ[1] = [TB.hyper, TB.houses, TB.hyperBrak, () => tvgBilet(true)];
 LZ[2] = [TB.rel, TB.atLeast, TB.ratioBayes, TB.twoUrns, TB.defect];
 LZ[3] = [TB.mlLocal, tvgKostF, () => SEMTW['5 выстрелов, ровно 2 попадания'](), TB.mlLocal];
 LZ[7] = [TB.mlLocal, tvgML, tvgCheb, tvgLyap];
+
+
+// ---------- «что это за метод и откуда формула» ----------
+const METH = {
+  dsvM: ['Дискретная случайная величина: ряд распределения и матожидание', [
+    R`**Что это за тема.** Случайная величина принимает одно из нескольких значений — например, оценка на экзамене или число очков на кубике. **Ряд распределения** — это таблица: сверху значения, снизу — их вероятности.`,
+    R`**Откуда «сумма равна 1».** Величина обязательно примет **какое-то одно** из значений — других вариантов нет. Значит, вероятности всех значений вместе дают достоверное событие, то есть $1$. Поэтому пропущенная вероятность $= 1 - $ сумма остальных.`,
+    R`**Откуда $M = \sum x_ip_i$.** Матожидание — это **среднее значение с весами**. Как средний балл: если пятёрку получаешь в 40% случаев, а четвёрку в 60%, то в среднем $5\cdot0{,}4 + 4\cdot0{,}6 = 4{,}4$. Каждое значение умножаем на то, как часто оно бывает, и складываем.`]],
+  dsvFull: ['Дискретная величина: $F(x)$, $M$, $D$, $\sigma$', [
+    R`**Пропущенная вероятность.** Сумма всех вероятностей ряда равна $1$ — величина обязательно примет одно из значений.`,
+    R`**$F(x) = P(\xi < x)$** — вероятность, что величина окажется **левее** точки $x$. Идём по таблице слева направо и накапливаем вероятности: до первого значения $0$, после каждого значения прибавляется его $p$, после последнего — $1$. Поэтому график — ступеньки.`,
+    R`**$M = \sum x_ip_i$** — среднее с весами (как средний балл). **$D$** — насколько значения разбросаны вокруг среднего: средний квадрат отклонения. Удобная формула $D = M(\xi^2) - M^2$: сначала среднее квадратов, потом вычесть квадрат среднего. **$\sigma = \sqrt D$** — тот же разброс, но в обычных единицах, а не в квадрате.`]],
+  normDens: ['Нормальный закон: читаем параметры из формулы плотности', [
+    R`**Что это за тема.** Нормальный (гауссов) закон — «колокол»: значения чаще всего около середины и редко далеко от неё. Его плотность всегда записывается одной формулой: $\varphi(x) = \frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x - a)^2}{2\sigma^2}}$.`,
+    R`**Метод — сравнить с образцом.** Ничего не считаем: в формуле из задачи ищем те же места. Число перед $\sqrt{2\pi}$ — это $\sigma$. Число в скобке $(x - a)$ — это $a$, то есть $M$ (центр колокола). В знаменателе степени стоит $2\sigma^2$ — по нему проверяем себя.`,
+    R`**Почему $M = a$ и $D = \sigma^2$.** $a$ — вершина колокола, середина, вокруг которой значения располагаются симметрично, поэтому среднее равно $a$. $\sigma$ — ширина колокола; дисперсия по определению — квадрат $\sigma$.`]],
+  normInt: ['Нормальный закон: вероятность попасть в интервал', [
+    R`**Что это за тема.** Для нормального закона вероятность попасть в интервал — это **площадь под колоколом** над этим интервалом. Интеграл от $e^{-x^2/2}$ вручную не берётся, поэтому площади заранее посчитаны в **таблице функции Лапласа** $\Phi_0(x)$ — площадь от центра до точки $x$ для стандартного колокола ($a = 0$, $\sigma = 1$).`,
+    R`**Откуда $\frac{x - a}\sigma$.** Переводим точку в «стандартные единицы»: на сколько сигм она отстоит от центра. После этого можно пользоваться одной общей таблицей.`,
+    R`**Формулы.** $P(c < \xi < d) = \Phi_0\left(\frac{d - a}\sigma\right) - \Phi_0\left(\frac{c - a}\sigma\right)$ — площадь до $d$ минус площадь до $c$. $P(\xi > c) = 0{,}5 - \Phi_0\left(\frac{c - a}\sigma\right)$, потому что половина колокола — это $0{,}5$. Модуль $|\xi - c| < \delta$ раскрываем в интервал $c - \delta < \xi < c + \delta$. Для отрицательных: $\Phi_0(-x) = -\Phi_0(x)$ (колокол симметричен).`]],
+  hyper: ['Классическая вероятность и сочетания (схема урн)', [
+    R`**Что это за тема.** Классическое определение вероятности: $P = \frac mn$ — число **благоприятных** исходов делим на число **всех** равновозможных исходов.`,
+    R`**Откуда сочетания.** Берём сразу несколько штук, и порядок не важен (выбрать Иванова и Петрова — то же, что Петрова и Иванова). Число способов выбрать $n$ из $N$ без учёта порядка — $C_N^n = \frac{N!}{n!(N - n)!}$. Это и есть все исходы.`,
+    R`**Откуда умножение в числителе.** Благоприятный исход — это выбрать нужных **и одновременно** выбрать остальных. Каждый способ выбрать первых сочетается с каждым способом выбрать вторых, поэтому числа способов **перемножаются**: $C_K^k\cdot C_{N - K}^{n - k}$. Проверка: нижние индексы дают $N$, верхние — $n$.`]],
+  houses: ['Классическая вероятность: «все попали в одно место»', [
+    R`**Метод — классическая вероятность** $P = \frac mn$. Места наших людей — это случайный набор из $r$ путёвок (мест) среди всех $N$. Все варианты: $C_N^r$.`,
+    R`**Благоприятные.** Все $r$ человек в одном доме (городе) — значит, их путёвки выбраны **внутри** одного дома: $C_{c_i}^r$ способов для дома с $c_i$ местами. Дома — это «или первый, или второй, или…», варианты не пересекаются, поэтому **складываем**: $C_{c_1}^r + C_{c_2}^r + \ldots$ Если мест в доме меньше $r$, слагаемое равно $0$.`]],
+  rel: ['Независимые события: теорема умножения и противоположное событие', [
+    R`**Что это за тема.** События независимы, если одно не влияет на другое (детали ломаются сами по себе). Для независимых $P(A\cdot B) = P(A)\cdot P(B)$ — «и» означает умножение.`,
+    R`**Узел работает**, только если работает **каждая** деталь: $q_1q_2q_3\ldots$, где $q_i = 1 - p_i$ — вероятность, что деталь цела.`,
+    R`**«Хотя бы одна»** — удобнее через противоположное событие «ни одной»: $P = 1 - q_1q_2\ldots q_n$. Напрямую пришлось бы перебирать все варианты, где сработала одна, две, три…`]],
+  bayes: ['Формула полной вероятности и формула Байеса', [
+    R`**Что это за тема.** Событие $A$ (брак, белый шар, качественная деталь) может случиться **разными путями** — через гипотезы $H_1, H_2, \ldots$ (с какого станка деталь, из какой урны шар). Гипотезы не пересекаются и вместе дают $1$.`,
+    R`**Откуда формула полной вероятности.** Вероятность одного пути — «гипотеза **и** событие» — по теореме умножения $P(H_i)\cdot P(A/H_i)$. Пути не пересекаются, поэтому их **складываем**: $P(A) = \sum P(H_i)P(A/H_i)$. Нагляднее всего — дерево вероятностей.`,
+    R`**Откуда Байес.** Если известно, что $A$ **уже случилось**, спрашивают: какой путь к этому привёл? Это доля нужного пути среди всех путей: $P(H_k/A) = \frac{P(H_k)P(A/H_k)}{P(A)}$. Подсказка в условии — «оказалась», «при условии, что».`]],
+  ml: ['Локальная теорема Муавра — Лапласа', [
+    R`**Откуда задача.** Это схема Бернулли: $n$ одинаковых независимых испытаний, нужно ровно $k$ успехов. Точная формула $C_n^kp^kq^{n - k}$ при больших $n$ (сотни) не считается — числа огромные.`,
+    R`**Метод.** При большом $n$ число успехов распределено почти **нормально** с центром $np$ и разбросом $\sigma = \sqrt{npq}$. Вероятность одного значения $k$ — это высота колокола в этой точке: $P \approx \frac{\varphi(x)}{\sqrt{npq}}$, где $x = \frac{k - np}{\sqrt{npq}}$, а $\varphi(x) = \frac1{\sqrt{2\pi}}e^{-x^2/2}$ — функция Гаусса (её значения тоже в таблице, она чётная).`,
+    R`**Не путать:** для «от $k_1$ до $k_2$» — интегральная теорема с $\Phi_0$, для «ровно $k$» — локальная с $\varphi$.`]],
+  vec2: ['Двумерная дискретная величина: $M$ и $D$ по таблице', [
+    R`**Что это за тема.** Две величины сразу: в клетке таблицы — вероятность того, что $\xi$ и $\eta$ приняли именно эти значения. Сумма всех клеток равна $1$.`,
+    R`**Откуда законы $\xi$ и $\eta$.** $\xi = 0$ может случиться при любом $\eta$ — это несколько непересекающихся вариантов, поэтому складываем клетки строки. Так же для $\eta$ — по столбцу.`,
+    R`**$M(\xi\eta)$.** В каждой клетке перемножаем её значения $\xi\cdot\eta$ и умножаем на вероятность клетки, потом складываем (клетки с нулём можно пропустить). **Дисперсии** — по обычной формуле $D = M(X^2) - M^2$.`]]
+};
+function methodOf(q) {
+  if (!q || !q.tv) return null; const t = String(q.eq || '') + ' ' + String(q.ask || ''), tp = q.topic;
+  if (tp === 'tv_dsv' && /таблиц|Закон распределения|Ряд/.test(t)) return METH[/F\(|D\(|sigma|D\[|Найди \$P_/.test(t) ? 'dsvFull' : 'dsvM'];
+  if (tp === 'tv_norm' && /Плотность|varphi/.test(t)) return METH.normDens;
+  if (tp === 'tv_norm') return METH.normInt;
+  if (tp === 'tv_klass' && /путёвк|практик|дома отдыха|город/.test(t)) return METH.houses;
+  if (tp === 'tv_klass' || tp === 'tv_comb') return METH.hyper;
+  if (tp === 'tv_usl' && /хотя бы|Узел|выйдет из строя|не выйдет/.test(t)) return METH.rel;
+  if (tp === 'tv_bayes') return METH.bayes;
+  if (tp === 'tv_cpt' && /ровно|Муавр/.test(t)) return METH.ml;
+  if (tp === 'tv_vec' && /двумерн|backslash|Таблиц/.test(t)) return METH.vec2;
+  const T0 = TOPICS[tp]; if (!T0) return null;
+  return [T0.t, T0.s.slice(0, 3)];
+}
+const methHtml = (q, open) => { const m = methodOf(q); if (!m) return ''; return `<details class="th meth" ${open ? 'open' : ''}><summary>Что это за метод и откуда формула</summary><p class="bsum" style="margin:4px 0 6px"><b>${M(m[0])}</b></p>${m[1].map((x) => `<p>${M(md(x))}</p>`).join('')}${TOPICS[q.topic] ? `<button class="ghost sm" data-meth="${q.topic}" style="width:100%">Вся теория темы «${M(TOPICS[q.topic].t)}»</button>` : ''}</details>`; };
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-meth]'); if (b) { e.preventDefault(); const tp = b.dataset.meth; const ov = document.createElement('div'); ov.className = 'methov'; ov.innerHTML = `<div class="methbox"><div class="shh"><b>Теория</b><button class="back" id="mclose">Закрыть ✕</button></div>${theoryHtml(tp, true, TOPICS[tp].t)}</div>`; document.body.appendChild(ov); ov.querySelector('#mclose').onclick = () => ov.remove(); ov.onclick = (ev) => { if (ev.target === ov) ov.remove(); }; } });
 
 function krScreen() {
   app.innerHTML = `
