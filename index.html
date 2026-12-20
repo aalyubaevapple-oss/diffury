@@ -283,6 +283,9 @@ h1 { font-size: 1.5rem; }
 .exps { display: grid; gap: 10px; }
 .exp { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--pad2); }
 .exp.next { border-color: #7d74e0; } .exp.done { opacity: .78; } .exp .xi { display: flex; justify-content: center; } .exp .xt { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .exp .xt small { color: var(--muted); font-size: 0.8rem; } .exp b { line-height: 1.25; }
+.lad { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 12px 14px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--pad2); }
+.lad b { font-size: 1.05rem; } .lad small { grid-column: 1; color: var(--muted); font-size: 0.82rem; } .lad span { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--pen); font-size: 1.3rem; font-weight: 700; }
+.lad.hard { border-color: #7d74e0; background: linear-gradient(135deg, var(--card), #efedff); }
 .orb { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .orb button { padding: 12px 4px; }
 .subtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .subtop span { font-weight: 700; color: var(--pen); font-size: 0.95rem; text-align: right; }
 .subjs { display: grid; gap: 12px; }
@@ -311,7 +314,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-160632';
+const APP_VERSION = '2026-12-20-161110';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4179,6 +4182,110 @@ function safeGen(fn) { if (fn.__safe) return fn; const g = (...a) => { let q; fo
 for (const k in TVGEN) TVGEN[k] = TVGEN[k].map(safeGen);
 for (const k in SEMTW) SEMTW[k] = safeGen(SEMTW[k]);
 Object.keys(window).filter((n) => /^tvg[A-Z]/.test(n) && typeof window[n] === 'function').forEach((n) => { window[n] = safeGen(window[n]); });
+
+// ---------- лестница уровней в экспрессе: база → средний → уровень зачёта ★ ----------
+const LB = {   // база: одна формула, маленькие числа
+  1: [
+    () => { const w = pick([['чётное число', 3], ['число больше 4', 2], ['число меньше 3', 2], ['шестёрка', 1], ['число, делящееся на 3', 2], ['нечётное число больше 1', 2]]);
+      return semN('tv_klass', R`Бросают игральную кость. Найди вероятность того, что выпадет ${w[0]}.`, w[1] / 6, tfr(w[1], 6), [['Всего исходов — граней кости', R`n = 6`], ['Подходящих граней', R`m = ${w[1]}`], ['Классическая вероятность', R`P = \frac mn = \frac{${w[1]}}6 = ${tfr(w[1], 6)}`]]); },
+    () => { const p = pick([0.15, 0.2, 0.35, 0.45, 0.6, 0.7, 0.85]);
+      return semN('tv_ev', R`Вероятность того, что студент сдаст зачёт с первого раза, равна $${Fx(p)}$. Найди вероятность того, что он **не** сдаст с первого раза.`, r2(1 - p), Fx(r2(1 - p)), [['Противоположное событие', R`P(\overline A) = 1 - P(A)`], ['Подставляем', R`1 - ${Fx(p)} = ${Fx(r2(1 - p))}`]]); },
+    () => { const n = ri(5, 9), w = pick([[2, 'двух дежурных'], [3, 'трёх дежурных']]), c = tvC(n, w[0]);
+      return semN('tv_comb', R`В группе $${n}$ человек. Сколькими способами можно выбрать ${w[1]} (порядок не важен)?`, c, String(c), [['Порядок не важен — сочетания', R`C_{${n}}^{${w[0]}} = \frac{${n}!}{${w[0]}!\,${n - w[0]}!}`], ['Считаем', R`C_{${n}}^{${w[0]}} = ${c}`]], { int: 1 }); }],
+  2: [
+    () => { const a = prob(0.2, 0.9), b = prob(0.2, 0.9), r = r2(a * b);
+      return semN('tv_usl', R`Два стрелка стреляют независимо. Вероятность попадания первого $${Fx(a)}$, второго $${Fx(b)}$. Найди вероятность того, что попадут **оба**.`, r, Fx(r), [['«Оба» — это «и», события независимы', R`P(AB) = P(A)\cdot P(B)`], ['Подставляем', R`${Fx(a)}\cdot${Fx(b)} = ${Fx(r)}`]]); },
+    () => { const pb = pick([0.4, 0.5, 0.6, 0.8]), pab = pick([0.1, 0.2, 0.3]); if (pab >= pb) return LB[2][1](); const r = pab / pb;
+      return semN('tv_usl', R`$P(B) = ${Fx(pb)}$, $P(AB) = ${Fx(pab)}$. Найди условную вероятность $P(A/B)$.`, r, tfr(Math.round(pab * 10), Math.round(pb * 10)), [['Формула условной вероятности', R`P(A/B) = \frac{P(AB)}{P(B)}`], ['Подставляем', R`\frac{${Fx(pab)}}{${Fx(pb)}} = ${tfr(Math.round(pab * 10), Math.round(pb * 10))}`]]); },
+    () => { const h = pick([0.3, 0.4, 0.5, 0.6, 0.7]), a1 = pick([0.1, 0.2, 0.9, 0.8]), a2 = pick([0.3, 0.5, 0.6]), r = r2(h * a1 + (1 - h) * a2);
+      return semN('tv_bayes', R`Детали делают два станка: первый — доля $${Fx(h)}$, второй — $${Fx(r2(1 - h))}$. Вероятность годной детали у первого $${Fx(a1)}$, у второго $${Fx(a2)}$. Найди вероятность, что случайная деталь годная.`, r, Fx(r), [['Гипотезы', R`P(H_1) = ${Fx(h)},\;\; P(H_2) = ${Fx(r2(1 - h))}`], ['Полная вероятность', R`P(A) = ${Fx(h)}\cdot${Fx(a1)} + ${Fx(r2(1 - h))}\cdot${Fx(a2)} = ${Fx(r)}`]]); }],
+  3: [
+    () => { const n = pick([2, 3, 4]), k = ri(0, n), r = tvC(n, k) / 2 ** n;
+      return semN('tv_bern', R`Монету бросают $${n}$ раза. Найди вероятность того, что орёл выпадет ровно $${k}$ раз.`, r, tfr(tvC(n, k), 2 ** n), [['$p = q = \\frac12$', R`P_{${n}}(${k}) = C_{${n}}^{${k}}\left(\tfrac12\right)^{${n}}`], ['Считаем', R`\frac{${tvC(n, k)}}{${2 ** n}} = ${tfr(tvC(n, k), 2 ** n)}`]]); },
+    () => { const n = pick([2, 3]), p = pick([0.1, 0.2, 0.3, 0.5]), q = r2(1 - p), r = r2(1 - q ** n);
+      return semN('tv_bern', R`Лампочка перегорает за месяц с вероятностью $${Fx(p)}$. Лампочек $${n}$, работают независимо. Найди вероятность, что перегорит хотя бы одна.`, r, Fx(r), [['Ни одна не перегорела', R`q^{${n}} = ${Fx(q)}^{${n}} = ${Fx(r2(q ** n))}`], ['Хотя бы одна', R`1 - ${Fx(r2(q ** n))} = ${Fx(r)}`]]); }],
+  4: [
+    () => { const kk = pick([1, 2]), x = [1, 2, 3].map((v) => v * kk), p1 = pick([0.1, 0.2, 0.3]), p2 = pick([0.2, 0.3, 0.4]), p3 = r2(1 - p1 - p2);
+      return semN('tv_dsv', R`$X$ принимает значения $${x.join(', ')}$ с вероятностями $${Fx(p1)}$, $${Fx(p2)}$ и $p$. Найди $p$.`, p3, Fx(p3), [['Сумма вероятностей ряда равна 1', R`${Fx(p1)} + ${Fx(p2)} + p = 1`], ['Отсюда', R`p = ${Fx(p3)}`]]); },
+    () => { const x = [ri(0, 2), ri(3, 4), ri(5, 7)], p = pick([[0.2, 0.3, 0.5], [0.5, 0.3, 0.2], [0.1, 0.6, 0.3], [0.25, 0.25, 0.5]]), M = r2(x[0] * p[0] + x[1] * p[1] + x[2] * p[2]);
+      return semN('tv_dsv', R`$X$ принимает значения $${x.join(', ')}$ с вероятностями $${p.map(Fx).join('$; $')}$. Найди $M[X]$.`, M, Fx(M), [['Матожидание', R`M[X] = \sum x_ip_i`], ['Подставляем', R`${x[0]}\cdot${Fx(p[0])} + ${x[1]}\cdot${Fx(p[1])} + ${x[2]}\cdot${Fx(p[2])} = ${Fx(M)}`]]); },
+    () => { const n = ri(5, 40), p = pick([0.1, 0.2, 0.25, 0.4, 0.5, 0.6]), M = r2(n * p);
+      return semN('tv_zak', R`$X \sim Bi(${n};\,${Fx(p)})$ — число успехов. Найди $M[X]$.`, M, Fx(M), [['Для биномиального', R`M = np`], ['Подставляем', R`${n}\cdot${Fx(p)} = ${Fx(M)}`]]); }],
+  5: [
+    () => { const a = ri(-3, 4), b = a + ri(2, 8), M = (a + b) / 2;
+      return semN('tv_rav', R`$X \sim R(${a};\,${b})$ — равномерное распределение. Найди $M[X]$.`, M, Fx(M), [['Для равномерного', R`M = \frac{a + b}2`], ['Подставляем', R`\frac{${a} + ${tvSg(b)}}2 = ${Fx(M)}`]], { eps: 0.011 }); },
+    () => { const a = 0, b = ri(4, 10), c = ri(1, b - 2), d = ri(c + 1, b);
+      return semN('tv_rav', R`$X \sim R(0;\,${b})$. Найди $P(${c} < X < ${d})$.`, (d - c) / b, tfr(d - c, b), [['Плотность равномерного', R`f(x) = \frac1{${b}} \text{ на } (0; ${b})`], ['Вероятность — доля длины', R`P = \frac{${d} - ${c}}{${b}} = ${tfr(d - c, b)}`]]); },
+    () => { const l = pick([0.1, 0.2, 0.25, 0.5, 2, 4, 5]), M = 1 / l;
+      return semN('tv_rav', R`Время ожидания распределено по показательному закону с $\lambda = ${Fx(l)}$. Найди $M[X]$.`, M, Fx(+M.toFixed(4)), [['Для показательного', R`M = \frac1\lambda`], ['Подставляем', R`\frac1{${Fx(l)}} = ${Fx(+M.toFixed(4))}`]], { eps: 0.011 }); }],
+  6: [
+    () => { const m = ri(-5, 20), s = ri(1, 5), k = pick([1, 2, 3]), r = 2 * ph4(k);
+      return semN('tv_norm', R`$X \sim N(${m};\,${s * s})$. Найди $P(${m - k * s} < X < ${m + k * s})$.`, r, Fx(r), [['$\\sigma = \\sqrt{' + s * s + '} = ' + s + '$, интервал симметричен вокруг $m$', R`\delta = ${k * s}`], ['Формула', R`P(|X - m| < \delta) = 2\Phi_0\left(\frac\delta\sigma\right) = 2\Phi_0(${k})`], ['По таблице', R`2\cdot${Fx(ph4(k))} = ${Fx(r)}`]], { eps: 0.002 }); },
+    () => { const m = ri(-5, 20), s = ri(1, 5), z = pick([0.5, 1, 1.5, 2, -1, -0.5]), x = r2(m + z * s);
+      return semN('tv_norm', R`$X \sim N(${m};\,${s * s})$. Переведи точку $x = ${Fx(x)}$ в стандартную: найди $\frac{x - m}\sigma$.`, z, Fx(z), [['$\\sigma$ — корень из дисперсии', R`\sigma = ${s}`], ['Считаем', R`\frac{${Fx(x)} - ${tvSg(m)}}{${s}} = ${Fx(z)}`]], { eps: 0.011 }); }],
+  7: [
+    () => { const D = pick([0.5, 1, 2, 4, 9]), e = pick([1, 2, 3, 4]); if (D / e ** 2 >= 1) return LB[7][0](); const r = D / e ** 2;
+      return semN('tv_cpt', R`$D[X] = ${Fx(D)}$. Оцени сверху по неравенству Чебышёва $P(|X - M[X]| \ge ${e})$.`, r, Fx(+r.toFixed(4)), [['Неравенство Чебышёва', R`P(|X - M| \ge \varepsilon) \le \frac{D}{\varepsilon^2}`], ['Подставляем', R`\frac{${Fx(D)}}{${e}^2} = ${Fx(+r.toFixed(4))}`]]); },
+    () => { const n = pick([100, 400, 900, 1600]), p = pick([0.1, 0.2, 0.5, 0.8, 0.9]), s = Math.sqrt(n * p * (1 - p));
+      return semN('tv_cpt', R`Схема Бернулли: $n = ${n}$, $p = ${Fx(p)}$. Для формулы Муавра — Лапласа найди $\sqrt{npq}$.`, s, Fx(+s.toFixed(4)), [['Сначала $npq$', R`${n}\cdot${Fx(p)}\cdot${Fx(r2(1 - p))} = ${Fx(r2(n * p * (1 - p)))}`], ['Корень', R`\sqrt{npq} = ${Fx(+s.toFixed(4))}`]], { eps: 0.011 }); }],
+  8: [
+    () => { const t = [ri(1, 4), ri(1, 4), ri(1, 4), ri(1, 4)], S = t.reduce((a, b) => a + b, 0), r = (t[2] + t[3]) / S;
+      return semN('tv_vec', R`Таблица $(X; Y)$ (в долях $\frac1{${S}}$): строка $X = 0$: $${t[0]}, ${t[1]}$; строка $X = 1$: $${t[2]}, ${t[3]}$. Найди $P(X = 1)$.`, r, tfr(t[2] + t[3], S), [['Складываем строку $X = 1$', R`P(X = 1) = \frac{${t[2]} + ${t[3]}}{${S}} = ${tfr(t[2] + t[3], S)}`]]); },
+    () => { const a = pick([2, 3, -2, -3]), Dx = ri(1, 6), Dy = ri(1, 6), D = a * a * Dx + Dy;
+      return semN('tv_cov', R`$X$ и $Y$ независимы, $D[X] = ${Dx}$, $D[Y] = ${Dy}$. Найди $D(${a}X + Y)$.`, D, String(D), [['Для независимых ковариация 0, множитель — в квадрате', R`D(${a}X + Y) = ${a * a}D[X] + D[Y]`], ['Подставляем', R`${a * a}\cdot${Dx} + ${Dy} = ${D}`]], { int: 1 }); }],
+  9: [
+    () => { const xs = Array.from({ length: ri(4, 6) }, () => ri(1, 20)), m = xs.reduce((a, b) => a + b, 0) / xs.length;
+      return semN('tv_och', R`Выборка: $${xs.join(';\\ ')}$. Найди выборочное среднее $\overline x$.`, m, Fx(+m.toFixed(4)), [['Сумма', R`${xs.join(' + ')} = ${xs.reduce((a, b) => a + b, 0)}`], ['Делим на объём', R`\overline x = \frac{${xs.reduce((a, b) => a + b, 0)}}{${xs.length}} = ${Fx(+m.toFixed(4))}`]], { eps: 0.011 }); },
+    () => { const n = pick([16, 25, 36, 49, 64, 100]), s = ri(2, 12), t = pick([1.645, 1.96, 2.58]), d = t * s / Math.sqrt(n);
+      return semN('tv_int', R`$n = ${n}$, $\sigma = ${s}$, $t = ${Fx(t)}$. Найди точность оценки $\delta = \frac{t\sigma}{\sqrt n}$.`, d, Fx(+d.toFixed(3)), [['Корень из объёма', R`\sqrt{${n}} = ${Math.sqrt(n)}`], ['Считаем', R`\delta = \frac{${Fx(t)}\cdot${s}}{${Math.sqrt(n)}} \approx ${Fx(+d.toFixed(3))}`]], { eps: 0.011 }); }]
+};
+const LZ = {   // уровень зачёта: задачи как в контрольных
+  1: [() => tvgBilet(true), () => SEMTW['Карты: 3 короля и 2 туза'](), () => SEMTW['Радиолокатор'](), () => SEMTW['Шестизначные числа из цифр 4, 5, 6']()],
+  2: [tvgLekF, () => tvgStrel(pick(['al', 'lotB', 'lotA', 'B'])), () => tvgPoli(pick(['A', 'nA', 'H1nA', 'H1A'])), () => SEMTW['Перекладывание шаров']()],
+  3: [tvgKostF, () => SEMTW['5 выстрелов, ровно 2 попадания'](), () => SEMTW['Наивероятнейшее число'](), tvgBern],
+  4: [tvgRow, () => tvgPotok(true), () => SEMTW['Чёрные машины: M[X]'](), () => SEMTW['Чёрные машины']()],
+  5: [() => tvgRav(true), tvgPlot, tvgExp],
+  6: [() => tvgDens(true), tvgNorm, () => SEMTW['N(1; 4): P(|X| ≤ 2)'](), () => SEMTW['Найти m по F(5) и F(9)']()],
+  7: [tvgCheb, tvgML, tvgLyap],
+  8: [() => tvgVec(true), tvgK3, tvgD2, () => SEMTW['Три величины: D(2X₁ + 2X₂ − 3X₃ − 16)']()],
+  9: [tvgInt, tvgStud, tvgN, () => SEMTW['Сколько измерений нужно']()]
+};
+const star = (q) => { q.ask = '★ Задача со звёздочкой. ' + q.ask; q.star = 1; return q; };
+const LS = {   // задачи со звёздочкой — сложнее зачётных
+  1: [() => { const a = ri(3, 7), b = ri(3, 7), n = tvC(b, 3), d = tvC(a + b, 3), r = 1 - n / d;
+      return star(semN('tv_klass', R`В урне белых шаров $${a}$, чёрных $${b}$. Наугад берут $3$. Найди вероятность того, что среди них **хотя бы один** белый.`, r, tfr(d - n, d), [['«Хотя бы один» — через противоположное: все три чёрные', R`P(\overline A) = \frac{C_{${b}}^3}{C_{${a + b}}^3} = \frac{${n}}{${d}}`], ['Ответ', R`P = 1 - \frac{${n}}{${d}} = ${tfr(d - n, d)}`]])); },
+    () => { const t = pick([10, 15, 20, 30]), r = 1 - (1 - t / 60) ** 2;
+      return star(semN('tv_geom', R`Двое договорились встретиться между 12:00 и 13:00. Каждый приходит в случайный момент и ждёт другого $${t}$ минут, потом уходит. Найди вероятность встречи.`, r, tfr(3600 - (60 - t) ** 2, 3600), [['$x$, $y$ — моменты прихода, квадрат $60\\times60$', R`S = 3600`], ['Встретятся, если $|x - y| \\le ' + t + '$; не встретятся — два треугольника с катетом ' + (60 - t), R`2\cdot\frac{${60 - t}^2}2 = ${(60 - t) ** 2}`], ['Ответ', R`P = 1 - \frac{${(60 - t) ** 2}}{3600} = ${tfr(3600 - (60 - t) ** 2, 3600)}`]])); }],
+  2: [() => { const h = pick([[0.5, 0.3, 0.2], [0.4, 0.35, 0.25], [0.6, 0.25, 0.15]]), b = [pick([0.01, 0.02, 0.03]), pick([0.02, 0.04, 0.05]), pick([0.03, 0.05, 0.06])], k = ri(0, 2), pa = h.reduce((s, x, i) => s + x * b[i], 0), r = h[k] * b[k] / pa;
+      return star(semN('tv_bayes', R`Три завода дают доли продукции $${h.map(Fx).join('$, $')}$; брак у них $${b.map(Fx).join('$, $')}$. Случайная деталь оказалась бракованной. Найди вероятность, что её сделал ${['первый', 'второй', 'третий'][k]} завод.`, r, Fx(+r.toFixed(4)), [
+        ['Полная вероятность брака', R`P(A) = ${h.map((x, i) => Fx(x) + '\\cdot' + Fx(b[i])).join(' + ')} = ${Fx(+pa.toFixed(5))}`], ['Формула Байеса', R`P(H_{${k + 1}}/A) = \frac{${Fx(h[k])}\cdot${Fx(b[k])}}{${Fx(+pa.toFixed(5))}} \approx ${Fx(+r.toFixed(4))}`]])); }],
+  3: [() => { let n, p, k, r; do { n = ri(4, 7); p = prob(0.3, 0.8); k = ri(2, n - 1); r = 0; for (let j = k; j <= n; j++) r += tvC(n, j) * p ** j * (1 - p) ** (n - j); } while (r < 0.05 || r > 0.95);
+      const terms = []; for (let j = k; j <= n; j++) terms.push(`P_{${n}}(${j})`);
+      return star(semN('tv_bern', R`Вероятность попадания $${Fx(p)}$, выстрелов $${n}$. Найди вероятность того, что попаданий будет **не менее** $${k}$.`, r, R`\approx ${Fx(+r.toFixed(4))}`, [['«Не менее» — складываем все подходящие', terms.join(' + ')], ['Каждое — по Бернулли', R`P_{${n}}(j) = C_{${n}}^{j}\,${Fx(p)}^j\,${Fx(r2(1 - p))}^{${n} - j}`], ['Ответ', R`P \approx ${Fx(+r.toFixed(4))}`]])); }],
+  4: [() => { const x = [0, ri(1, 3), ri(4, 6)], p = pick([[0.2, 0.5, 0.3], [0.3, 0.3, 0.4], [0.1, 0.6, 0.3], [0.4, 0.2, 0.4]]), M = r2(x[1] * p[1] + x[2] * p[2]), M2 = r2(x[1] ** 2 * p[1] + x[2] ** 2 * p[2]), D = r2(M2 - M * M);
+      return star(semN('tv_dsv', R`$X$ принимает значения $${x.join(', ')}$; известно $P(X = ${x[2]}) = ${Fx(p[2])}$ и $M[X] = ${Fx(M)}$. Найди $D[X]$.`, D, Fx(+D.toFixed(4)), [
+        ['Две неизвестные: $p_1 + p_2 = ' + Fx(r2(1 - p[2])) + '$', R`${x[1]}p_2 + ${x[2]}\cdot${Fx(p[2])} = ${Fx(M)} \;\Rightarrow\; p_2 = ${Fx(p[1])},\; p_1 = ${Fx(p[0])}`], ['$M[X^2]$', R`${x[1] ** 2}\cdot${Fx(p[1])} + ${x[2] ** 2}\cdot${Fx(p[2])} = ${Fx(M2)}`], ['Дисперсия', R`D = ${Fx(M2)} - ${Fx(M)}^2 \approx ${Fx(+D.toFixed(4))}`]])); }],
+  5: [() => { const c = pick([1, 2, 3]), a = 3 / c ** 3, M = 3 * c / 4, d = r2(c / 2), P = (d / c) ** 3;
+      return star(semN('tv_nsv', R`Плотность $f(x) = ax^2$ на $[0;\,${c}]$, вне — $0$. Найди $M[X]$.`, M, Fx(M), [['Нормировка', R`\int_0^{${c}} ax^2dx = a\frac{${c ** 3}}3 = 1 \;\Rightarrow\; a = ${tfr(3, c ** 3)}`], ['Матожидание', R`M = \int_0^{${c}} x\cdot ax^2dx = a\frac{${c ** 4}}4`], ['Ответ', R`M = ${tfr(3, c ** 3)}\cdot\frac{${c ** 4}}4 = ${Fx(M)}`]], { eps: 0.011 })); }],
+  6: [() => { const m = ri(5, 30), dl = ri(2, 6), g = pick([[0.6827, 1], [0.9545, 2], [0.8664, 1.5], [0.9973, 3]]), s = dl / g[1];
+      return star(semN('tv_norm', R`$X \sim N(${m};\,\sigma^2)$, $P(|X - ${m}| < ${dl}) = ${Fx(g[0])}$. Найди $\sigma$.`, s, Fx(+s.toFixed(3)), [['Формула', R`2\Phi_0\left(\frac{${dl}}\sigma\right) = ${Fx(g[0])}`], ['$\\Phi_0 = ' + Fx(r2(g[0] / 2)) + '$, по таблице аргумент', R`\frac{${dl}}\sigma = ${Fx(g[1])}`], ['Ответ', R`\sigma = \frac{${dl}}{${Fx(g[1])}} \approx ${Fx(+s.toFixed(3))}`]], { eps: 0.011 })); }],
+  7: [() => { const n = pick([100, 400]), p = pick([0.2, 0.5, 0.8]), np = n * p, s = Math.sqrt(n * p * (1 - p)), k1 = np - pick([1, 2]) * s, k2 = np + pick([1, 2]) * s, z1 = (k1 - np) / s, z2 = (k2 - np) / s, r = ph4(z2) + ph4(-z1);
+      return star(semN('tv_cpt', R`Схема Бернулли: $n = ${n}$, $p = ${Fx(p)}$. Найди по интегральной теореме Муавра — Лапласа $P(${k1} \le k \le ${k2})$.`, r, Fx(r), [['$np$ и $\\sqrt{npq}$', R`np = ${np},\;\; \sqrt{npq} = ${s}`], ['Аргументы', R`\frac{${k2} - ${np}}{${s}} = ${Fx(z2)},\;\; \frac{${k1} - ${np}}{${s}} = ${Fx(z1)}`], ['$\\Phi_0$ нечётная', R`\Phi_0(${Fx(z2)}) + \Phi_0(${Fx(-z1)}) = ${Fx(r)}`]], { eps: 0.002 })); }],
+  8: [() => { let t; do { t = [ri(0, 5), ri(1, 5), ri(1, 5), ri(0, 5)]; } while (t.reduce((a, b) => a + b, 0) !== 12 || (t[2] + t[3]) % 12 === 0 || (t[1] + t[3]) % 12 === 0);
+      const px = (t[2] + t[3]) / 12, py = (t[1] + t[3]) / 12, cv = t[3] / 12 - px * py, r = cv / Math.sqrt(px * (1 - px) * py * (1 - py));
+      return star(semN('tv_cov', R`Таблица (в двенадцатых): строка $X = 0$: $${t[0]}, ${t[1]}$; строка $X = 1$: $${t[2]}, ${t[3]}$; столбцы $Y = 0, 1$. Найди коэффициент корреляции $r_{xy}$.`, r, Fx(+r.toFixed(4)), [['Законы $X$ и $Y$ (принимают 0 и 1)', R`M_x = ${tfr(t[2] + t[3], 12)},\;\; M_y = ${tfr(t[1] + t[3], 12)}`], ['Дисперсии $D = p(1 - p)$', R`D_x \approx ${Fx(+(px * (1 - px)).toFixed(4))},\;\; D_y \approx ${Fx(+(py * (1 - py)).toFixed(4))}`], ['Ковариация', R`\operatorname{cov} = \frac{${t[3]}}{12} - M_xM_y \approx ${Fx(+cv.toFixed(4))}`], ['Корреляция', R`r = \frac{\operatorname{cov}}{\sigma_x\sigma_y} \approx ${Fx(+r.toFixed(4))}`]], { eps: 0.006 })); }],
+  9: [() => { const n = pick([9, 16, 25]), s = ri(2, 8), xb = +(ri(1000, 5000) / 100).toFixed(2), tt = { 9: 2.31, 16: 2.13, 25: 2.06 }[n], up = xb + tt * s / Math.sqrt(n);
+      return star(semN('tv_int', R`Выборка из нормального закона: $n = ${n}$, $\overline x = ${Fx(xb)}$, исправленное $s = ${s}$, $\sigma$ неизвестна. $\gamma = 0{,}95$, по таблице Стьюдента $t_\gamma = ${Fx(tt)}$. Найди верхнюю границу интервала для $m$.`, up, Fx(+up.toFixed(2)), [['$\\sigma$ неизвестна и $n < 30$ — Стьюдент', R`\overline x \pm \frac{t_\gamma s}{\sqrt n}`], ['Точность', R`\delta = \frac{${Fx(tt)}\cdot${s}}{${Math.sqrt(n)}} \approx ${Fx(+(tt * s / Math.sqrt(n)).toFixed(3))}`], ['Верхняя граница', R`${Fx(xb)} + \delta \approx ${Fx(+up.toFixed(2))}`]], { eps: 0.011 })); }]
+};
+for (const k in LB) LB[k] = LB[k].map(safeGen); for (const k in LZ) LZ[k] = LZ[k].map(safeGen); for (const k in LS) LS[k] = LS[k].map(safeGen);
+function ladderRound(i, lvl) {
+  const s = EXPRESS[i], n = i + 1;
+  if (lvl === 'b') { const st = s.t.flatMap((t) => [...TVQ.filter((b) => b[0] === t).map((b) => ({ k: 'tvq|' + b[1], f: () => tvqQ(b) })), ...TVTF.filter((x) => x[3] === t).map((x) => ({ k: 'tvtf|' + x[0], f: () => tvtfQ(x) }))]);
+    return shuffle([...fresh(st, 3), ...Array.from({ length: 5 }, (_, j) => LB[n][j % LB[n].length]())]); }
+  if (lvl === 'p') return tvRound(s.t, 8);
+  return shuffle([...Array.from({ length: 4 }, (_, j) => LZ[n][j % LZ[n].length]()), ...Array.from({ length: 2 }, () => pick(LS[n])())]);
+}
+
 function krScreen() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
@@ -4278,7 +4385,7 @@ const EXPRESS = [
 const oralKey = (o) => 'or|' + o[1];
 const expDone = (i) => (P.exp || {})[i] || {};
 const expMark = (i, k) => { P.exp = P.exp || {}; P.exp[i] = { ...expDone(i), [k]: 1 }; save(); };
-const stepOk = (i) => EXPRESS[i].fin ? expDone(i).o && expDone(i).z : expDone(i).o && expDone(i).p;
+const stepOk = (i) => expDone(i).o && expDone(i).z;
 function expressScreen() {
   const done = EXPRESS.filter((_, i) => stepOk(i)).length, next = EXPRESS.findIndex((_, i) => !stepOk(i));
   const weak = ORAL.filter((o) => (P.oral || {})[oralKey(o)] === 'no').length;
@@ -4295,7 +4402,7 @@ function expressScreen() {
       <li><b>Перед выходом:</b> ещё раз «не знаю» и шпаргалка сбоку (таблица Лапласа, формулы). Потом — отдых.</li></ol></details>
     <details class="th"><summary>Как вести беседу с преподавателем</summary>
       <ol class="ol"><li>Начни с <b>определения своими словами</b>: «Это вероятность того, что…».</li><li>Запиши <b>формулу</b> и скажи, что значит каждая буква.</li><li>Приведи <b>пример</b> — лучше задачу с семинара (они есть в ответах).</li><li>Назови <b>условия</b>, когда формулу можно применять, и частую ошибку.</li><li>Не знаешь точно — расскажи, что знаешь рядом: связь с другой формулой, пример. Молчать хуже.</li></ol></details>
-    <div class="exps">${EXPRESS.map((s, i) => `<button class="exp ${stepOk(i) ? 'done' : ''} ${i === next ? 'next' : ''}" data-x="${i}"><span class="xi">${s.ico()}</span><span class="xt"><small>шаг ${i + 1} · ~${s.min} мин</small><b>${s.n}</b><small>${s.fin ? `пробный зачёт ${expDone(i).z ? '✓' : '—'} · беседа ${expDone(i).o ? '✓' : '—'}` : `беседа ${expDone(i).o ? '✓' : '—'} · задачи ${expDone(i).p ? '✓' : '—'}`}</small></span><span class="sjgo">${stepOk(i) ? '✓' : '→'}</span></button>`).join('')}</div>
+    <div class="exps">${EXPRESS.map((s, i) => `<button class="exp ${stepOk(i) ? 'done' : ''} ${i === next ? 'next' : ''}" data-x="${i}"><span class="xi">${s.ico()}</span><span class="xt"><small>шаг ${i + 1} · ~${s.min} мин</small><b>${s.n}</b><small>${s.fin ? `пробный зачёт ${expDone(i).z ? '✓' : '—'} · беседа ${expDone(i).o ? '✓' : '—'}` : `беседа ${expDone(i).o ? '✓' : '—'} · база ${expDone(i).b ? '✓' : '—'} · средний ${expDone(i).p ? '✓' : '—'} · зачёт ★ ${expDone(i).z ? '✓' : '—'}`}</small></span><span class="sjgo">${stepOk(i) ? '✓' : '→'}</span></button>`).join('')}</div>
     ${weak ? `<button class="go" id="weak">Повторить то, что не знала (${weak})</button>` : ''}
     <p class="foot">Отметки «знаю / не знаю» запоминаются. После экспресса переходи к уровням-кувшинкам по темам, где было больше всего «не знаю».</p>`;
   window.scrollTo(0, 0);
@@ -4308,13 +4415,16 @@ function expStep(i) {
   const back = () => expStep(i);
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Экспресс к зачёту</button></div>
-    <div class="hero">${s.ico()}<div class="bubble">${s.fin ? 'Финал: сначала пробный зачёт на время, потом беседа — вопросы из всех тем, больше всего тех, что были «не знаю».' : 'Сначала беседа: читай вопрос, отвечай вслух, потом сверяйся. Потом задачи по этой же теме.'}</div></div>
+    <div class="hero">${s.ico()}<div class="bubble">${s.fin ? 'Финал: сначала пробный зачёт на время, потом беседа — вопросы из всех тем, больше всего тех, что были «не знаю».' : 'Сначала беседа: отвечай вслух и сверяйся. Потом задачи по ступенькам: база → средний → уровень зачёта со звёздочкой. Если база не идёт — жми «Вообще не знаю, как решать», там похожая задача разобрана по шагам.'}</div></div>
     <div><div class="hand">шаг ${i + 1} из ${EXPRESS.length}</div><h1>${s.n}</h1></div>
     ${s.fin ? '' : s.t.map((t) => (TOPICS[t] ? theoryHtml(t, false, 'Теория: ' + TOPICS[t].t) : '')).join('')}
     ${s.fin ? `<button class="go" id="z">1. Пробный зачёт (12 вопросов, 35 минут) ${expDone(i).z ? '✓' : ''}</button>
       <button class="go" id="o">2. Беседа вперемешку (15 вопросов) ${expDone(i).o ? '✓' : ''}</button>`
     : `<button class="go" id="o">1. Беседа с преподавателем (${qs.length} вопросов) ${expDone(i).o ? '✓' : ''}</button>
-      <button class="go" id="p">2. Задачи по теме (8 заданий) ${expDone(i).p ? '✓' : ''}</button>`}
+      <p class="ftop">Задачи — по ступенькам, от простого к сложному</p>
+      <button class="lad" id="lb"><b>2. База</b><small>одна формула, маленькие числа + вопросы на понимание · 8 заданий</small>${expDone(i).b ? '<span>✓</span>' : ''}</button>
+      <button class="lad" id="lp"><b>3. Средний уровень</b><small>обычные задачи по теме, как на семинаре · 8 заданий</small>${expDone(i).p ? '<span>✓</span>' : ''}</button>
+      <button class="lad hard" id="lz"><b>4. Уровень зачёта ★</b><small>задачи как в контрольных + 2 задачи со звёздочкой · 6 заданий</small>${expDone(i).z ? '<span>✓</span>' : ''}</button>`}
     ${i + 1 < EXPRESS.length ? `<button class="ghost" id="nx">Следующий шаг →</button>` : ''}`;
   window.scrollTo(0, 0);
   document.getElementById('bk').onclick = expressScreen;
@@ -4328,7 +4438,8 @@ function expStep(i) {
     };
   } else {
     document.getElementById('o').onclick = () => oralRound(qs, 'Беседа: ' + s.n, back, () => expMark(i, 'o'));
-    document.getElementById('p').onclick = () => { expMark(i, 'p'); play({ n: 'X' + (i + 1), name: s.n, custom: () => tvRound(s.t, 8), back, backLabel: 'К шагу экспресса', nextL: i + 2 < EXPRESS.length ? () => expStep(i + 1) : null }); };
+    const nm = { b: 'База', p: 'Средний уровень', z: 'Уровень зачёта ★' };
+    ['b', 'p', 'z'].forEach((lv) => { document.getElementById('l' + lv).onclick = () => { expMark(i, lv); play({ n: 'X' + lv + (i + 1), name: s.n + ' · ' + nm[lv], custom: () => ladderRound(i, lv), back, backLabel: 'К шагу экспресса', nextL: lv === 'z' ? (i + 2 < EXPRESS.length ? () => expStep(i + 1) : null) : back }); }; });
   }
 }
 function oralRound(list, name, back, onDone) {
