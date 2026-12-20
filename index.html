@@ -272,6 +272,8 @@ h1 { font-size: 1.5rem; }
 .meth p { margin: 6px 0; } .meth summary { color: #7d4fc4; }
 .methov { position: fixed; inset: 0; z-index: 60; background: rgba(10,20,40,.4); display: flex; justify-content: center; align-items: flex-start; padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px 16px; overflow-y: auto; }
 .methbox { background: var(--paper); border-radius: 18px; padding: 14px; max-width: 640px; width: 100%; }
+.teachgo { background: linear-gradient(135deg, #2f9a55, #227a43); box-shadow: 0 4px 0 #17532e; margin-bottom: 10px; }
+.teach summary { display: flex; align-items: center; gap: 8px; } .teach .ti { flex: none; display: inline-flex; } .teach p { margin: 8px 0; }
 /* террариум */
 .zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .zc { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-height: 140px; justify-content: center; }
@@ -342,7 +344,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-192022';
+const APP_VERSION = '2026-12-20-194007';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4681,6 +4683,85 @@ function methodOf(q) {
 const methHtml = (q, open) => { const m = methodOf(q); if (!m) return ''; return `<details class="th meth" ${open ? 'open' : ''}><summary>Что это за метод и откуда формула</summary><p class="bsum" style="margin:4px 0 6px"><b>${M(m[0])}</b></p>${m[1].map((x) => `<p>${M(md(x))}</p>`).join('')}${TOPICS[q.topic] ? `<button class="ghost sm" data-meth="${q.topic}" style="width:100%">Вся теория темы «${M(TOPICS[q.topic].t)}»</button>` : ''}</details>`; };
 if (document.addEventListener) document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-meth]'); if (b) { e.preventDefault(); const tp = b.dataset.meth; const ov = document.createElement('div'); ov.className = 'methov'; ov.innerHTML = `<div class="methbox"><div class="shh"><b>Теория</b><button class="back" id="mclose">Закрыть ✕</button></div>${theoryHtml(tp, true, TOPICS[tp].t)}</div>`; document.body.appendChild(ov); ov.querySelector('#mclose').onclick = () => ov.remove(); ov.onclick = (ev) => { if (ev.target === ov) ov.remove(); }; } });
 
+
+// ---------- «Что спросит преподаватель»: 8 тем от однокурсников ----------
+const TEACH = [
+  { n: 'Квантиль (и медиана)', ico: () => ICO.turtleRed(48), s: [
+    R`**Что это простыми словами.** Квантиль уровня $p$ — это такое число $x_p$, что случайная величина окажется **меньше** него с вероятностью $p$. «Порог, ниже которого лежит доля $p$ всех значений».`,
+    R`**Определение (как говорить на зачёте):** квантиль уровня $p$ — это решение уравнения $F(x_p) = p$, где $F$ — функция распределения.`,
+    R`**Медиана** — квантиль уровня $0{,}5$: половина значений меньше неё, половина больше. У нормального закона медиана совпадает с $a = M$ (колокол симметричен).`,
+    R`**Как найти у нормального закона $N(a;\,\sigma^2)$.** $F(x) = \frac12 + \Phi_0\left(\frac{x - a}\sigma\right) = p$ $\Rightarrow$ $\Phi_0\left(\frac{x - a}\sigma\right) = p - \frac12$. По таблице Лапласа находим аргумент $t$ ($\Phi_0(t) = p - 0{,}5$), тогда $x_p = a + t\sigma$.`,
+    R`**Пример.** $X \sim N(1;\,4)$, найти квантиль уровня $0{,}6$. $\sigma = 2$ (4 — это дисперсия!). $\Phi_0(t) = 0{,}1$ $\Rightarrow$ $t \approx 0{,}253$. $x_{0{,}6} = 1 + 0{,}253\cdot2 \approx 1{,}51$.`,
+    R`**У равномерного $R(a;\,b)$:** $\frac{x - a}{b - a} = p$, $x_p = a + p(b - a)$. Например, медиана $R(2;\,10)$ — это $6$.`],
+    q: [['Что такое квантиль уровня $p$?', R`Число $x_p$, для которого $F(x_p) = p$: величина меньше него с вероятностью $p$.`], ['Что такое медиана?', R`Квантиль уровня $0{,}5$; у нормального закона равна $a$.`]] },
+  { n: 'Наивероятнейшее число успехов в схеме Бернулли и его вероятность', ico: () => ICO.water(46), s: [
+    R`**Схема Бернулли** — $n$ одинаковых независимых опытов, в каждом успех с вероятностью $p$, неудача $q = 1 - p$. Вероятность ровно $k$ успехов: $P_n(k) = C_n^kp^kq^{n - k}$.`,
+    R`**Наивероятнейшее число** $k^*$ — то число успехов, у которого вероятность $P_n(k)$ **самая большая** (самый высокий столбик, если нарисовать все $P_n(0), P_n(1), \ldots$).`,
+    R`**Формула:** $np - q \le k^* \le np + p$. Длина этого отрезка ровно $1$, поэтому внутри одно целое число, а если концы целые — два (тогда у обоих вероятность одинаковая).`,
+    R`**Его вероятность** — подставить $k^*$ в формулу Бернулли: $P_n(k^*) = C_n^{k^*}p^{k^*}q^{n - k^*}$.`,
+    R`**Пример 1.** $n = 10$, $p = 0{,}3$: $3 - 0{,}7 \le k^* \le 3 + 0{,}3$, то есть $2{,}3 \le k^* \le 3{,}3$ $\Rightarrow$ $k^* = 3$. Вероятность: $C_{10}^3\cdot0{,}3^3\cdot0{,}7^7 = 120\cdot0{,}027\cdot0{,}0824 \approx 0{,}267$.`,
+    R`**Пример 2.** $n = 11$, $p = 0{,}5$: $5 \le k^* \le 6$ — два числа, $5$ и $6$. $P_{11}(5) = P_{11}(6) = \frac{C_{11}^5}{2^{11}} = \frac{462}{2048} \approx 0{,}226$.`,
+    R`**Быстро запомнить:** $k^*$ примерно равно $np$ — «в среднем ожидаемое число успехов», только целое.`],
+    q: [['Что такое наивероятнейшее число успехов?', R`Число успехов $k^*$ с наибольшей вероятностью; $np - q \le k^* \le np + p$.`], ['Как найти его вероятность?', R`Подставить $k^*$ в формулу Бернулли $C_n^kp^kq^{n - k}$.`]] },
+  { n: 'Ковариационная матрица', ico: () => ICO.iguana(56), s: [
+    R`**Ковариация** $\operatorname{cov}(X, Y) = M(XY) - M(X)M(Y)$ показывает, как две величины меняются **вместе**: $> 0$ — растут вместе, $< 0$ — одна растёт, другая падает, $= 0$ — линейной связи нет.`,
+    R`**Ковариационная матрица** — таблица ковариаций всех пар величин. Для $X_1, X_2, X_3$: $K = \begin{pmatrix}D_1 & \operatorname{cov}_{12} & \operatorname{cov}_{13}\\ \operatorname{cov}_{12} & D_2 & \operatorname{cov}_{23}\\ \operatorname{cov}_{13} & \operatorname{cov}_{23} & D_3\end{pmatrix}$.`,
+    R`**Свойства:** на **диагонали — дисперсии** (потому что $\operatorname{cov}(X, X) = D(X)$); матрица **симметричная** ($\operatorname{cov}_{12} = \operatorname{cov}_{21}$); диагональные числа $\ge 0$.`,
+    R`**Зачем нужна — дисперсия суммы.** $D(aX + bY + c) = a^2D_X + b^2D_Y + 2ab\operatorname{cov}(X, Y)$. Для трёх: квадраты коэффициентов на дисперсии плюс удвоенные попарные произведения коэффициентов на ковариации. Число $c$ не влияет.`,
+    R`**Пример.** $K = \begin{pmatrix}6 & -3 & 0\\ -3 & 5 & 2\\ 0 & 2 & 5\end{pmatrix}$, найти $D(2X_1 + 2X_2 - 3X_3)$: $4\cdot6 + 4\cdot5 + 9\cdot5 + 2(2\cdot2\cdot(-3) + 2\cdot(-3)\cdot0 + 2\cdot(-3)\cdot2) = 89 - 48 = 41$.`,
+    R`**Коэффициент корреляции** $r = \frac{\operatorname{cov}}{\sigma_X\sigma_Y}$, всегда $-1 \le r \le 1$. Матрицу из $r$ называют корреляционной (на диагонали единицы).`],
+    q: [['Что стоит на диагонали ковариационной матрицы?', R`Дисперсии, потому что $\operatorname{cov}(X, X) = D(X)$.`], ['Какие ещё свойства у матрицы?', R`Симметричная; диагональ неотрицательна; через неё считают дисперсию линейной комбинации.`]] },
+  { n: 'Функция распределения: что это и как составить', ico: () => ICO.chameleon(52), s: [
+    R`**Определение:** $F(x) = P(X < x)$ — вероятность того, что величина примет значение **меньше** $x$.`,
+    R`**Свойства:** $0 \le F(x) \le 1$; не убывает (может только расти или стоять); $F(-\infty) = 0$, $F(+\infty) = 1$; $P(a \le X < b) = F(b) - F(a)$.`,
+    R`**Для дискретной** (задана таблицей) — **ступеньки**: накапливаем вероятности слева направо. Для **непрерывной** — плавная кривая: $F(x) = \int_{-\infty}^x f(t)\,dt$, а плотность $f = F'$.`,
+    R`**Как составить по плотности.** На каждом участке интегрируем плотность от левого края до $x$ и прибавляем всё, что накопилось раньше. Левее области — $0$, правее — $1$. Проверка: на границах участков значения должны совпадать.`,
+    R`**Пример (равномерный $R(2;\,6)$):** $F(x) = 0$ при $x \le 2$; $F(x) = \frac{x - 2}4$ при $2 < x \le 6$; $F(x) = 1$ при $x > 6$.`],
+    q: [['Что такое функция распределения?', R`$F(x) = P(X < x)$ — вероятность, что величина меньше $x$.`], ['Назови свойства $F(x)$', R`От $0$ до $1$, не убывает, $F(-\infty) = 0$, $F(+\infty) = 1$, $P(a \le X < b) = F(b) - F(a)$.`]] },
+  { n: 'Функция распределения по табличке и многоугольник распределения', ico: () => ICO.dart(44, '#e0524d'), s: [
+    R`**Таблица (ряд распределения):** сверху значения $x_i$ по возрастанию, снизу вероятности $p_i$, $\sum p_i = 1$.`,
+    R`**Как составить $F(x)$ по таблице — 3 правила.** 1) Левее первого значения (и в нём самом) $F = 0$ — меньше быть нечему. 2) Переходя через каждое значение, прибавляем его вероятность. 3) После последнего значения $F = 1$.`,
+    'Пример (билет 2):' + rowT(['0{,}2', '0{,}4', '0{,}7', '0{,}8', '1'], ['0{,}1', '0{,}15', '0{,}25', '0{,}2', '0{,}3'], '\\xi', 'P'),
+    R`$F(x) = \begin{cases}0, & x \le 0{,}2\\ 0{,}1, & 0{,}2 < x \le 0{,}4\\ 0{,}25, & 0{,}4 < x \le 0{,}7\\ 0{,}5, & 0{,}7 < x \le 0{,}8\\ 0{,}7, & 0{,}8 < x \le 1\\ 1, & x > 1\end{cases}$ — каждое число получено прибавлением следующей вероятности: $0{,}1$; $0{,}1 + 0{,}15$; $+ 0{,}25$; $+ 0{,}2$; $+ 0{,}3$.`,
+    R`**График $F(x)$** — «лестница»: горизонтальные ступеньки, в каждой точке $x_i$ скачок вверх на $p_i$. Последняя ступенька на высоте $1$.`,
+    R`**Многоугольник распределения** — другой график: ставим точки $(x_i;\,p_i)$ (значение — по горизонтали, вероятность — по вертикали) и соединяем их отрезками. Это «портрет» таблицы, а $F(x)$ — накопленная сумма.`,
+    R`**Частая ошибка:** у $F$ на участке пишут $p_i$ этого значения, а надо **сумму всех предыдущих**. И неравенства: $F(x) = P(X < x)$, поэтому в точке $x_i$ значение ещё «старое», скачок — сразу после неё.`],
+    q: [['Как составить функцию распределения по таблице?', R`До первого значения $0$, при переходе через каждое $x_i$ прибавляем $p_i$, после последнего — $1$; график — ступеньки.`], ['Что такое многоугольник распределения?', R`Ломаная через точки $(x_i;\,p_i)$ — значение по горизонтали, вероятность по вертикали.`]] },
+  { n: 'Схема урн', ico: () => ICO.book(40), s: [
+    R`**Ситуация.** Есть предметы двух видов (белые и чёрные шары, годные и бракованные детали, отличники и остальные). Берём **сразу несколько штук без возвращения**. Спрашивают: какова вероятность, что нужных будет ровно $k$?`,
+    R`**Формула:** $P = \frac{C_K^k\cdot C_{N - K}^{n - k}}{C_N^n}$. $N$ — всего предметов, $K$ — нужных среди них, $n$ — сколько взяли, $k$ — сколько нужных хотим среди взятых.`,
+    R`**Откуда.** Знаменатель — все способы выбрать $n$ из $N$ (порядок не важен — сочетания). Числитель — выбрать $k$ нужных **и** $n - k$ остальных; «и» — значит **умножаем** числа способов. Проверка: нижние индексы дают $N$, верхние — $n$.`,
+    R`**Пример.** В урне 10 белых и 5 чёрных шаров, берут 3. Вероятность, что белых ровно 2: $\frac{C_{10}^2\cdot C_5^1}{C_{15}^3} = \frac{45\cdot5}{455} \approx 0{,}495$.`,
+    R`**«Хотя бы один»** — через противоположное: $1 - $ вероятность, что нужных нет совсем ($k = 0$). **«Все годные»** — $k = n$: $\frac{C_{\text{годных}}^n}{C_N^n}$.`],
+    q: [['Что такое схема урн?', R`Выбор нескольких предметов без возвращения; $P = \frac{C_K^k C_{N - K}^{n - k}}{C_N^n}$.`], ['Почему в числителе умножение?', R`Нужно выбрать нужных **и** остальных одновременно — числа способов перемножаются.`]] },
+  { n: 'Нормальное распределение и функция Лапласа: различия и свойства', ico: () => ICO.turtle(50), s: [
+    R`Здесь **три разные функции**, их часто путают.`,
+    R`**1. Плотность нормального закона** $\varphi(x) = \frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x - a)^2}{2\sigma^2}}$ — это сам «колокол». Свойства: $> 0$; симметрична относительно $x = a$; максимум в $x = a$, равный $\frac1{\sigma\sqrt{2\pi}}$; площадь под ней $= 1$; чем больше $\sigma$, тем колокол ниже и шире.`,
+    R`**2. Функция распределения нормального закона** $F(x) = P(X < x) = \frac12 + \Phi_0\left(\frac{x - a}\sigma\right)$ — плавная «S»-образная кривая от $0$ до $1$; $F(a) = 0{,}5$.`,
+    R`**3. Функция Лапласа** $\Phi_0(x) = \frac1{\sqrt{2\pi}}\int_0^x e^{-t^2/2}dt$ — площадь под **стандартным** колоколом ($a = 0$, $\sigma = 1$) **от $0$ до $x$**. Свойства: **нечётная** $\Phi_0(-x) = -\Phi_0(x)$; $\Phi_0(0) = 0$; растёт; при больших $x$ стремится к $0{,}5$ (с $x \approx 5$ берут $0{,}5$). Значения — по таблице.`,
+    R`**Главное различие:** $F(x)$ — от $-\infty$ до $x$, значения от $0$ до $1$, зависит от $a$ и $\sigma$. $\Phi_0(x)$ — от $0$ до $x$, значения от $-0{,}5$ до $0{,}5$, одна для всех (стандартная). Связь: $F(x) = 0{,}5 + \Phi_0\left(\frac{x - a}\sigma\right)$.`,
+    R`**Как пользоваться:** $P(c < X < d) = \Phi_0\left(\frac{d - a}\sigma\right) - \Phi_0\left(\frac{c - a}\sigma\right)$; $P(|X - a| < \delta) = 2\Phi_0\left(\frac\delta\sigma\right)$; правило трёх сигм: $2\Phi_0(3) = 0{,}9973$.`],
+    q: [['Чем функция Лапласа отличается от функции распределения?', R`$\Phi_0$ — площадь от $0$ до $x$ под стандартным колоколом, от $-0{,}5$ до $0{,}5$, нечётная; $F$ — от $-\infty$, от $0$ до $1$; $F = 0{,}5 + \Phi_0\left(\frac{x - a}\sigma\right)$.`], ['Назови свойства функции Лапласа', R`Нечётная, $\Phi_0(0) = 0$, возрастает, стремится к $0{,}5$.`]] },
+  { n: 'Плотность нормального закона из задачи', ico: () => ICO.frog(44, '#7d74e0', '#e3dfff'), s: [
+    R`**Однокурсницу спросили про плотность из её задачи** — будь готова объяснить, что значат числа.`,
+    R`**Плотность** $f(x)$ — функция, площадь под которой на отрезке равна вероятности попасть в этот отрезок. $f \ge 0$, вся площадь $= 1$, $f = F'$.`,
+    R`**Нормальная плотность:** $\varphi(x) = \frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x - a)^2}{2\sigma^2}}$. В формуле задачи: число **перед** $\sqrt{2\pi}$ — это $\sigma$; число **в скобке** $(x - a)$ — это $a = M$; в знаменателе степени $2\sigma^2$.`,
+    R`**Пример ответа:** «В плотности $\frac1{5\sqrt{2\pi}}e^{-\frac{(x - 2)^2}{50}}$ параметр $\sigma = 5$ — среднее квадратическое отклонение, $a = 2$ — математическое ожидание, центр колокола; дисперсия $\sigma^2 = 25$. Проверка: $2\sigma^2 = 50$. График — колокол с вершиной в $x = 2$, высота вершины $\frac1{5\sqrt{2\pi}} \approx 0{,}08$».`,
+    R`**Могут спросить:** «Почему площадь равна 1?» — потому что величина обязательно примет какое-то значение, достоверное событие. «Что будет, если $\sigma$ увеличить?» — колокол станет ниже и шире, разброс больше.`],
+    q: [['Что значат числа в формуле нормальной плотности?', R`Перед $\sqrt{2\pi}$ — $\sigma$; в скобке $(x - a)$ — $a = M$; $D = \sigma^2$.`], ['Что будет с колоколом, если увеличить $\sigma$?', R`Он станет ниже и шире: разброс больше, а площадь по-прежнему 1.`]] }
+];
+function teachScreen() {
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Теория вероятностей</button></div>
+    <div class="hero">${ICO.turtle(60)}${ICO.book(44)}<div class="bubble">Эти темы преподаватель спрашивает на беседе — так передали однокурсники. Прочитай каждую, потом нажми «Проверь себя» и ответь вслух.</div></div>
+    <div><div class="hand">к беседе на зачёте</div><h1>Что спросит преподаватель</h1></div>
+    ${TEACH.map((t, i) => `<details class="th teach"><summary><span class="ti">${t.ico()}</span>${i + 1}. ${M(t.n)}</summary>${t.s.map((x) => x.startsWith('<table') || x.includes('<table') ? `<div class="zq">${M(md(x))}</div>` : `<p>${M(md(x))}</p>`).join('')}<p class="bsum"><b>Как спросят:</b> ${t.q.map((q) => '«' + M(q[0]) + '»').join(' · ')}</p></details>`).join('')}
+    <button class="go" id="tq">Проверь себя: беседа по этим темам (${TEACH.reduce((a, t) => a + t.q.length, 0)} вопросов)</button>`;
+  window.scrollTo(0, 0); document.getElementById('bk').onclick = home;
+  const TP = ['tv_nsv', 'tv_bern', 'tv_cov', 'tv_nsv', 'tv_dsv', 'tv_klass', 'tv_norm', 'tv_norm'];
+  document.getElementById('tq').onclick = () => oralRound(shuffle(TEACH.flatMap((t, i) => t.q.map((q) => [TP[i], q[0], q[1], '']))), 'Что спросит преподаватель', teachScreen);
+}
+
 function krScreen() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
@@ -4920,6 +5001,7 @@ function homeTv() {
     </div>
     <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Болото дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
     ${resumeHtml()}
+    <button class="expgo teachgo" id="teach">${ICO.turtle(54)}<span class="sj"><b>Что спросит преподаватель</b><small>8 тем к беседе: квантиль, наивероятнейшее число, ковариационная матрица, F(x), схема урн, Лаплас</small></span><span class="sjgo">→</span></button>
     <button class="expgo" id="express">${ICO.frog(54, '#a7b0b5', '#eef1f2')}<span class="sj"><b>Экспресс к зачёту</b><small>10 шагов: беседа с преподавателем + задачи · пройдено ${EXPRESS.filter((_, i) => stepOk(i)).length} из ${EXPRESS.length}</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
       <button class="tile hot" data-kr="bilet">${ICO.book(40)}<b>Билет как на зачёте</b><small>6 задач как в билетах 1, 2, 5 и 6 · 45 минут · лучший ${P.biletBest || 0}%</small></button>
@@ -4941,7 +5023,7 @@ function homeTv() {
     <p class="foot">Задачи с числами каждый раз новые. Ответ можно вводить десятичной дробью до тысячных или обычной, например 3/8. Таблица Лапласа — в шпаргалке сбоку.</p>`;
   subBind(); resumeBind();
   app.querySelectorAll('[data-tl]').forEach((b) => b.onclick = () => introTv(+b.dataset.tl)); app.querySelectorAll('[data-kr]').forEach((b) => b.onclick = () => krIntro(b.dataset.kr));
-  document.getElementById('vars').onclick = krScreen; document.getElementById('express').onclick = expressScreen; document.getElementById('bolt').onclick = bolt; document.getElementById('th').onclick = topics; document.getElementById('zoo').onclick = zooScreen; document.getElementById('bkp').onclick = backupScreen;
+  document.getElementById('vars').onclick = krScreen; document.getElementById('express').onclick = expressScreen; document.getElementById('teach').onclick = teachScreen; document.getElementById('bolt').onclick = bolt; document.getElementById('th').onclick = topics; document.getElementById('zoo').onclick = zooScreen; document.getElementById('bkp').onclick = backupScreen;
   const rp = document.getElementById('rep'); if (rp) rp.onclick = () => retry(openErr, 'Повтор ошибок');
 }
 
