@@ -264,6 +264,9 @@ h1 { font-size: 1.5rem; }
 .ntool.on { background: var(--pen); color: #fff; border-color: var(--pen); }
 .ncv { width: 100%; border: 2px solid var(--line); border-radius: 14px; touch-action: none; background: #fffdf6; display: block; }
 .ntx { width: 100%; min-height: 60vh; border: 2px solid var(--line); border-radius: 14px; padding: 12px; font: 1rem/1.5 var(--f-body); background: #fffdf6; color: #1d2b21; resize: vertical; }
+.ptree { display: block; margin: 6px 0; } .ptree .tl { stroke: #9bb3a3; stroke-width: 2; } .ptree .tl.hit { stroke: var(--pen); stroke-width: 3; }
+.ptree .tn { fill: var(--pen); } .ptree .tn.root { fill: #1d2b21; } .ptree text { font: 600 11px var(--f-body); fill: var(--ink); } .ptree .tp { fill: #7a5530; font-size: 11.5px; } .ptree .th { font-size: 10.5px; fill: var(--muted); }
+.ptree .tb { fill: var(--card); stroke: var(--line); stroke-width: 1.2; } .ptree .tb.hit { fill: #dff3e4; stroke: var(--pen); } .ptree .tb.key { stroke: #d23b3b; stroke-width: 2.4; } .ptree .tt { font-size: 11px; }
 /* террариум */
 .zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .zc { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-height: 140px; justify-content: center; }
@@ -333,7 +336,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-164434';
+const APP_VERSION = '2026-12-20-165030';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1847,7 +1850,7 @@ function play(L, st) {
     queue.shift(); if (!q.tries) { rec(q.topic, false); logAnswer(q, false, info); mistakes.push({ q, info }); }
     combo = 0; q.tries++; again(q); persist();
     app.innerHTML = `<div class="top"><div class="hand">решение задания</div></div>${qMini(q)}
-      ${q.extra && q.extra.length ? `<section class="zero"><h2>Решаем по шагам</h2>${zSteps(q.extra)}</section>` : ''}
+      ${q.extra && q.extra.length ? `<section class="zero"><h2>Решаем по шагам</h2>${typeof treeBlock === 'function' ? treeBlock(q) : ''}${zSteps(q.extra)}</section>` : ''}
       <div class="fb ok sol"><span class="critter2">${ICO.turtle(56)}</span><div class="why"><p><b>Верный ответ:</b> ${info.html ? '' : M(info.right)}</p>${info.html ? info.right : ''}<p><b>Почему так.</b> ${M(md(q.why))}</p>${info.extra || ''}${q.H ? `<p><b>Однородное?</b> ${M(q.H)}</p><p><b>Бернулли?</b> ${M(q.B)}</p>` : ''}</div>
       <p class="foot" style="text-align:left">Это задание вернётся в конце — попробуешь решить его сама.</p><button class="go" id="nx">Дальше</button></div>`;
     window.scrollTo(0, 0); document.getElementById('nx').onclick = () => { show(); window.scrollTo(0, 0); };
@@ -1867,7 +1870,7 @@ function play(L, st) {
     else det = `<div>${M(md(q.why))}</div>${info.extra || ''}`;
     persist();
     const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : pick([ICO.turtleHide(58), ICO.turtleBog(56), ICO.turtleRed(56)])}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${q.tv && q.extra && q.extra.length ? `<details class="th" ${ok ? '' : 'open'}><summary>Решение по шагам</summary>${zSteps(q.extra)}</details>` : ''}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : pick([ICO.turtleHide(58), ICO.turtleBog(56), ICO.turtleRed(56)])}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${q.tv && typeof treeBlock === 'function' ? treeBlock(q) : ''}${q.tv && q.extra && q.extra.length ? `<details class="th" ${ok ? '' : 'open'}><summary>Решение по шагам</summary>${zSteps(q.extra)}</details>` : ''}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
     const nx = document.getElementById('nx'); nx.onclick = () => { show(); window.scrollTo(0, 0); }; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
@@ -2758,7 +2761,7 @@ function twinOf(q) {
 function twinHtml(c, r) {
   return `<section class="zero"><h2>Разберём похожую задачу</h2><p class="bsum">Такая же, как твоя, только с другими числами. Прочитай каждый шаг, а потом реши свою так же.</p>
     <p class="bsum">${M(md(c.ask))}</p>${c.eq ? `<p class="zq">${c.plain ? M(md(c.eq)) : M(W$(c.eq))}</p>` : ''}
-    <h2>Решение по шагам</h2>${zSteps(c.extra)}
+    <h2>Решение по шагам</h2>${typeof treeBlock === 'function' ? treeBlock(c) : ''}${zSteps(c.extra)}
     <p class="zz"><b>Ответ:</b> ${r.html ? r.right : M(r.right)}</p>${c.why ? `<p><b>Почему так.</b> ${M(md(c.why))}</p>` : ''}</section>`;
 }
 function zeroHtml(k) {
@@ -3876,7 +3879,7 @@ TOPICS.tv_vec.s.push(
 
 // ---------- задачи с семинаров (фото тетради, «Телефон 2/тренажер») ----------
 // [тема, название, () => вопрос]; последний шаг extra — ответ
-const semN = (tp, text, ans, ansTex, st, o = {}) => tvN(tp, text, ans, ansTex, '$' + st[st.length - 1][1] + '$.', st, o);
+const semN = (tp, text, ans, ansTex, st, o = {}) => { const q = tvN(tp, text, ans, ansTex, '$' + st[st.length - 1][1] + '$.', st, o); if (o.tree) q.tree = o.tree; return q; };
 const SEM = [
   ['tv_klass', 'Красные и синие шары', () => semN('tv_klass', R`В урне $10$ красных и $5$ синих шаров. Наугад вынимают $2$. Найди вероятность того, что оба шара одного цвета.`, 11 / 21, R`\frac{11}{21} \approx 0{,}524`, [
     ['Все способы взять 2 из 15 (порядок не важен — сочетания)', R`n = C_{15}^2 = \frac{15!}{2!\,13!} = \frac{15\cdot14}2 = 105`],
@@ -3928,17 +3931,17 @@ const SEM = [
   ['tv_bayes', 'Четыре урны', () => semN('tv_bayes', R`Есть $4$ урны: в трёх по $2$ белых и $1$ чёрному шару, в одной — $1$ белый и $1$ чёрный. Из случайно выбранной урны вынимают шар. Найди вероятность того, что он белый.`, 5 / 8, R`\frac58 = 0{,}625`, [
     ['Гипотезы: какую урну выбрали', R`P(H_1) = \frac34,\;\; P(H_2) = \frac14`],
     ['Белый шар при каждой гипотезе', R`P(A/H_1) = \frac23,\;\; P(A/H_2) = \frac12`],
-    ['Формула полной вероятности', R`P(A) = \frac34\cdot\frac23 + \frac14\cdot\frac12 = \frac12 + \frac18 = \frac58 = 0{,}625`]])],
+    ['Формула полной вероятности', R`P(A) = \frac34\cdot\frac23 + \frac14\cdot\frac12 = \frac12 + \frac18 = \frac58 = 0{,}625`]], { tree: { h: [['3 урны 1-го вида', 3 / 4, 2 / 3], ['1 урна 2-го вида', 1 / 4, 1 / 2]], a: 'белый', na: 'чёрный', k: -1 } })],
   ['tv_bayes', 'Две урны: Байес', () => semN('tv_bayes', R`В первой урне $10$ чёрных и $7$ белых шаров, во второй — $9$ чёрных и $13$ белых. Наугад выбрали урну и вынули белый шар. Найди вероятность того, что его вынули из первой урны.`, 154 / 375, R`\frac{154}{375} \approx 0{,}411`, [
     ['Гипотезы', R`P(H_1) = P(H_2) = \frac12`],
     ['Белый при каждой', R`P(A/H_1) = \frac7{17},\;\; P(A/H_2) = \frac{13}{22}`],
     ['Полная вероятность', R`P(A) = \frac12\left(\frac7{17} + \frac{13}{22}\right) = \frac{375}{748}`],
-    ['Формула Байеса', R`P(H_1/A) = \frac{\frac12\cdot\frac7{17}}{375/748} = \frac{154}{375} \approx 0{,}411`]])],
+    ['Формула Байеса', R`P(H_1/A) = \frac{\frac12\cdot\frac7{17}}{375/748} = \frac{154}{375} \approx 0{,}411`]], { tree: { h: [['1-я урна', 1 / 2, 7 / 17], ['2-я урна', 1 / 2, 13 / 22]], a: 'белый', na: 'чёрный', k: 0 } })],
   ['tv_bayes', 'Перекладывание шаров', () => semN('tv_bayes', R`В первой урне $2$ белых и $6$ чёрных шаров, во второй — $4$ белых и $2$ чёрных. Из первой урны во вторую перекладывают $2$ шара, затем из второй вынимают шар. Найди вероятность того, что он белый.`, 9 / 16, R`\frac9{16} = 0{,}5625`, [
     ['Гипотезы — сколько белых переложили', R`P(H_0) = \frac68\cdot\frac57 = \frac{15}{28},\; P(H_1) = 2\cdot\frac28\cdot\frac67 = \frac{12}{28},\; P(H_2) = \frac28\cdot\frac17 = \frac1{28}`],
     ['Проверка: сумма гипотез', R`\frac{15 + 12 + 1}{28} = 1`],
     ['Во второй урне стало 8 шаров, белых 4, 5 или 6', R`P(A/H_0) = \frac48,\; P(A/H_1) = \frac58,\; P(A/H_2) = \frac68`],
-    ['Полная вероятность', R`P(A) = \frac{15\cdot4 + 12\cdot5 + 1\cdot6}{28\cdot8} = \frac{126}{224} = \frac9{16} = 0{,}5625`]])],
+    ['Полная вероятность', R`P(A) = \frac{15\cdot4 + 12\cdot5 + 1\cdot6}{28\cdot8} = \frac{126}{224} = \frac9{16} = 0{,}5625`]], { tree: { h: [['переложили 0 бел.', 15 / 28, 4 / 8], ['1 белый', 12 / 28, 5 / 8], ['2 белых', 1 / 28, 6 / 8]], a: 'белый', na: 'чёрный', k: -1 } })],
   ['tv_bern', '5 выстрелов, ровно 2 попадания', () => semN('tv_bern', R`Стрелок делает $5$ выстрелов, вероятность попадания $0{,}7$. Найди вероятность ровно $2$ попаданий.`, 0.1323, R`\approx 0{,}132`, [
     ['Данные', R`n = 5,\; k = 2,\; p = 0{,}7,\; q = 0{,}3`],
     ['Формула Бернулли', R`P_5(2) = C_5^2\cdot0{,}7^2\cdot0{,}3^3 = 10\cdot0{,}49\cdot0{,}027`],
@@ -4129,15 +4132,15 @@ const SEMTW = {
       [`Сумма ${S}: ${all.map((x) => '(' + x.join(';') + ')').join(', ')}`, R`P(A) = \frac{${all.length}}{36}`], ['Из них с нужной гранью: ' + good.map((x) => '(' + x.join(';') + ')').join(', '), R`P(AB) = \frac{${good.length}}{36}`], ['Условная вероятность', R`P(B/A) = \frac{${good.length}}{${all.length}} = ${tfr(good.length, all.length)}`]]); },
   'Четыре урны': () => { const k = ri(2, 4), m = ri(1, 3), w1 = ri(1, 4), b1 = ri(1, 3), w2 = ri(1, 3), b2 = ri(1, 4), N = k + m, num = k * w1 * (w2 + b2) + m * w2 * (w1 + b1), den = N * (w1 + b1) * (w2 + b2);
     return semN('tv_bayes', R`Урн всего $${N}$. В каждой из $${k}$ урн белых шаров $${w1}$, чёрных $${b1}$; в каждой из остальных $${m}$ белых $${w2}$, чёрных $${b2}$. Из случайной урны вынимают шар. Найди вероятность того, что он белый.`, num / den, tfr(num, den), [
-      ['Гипотезы', R`P(H_1) = \frac{${k}}{${N}},\;\; P(H_2) = \frac{${m}}{${N}}`], ['Белый при каждой', R`P(A/H_1) = \frac{${w1}}{${w1 + b1}},\;\; P(A/H_2) = \frac{${w2}}{${w2 + b2}}`], ['Полная вероятность', R`P(A) = \frac{${k}}{${N}}\cdot\frac{${w1}}{${w1 + b1}} + \frac{${m}}{${N}}\cdot\frac{${w2}}{${w2 + b2}} = ${tfr(num, den)}`]]); },
+      ['Гипотезы', R`P(H_1) = \frac{${k}}{${N}},\;\; P(H_2) = \frac{${m}}{${N}}`], ['Белый при каждой', R`P(A/H_1) = \frac{${w1}}{${w1 + b1}},\;\; P(A/H_2) = \frac{${w2}}{${w2 + b2}}`], ['Полная вероятность', R`P(A) = \frac{${k}}{${N}}\cdot\frac{${w1}}{${w1 + b1}} + \frac{${m}}{${N}}\cdot\frac{${w2}}{${w2 + b2}} = ${tfr(num, den)}`]], { tree: { h: [['урна 1-го вида', k / N, w1 / (w1 + b1)], ['урна 2-го вида', m / N, w2 / (w2 + b2)]], a: 'белый', na: 'чёрный', k: -1 } }); },
   'Две урны: Байес': () => { const b1 = ri(3, 10), w1 = ri(3, 10), b2 = ri(3, 10), w2 = ri(3, 10), n1 = w1 / (w1 + b1), n2 = w2 / (w2 + b2), r = n1 / (n1 + n2);
     return semN('tv_bayes', R`В первой урне чёрных шаров $${b1}$, белых $${w1}$; во второй чёрных $${b2}$, белых $${w2}$. Наугад выбрали урну и вынули белый шар. Найди вероятность того, что его вынули из первой урны.`, r, Fx(+r.toFixed(4)), [
-      ['Гипотезы', R`P(H_1) = P(H_2) = \frac12`], ['Белый при каждой', R`P(A/H_1) = \frac{${w1}}{${w1 + b1}},\;\; P(A/H_2) = \frac{${w2}}{${w2 + b2}}`], ['Полная вероятность', R`P(A) = \frac12\left(\frac{${w1}}{${w1 + b1}} + \frac{${w2}}{${w2 + b2}}\right) \approx ${Fx(+((n1 + n2) / 2).toFixed(4))}`], ['Байес', R`P(H_1/A) = \frac{\frac12\cdot\frac{${w1}}{${w1 + b1}}}{P(A)} \approx ${Fx(+r.toFixed(4))}`]]); },
+      ['Гипотезы', R`P(H_1) = P(H_2) = \frac12`], ['Белый при каждой', R`P(A/H_1) = \frac{${w1}}{${w1 + b1}},\;\; P(A/H_2) = \frac{${w2}}{${w2 + b2}}`], ['Полная вероятность', R`P(A) = \frac12\left(\frac{${w1}}{${w1 + b1}} + \frac{${w2}}{${w2 + b2}}\right) \approx ${Fx(+((n1 + n2) / 2).toFixed(4))}`], ['Байес', R`P(H_1/A) = \frac{\frac12\cdot\frac{${w1}}{${w1 + b1}}}{P(A)} \approx ${Fx(+r.toFixed(4))}`]], { tree: { h: [['1-я урна', 1 / 2, w1 / (w1 + b1)], ['2-я урна', 1 / 2, w2 / (w2 + b2)]], a: 'белый', na: 'чёрный', k: 0 } }); },
   'Перекладывание шаров': () => { const w1 = ri(1, 4), b1 = ri(2, 6), w2 = ri(1, 5), b2 = ri(1, 5), n1 = w1 + b1, T = tvC(n1, 2), h = [tvC(b1, 2), w1 * b1, tvC(w1, 2)], n2 = w2 + b2 + 2;
     const num = h[0] * w2 + h[1] * (w2 + 1) + h[2] * (w2 + 2), den = T * n2;
     return semN('tv_bayes', R`В первой урне белых шаров $${w1}$, чёрных $${b1}$; во второй белых $${w2}$, чёрных $${b2}$. Из первой урны во вторую перекладывают $2$ шара, затем из второй вынимают шар. Найди вероятность того, что он белый.`, num / den, tfr(num, den), [
       ['Гипотезы — сколько белых переложили (из $C_{' + n1 + '}^2 = ' + T + '$ способов)', R`P(H_0) = \frac{${h[0]}}{${T}},\; P(H_1) = \frac{${h[1]}}{${T}},\; P(H_2) = \frac{${h[2]}}{${T}}`],
-      [`Во второй урне стало ${n2} шаров`, R`P(A/H_0) = \frac{${w2}}{${n2}},\; P(A/H_1) = \frac{${w2 + 1}}{${n2}},\; P(A/H_2) = \frac{${w2 + 2}}{${n2}}`], ['Полная вероятность', R`P(A) = \frac{${h[0]}\cdot${w2} + ${h[1]}\cdot${w2 + 1} + ${h[2]}\cdot${w2 + 2}}{${T}\cdot${n2}} = ${tfr(num, den)}`]]); },
+      [`Во второй урне стало ${n2} шаров`, R`P(A/H_0) = \frac{${w2}}{${n2}},\; P(A/H_1) = \frac{${w2 + 1}}{${n2}},\; P(A/H_2) = \frac{${w2 + 2}}{${n2}}`], ['Полная вероятность', R`P(A) = \frac{${h[0]}\cdot${w2} + ${h[1]}\cdot${w2 + 1} + ${h[2]}\cdot${w2 + 2}}{${T}\cdot${n2}} = ${tfr(num, den)}`]], { tree: { h: [['переложили 0 бел.', h[0] / T, w2 / n2], ['1 белый', h[1] / T, (w2 + 1) / n2], ['2 белых', h[2] / T, (w2 + 2) / n2]], a: 'белый', na: 'чёрный', k: -1 } }); },
   '5 выстрелов, ровно 2 попадания': () => { let n, p, k, r; do { n = ri(4, 8); p = prob(0.2, 0.9); k = ri(1, n - 1); r = tvC(n, k) * p ** k * (1 - p) ** (n - k); } while (r < 0.03);
     return semN('tv_bern', R`Стрелок делает выстрелов: $${n}$, вероятность попадания $${Fx(p)}$. Найди вероятность ровно $${k}$ попаданий.`, r, R`\approx ${Fx(+r.toFixed(4))}`, [['Данные', R`n = ${n},\; k = ${k},\; p = ${Fx(p)},\; q = ${Fx(r2(1 - p))}`], ['Формула Бернулли', R`P_{${n}}(${k}) = C_{${n}}^{${k}}\cdot${Fx(p)}^{${k}}\cdot${Fx(r2(1 - p))}^{${n - k}} = ${tvC(n, k)}\cdot${Fx(p)}^{${k}}\cdot${Fx(r2(1 - p))}^{${n - k}}`], ['Ответ', R`P_{${n}}(${k}) \approx ${Fx(+r.toFixed(4))}`]]); },
   'Хотя бы одно попадание': () => { const n = ri(3, 8), p = prob(0.1, 0.8), q = r2(1 - p), r = 1 - q ** n;
@@ -4221,7 +4224,7 @@ const LB = {   // база: одна формула, маленькие числ
     () => { const pb = pick([0.4, 0.5, 0.6, 0.8]), pab = pick([0.1, 0.2, 0.3]); if (pab >= pb) return LB[2][1](); const r = pab / pb;
       return semN('tv_usl', R`$P(B) = ${Fx(pb)}$, $P(AB) = ${Fx(pab)}$. Найди условную вероятность $P(A/B)$.`, r, tfr(Math.round(pab * 10), Math.round(pb * 10)), [['Формула условной вероятности', R`P(A/B) = \frac{P(AB)}{P(B)}`], ['Подставляем', R`\frac{${Fx(pab)}}{${Fx(pb)}} = ${tfr(Math.round(pab * 10), Math.round(pb * 10))}`]]); },
     () => { const h = pick([0.3, 0.4, 0.5, 0.6, 0.7]), a1 = pick([0.1, 0.2, 0.9, 0.8]), a2 = pick([0.3, 0.5, 0.6]), r = r2(h * a1 + (1 - h) * a2);
-      return semN('tv_bayes', R`Детали делают два станка: первый — доля $${Fx(h)}$, второй — $${Fx(r2(1 - h))}$. Вероятность годной детали у первого $${Fx(a1)}$, у второго $${Fx(a2)}$. Найди вероятность, что случайная деталь годная.`, r, Fx(r), [['Гипотезы', R`P(H_1) = ${Fx(h)},\;\; P(H_2) = ${Fx(r2(1 - h))}`], ['Полная вероятность', R`P(A) = ${Fx(h)}\cdot${Fx(a1)} + ${Fx(r2(1 - h))}\cdot${Fx(a2)} = ${Fx(r)}`]]); }],
+      return semN('tv_bayes', R`Детали делают два станка: первый — доля $${Fx(h)}$, второй — $${Fx(r2(1 - h))}$. Вероятность годной детали у первого $${Fx(a1)}$, у второго $${Fx(a2)}$. Найди вероятность, что случайная деталь годная.`, r, Fx(r), [['Гипотезы', R`P(H_1) = ${Fx(h)},\;\; P(H_2) = ${Fx(r2(1 - h))}`], ['Полная вероятность', R`P(A) = ${Fx(h)}\cdot${Fx(a1)} + ${Fx(r2(1 - h))}\cdot${Fx(a2)} = ${Fx(r)}`]], { tree: { h: [['1-й станок', h, a1], ['2-й станок', r2(1 - h), a2]], a: 'годная', na: 'брак', k: -1 } }); }],
   3: [
     () => { const n = pick([2, 3, 4]), k = ri(0, n), r = tvC(n, k) / 2 ** n;
       return semN('tv_bern', R`Монету бросают $${n}$ раза. Найди вероятность того, что орёл выпадет ровно $${k}$ раз.`, r, tfr(tvC(n, k), 2 ** n), [['$p = q = \\frac12$', R`P_{${n}}(${k}) = C_{${n}}^{${k}}\left(\tfrac12\right)^{${n}}`], ['Считаем', R`\frac{${tvC(n, k)}}{${2 ** n}} = ${tfr(tvC(n, k), 2 ** n)}`]]); },
@@ -4281,7 +4284,7 @@ const LS = {   // задачи со звёздочкой — сложнее за
       return star(semN('tv_geom', R`Двое договорились встретиться между 12:00 и 13:00. Каждый приходит в случайный момент и ждёт другого $${t}$ минут, потом уходит. Найди вероятность встречи.`, r, tfr(3600 - (60 - t) ** 2, 3600), [['$x$, $y$ — моменты прихода, квадрат $60\\times60$', R`S = 3600`], ['Встретятся, если $|x - y| \\le ' + t + '$; не встретятся — два треугольника с катетом ' + (60 - t), R`2\cdot\frac{${60 - t}^2}2 = ${(60 - t) ** 2}`], ['Ответ', R`P = 1 - \frac{${(60 - t) ** 2}}{3600} = ${tfr(3600 - (60 - t) ** 2, 3600)}`]])); }],
   2: [() => { const h = pick([[0.5, 0.3, 0.2], [0.4, 0.35, 0.25], [0.6, 0.25, 0.15]]), b = [pick([0.01, 0.02, 0.03]), pick([0.02, 0.04, 0.05]), pick([0.03, 0.05, 0.06])], k = ri(0, 2), pa = h.reduce((s, x, i) => s + x * b[i], 0), r = h[k] * b[k] / pa;
       return star(semN('tv_bayes', R`Три завода дают доли продукции $${h.map(Fx).join('$, $')}$; брак у них $${b.map(Fx).join('$, $')}$. Случайная деталь оказалась бракованной. Найди вероятность, что её сделал ${['первый', 'второй', 'третий'][k]} завод.`, r, Fx(+r.toFixed(4)), [
-        ['Полная вероятность брака', R`P(A) = ${h.map((x, i) => Fx(x) + '\\cdot' + Fx(b[i])).join(' + ')} = ${Fx(+pa.toFixed(5))}`], ['Формула Байеса', R`P(H_{${k + 1}}/A) = \frac{${Fx(h[k])}\cdot${Fx(b[k])}}{${Fx(+pa.toFixed(5))}} \approx ${Fx(+r.toFixed(4))}`]])); }],
+        ['Полная вероятность брака', R`P(A) = ${h.map((x, i) => Fx(x) + '\\cdot' + Fx(b[i])).join(' + ')} = ${Fx(+pa.toFixed(5))}`], ['Формула Байеса', R`P(H_{${k + 1}}/A) = \frac{${Fx(h[k])}\cdot${Fx(b[k])}}{${Fx(+pa.toFixed(5))}} \approx ${Fx(+r.toFixed(4))}`]], { tree: { h: h.map((x, i) => [(i + 1) + '-й завод', x, b[i]]), a: 'брак', na: 'годная', k } })); }],
   3: [() => { let n, p, k, r; do { n = ri(4, 7); p = prob(0.3, 0.8); k = ri(2, n - 1); r = 0; for (let j = k; j <= n; j++) r += tvC(n, j) * p ** j * (1 - p) ** (n - j); } while (r < 0.05 || r > 0.95);
       const terms = []; for (let j = k; j <= n; j++) terms.push(`P_{${n}}(${j})`);
       return star(semN('tv_bern', R`Вероятность попадания $${Fx(p)}$, выстрелов $${n}$. Найди вероятность того, что попаданий будет **не менее** $${k}$.`, r, R`\approx ${Fx(+r.toFixed(4))}`, [['«Не менее» — складываем все подходящие', terms.join(' + ')], ['Каждое — по Бернулли', R`P_{${n}}(j) = C_{${n}}^{j}\,${Fx(p)}^j\,${Fx(r2(1 - p))}^{${n} - j}`], ['Ответ', R`P \approx ${Fx(+r.toFixed(4))}`]])); }],
@@ -4380,6 +4383,45 @@ function diagnose(q, v) {
   return null;
 }
 const diagHtml = (q, v) => { const d = diagnose(q, v); return d ? `<div class="diag">${ICO.chameleon(40)}<div><p><b>Похоже, ты</b> ${M(md(d.t))}</p>${(d.alt || []).map((a) => `<p style="margin-top:6px"><b>Или ты</b> ${M(md(a))}</p>`).join('')}</div></div>` : ''; };
+
+
+// ---------- дерево вероятностей для полной вероятности и Байеса ----------
+// T = { h: [[имя гипотезы, P(H), P(A/H)]], a: 'событие', na: 'противоположное', neg: считаем Ā?, k: номер гипотезы для Байеса или -1 }
+function treeSvg(T) {
+  const n = T.h.length, row = 34, H = n * 2 * row + 8, W = 360, f = (x) => tvD(+(+x).toFixed(4)).replace('{,}', ','), ry = (i) => 4 + (2 * i + 1) * row, R0 = H / 2;
+  let g = '';
+  T.h.forEach(([nm, ph, pa], i) => {
+    const y = ry(i); g += `<line x1="16" y1="${R0}" x2="112" y2="${y}" class="tl"/><text x="${(16 + 112) / 2 - 4}" y="${(R0 + y) / 2 - 4}" class="tp">${f(ph)}</text>`;
+    g += `<circle cx="118" cy="${y}" r="5" class="tn"/><text x="118" y="${y + 18}" class="th" text-anchor="middle">${nm}</text>`;
+    [[T.a, pa, 0], [T.na, 1 - pa, 1]].forEach(([en, pe, j]) => {
+      const ly = y + (j ? row / 2 : -row / 2), hit = (j === 1) === !!T.neg, key = hit && (T.k < 0 || T.k === i);
+      g += `<line x1="123" y1="${y}" x2="196" y2="${ly}" class="tl ${hit ? 'hit' : ''}"/><text x="${(123 + 196) / 2}" y="${(y + ly) / 2 - 3}" class="tp">${f(pe)}</text>`;
+      g += `<rect x="198" y="${ly - 11}" width="160" height="22" rx="8" class="tb ${hit ? 'hit' : ''} ${key && T.k >= 0 ? 'key' : ''}"/><text x="204" y="${ly + 4}" class="tt">${en}: ${f(ph)}·${f(pe)} = ${f(ph * pe)}</text>`;
+    });
+  });
+  g += `<circle cx="12" cy="${R0}" r="6" class="tn root"/>`;
+  return `<svg class="ptree" viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+function treeHtml(T) {
+  const f = (x) => tvD(+(+x).toFixed(4)), ev = T.neg ? T.na : T.a, prods = T.h.map(([, ph, pa]) => ph * (T.neg ? 1 - pa : pa)), S = prods.reduce((a, b) => a + b, 0);
+  const sum = `P(\\text{${ev}}) = ${prods.map(f).join(' + ')} = ${f(S)}`;
+  return `<details class="th tree" open><summary>Дерево вероятностей</summary>${treeSvg(T)}
+    <p class="bsum" style="margin:6px 0">Ветки из корня — гипотезы (сумма ${T.h.map((h) => f(h[1]).replace('{,}', ',')).join(' + ')} = 1). Вероятность конца ветки — произведение чисел по пути. Нужное событие «${ev}» — выделенные концы.</p>
+    <p>${M('$' + sum + '$')} — складываем выделенные концы (формула полной вероятности).</p>
+    ${T.k >= 0 ? `<p>${M(`$P(H_{${T.k + 1}}/\\text{${ev}}) = \\frac{${f(prods[T.k])}}{${f(S)}} \\approx ${f(prods[T.k] / S)}$`)} — по Байесу: обведённый конец делим на сумму выделенных.</p>` : ''}</details>`;
+}
+function treeOf(q) {
+  if (q.tree) return q.tree;
+  const c = typeof chkArgs === 'function' ? chkArgs(q.chk) : null; if (!c) return null;
+  if (c[0] === 'poli') { const [r, a, b, w] = c[1]; return { h: [['1-й район', r / (r + 1), a / 100], ['2-й район', 1 / (r + 1), b / 100]], a: 'привит', na: 'не привит', neg: w.includes('n'), k: w[0] === 'H' ? +w[1] - 1 : -1 }; }
+  if (c[0] === 'brak') { const [s1, s2, d1, d2, w] = c[1]; return { h: [['1-я машина', s1 / 100, d1 / 100], ['2-я машина', s2 / 100, d2 / 100]], a: 'брак', na: 'годная', neg: false, k: w === 'A' ? -1 : w === 'H1' ? 0 : 1 }; }
+  return null;
+}
+const treeBlock = (q) => { const T = treeOf(q); return T ? treeHtml(T) : ''; };
+TOPICS.tv_bayes.s.push(
+  R`**Дерево вероятностей — как не запутаться.** Из корня рисуем ветки-**гипотезы** ($H_1$, $H_2$, …) и подписываем их вероятности — в сумме $1$. Из каждой гипотезы — две ветки: событие $A$ и $\overline A$, на них условные вероятности $P(A/H_i)$ и $1 - P(A/H_i)$.`,
+  R`**Конец ветки** = произведение чисел по пути: $P(H_i)\cdot P(A/H_i)$. **Полная вероятность** $P(A)$ — сумма концов, где случилось $A$. **Байес** $P(H_k/A)$ — конец ветки $H_k \to A$ делим на эту сумму.`,
+  R`**Пример.** Станки: доли $0{,}7$ и $0{,}3$, годная у первого $0{,}9$, у второго $0{,}6$. Концы «годная»: $0{,}7\cdot0{,}9 = 0{,}63$ и $0{,}3\cdot0{,}6 = 0{,}18$. $P(\text{годная}) = 0{,}63 + 0{,}18 = 0{,}81$. Если деталь годная, то от первого станка: $\frac{0{,}63}{0{,}81} \approx 0{,}778$.`);
 
 function krScreen() {
   app.innerHTML = `
