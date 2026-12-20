@@ -311,7 +311,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-160337';
+const APP_VERSION = '2026-12-20-160632';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4166,6 +4166,19 @@ const SEMTW = {
     return semN('tv_int', R`$X \sim N(m;\,\sigma^2)$, $\sigma = ${Fx(sg)}$. Какой нужен объём выборки $n$, чтобы с надёжностью $\gamma = ${Fx(g[0])}$ точность была $\delta = ${Fx(dl)}$?`, n, String(n), [[`$2\\Phi_0(t) = ${Fx(g[0])}$`, R`t = ${Fx(g[1])}`], ['$\\delta = \\frac{t\\sigma}{\\sqrt n}$', R`\sqrt n = \frac{${Fx(g[1])}\cdot${Fx(sg)}}{${Fx(dl)}} \approx ${Fx(+Math.sqrt(v).toFixed(3))}`], [`$n \\approx ${Fx(+v.toFixed(2))}$ — округляем вверх`, R`n = ${n}`]], { int: 1 }); }
 };
 
+
+// ответ не должен совпадать ни с одним числом из условия — иначе его можно «угадать», переписав данные
+function eqNums(t) {
+  const x = String(t || '').replace(/\{,\}/g, '.').replace(/(\d),(\d)/g, '$1.$2'), out = [];
+  x.replace(/\\frac\{?(\d+(?:\.\d+)?)\}?\{?(\d+(?:\.\d+)?)\}?/g, (m, a, b) => { out.push(+a / +b); return ''; });
+  (x.replace(/\\frac\{?\d+(?:\.\d+)?\}?\{?\d+(?:\.\d+)?\}?/g, ' ').match(/\d+(?:\.\d+)?/g) || []).forEach((v) => out.push(+v));
+  return out;
+}
+function trivialAns(q) { if (!q || q.kind !== 'num' || !isFinite(q.ans)) return false; return eqNums(q.eq).some((v) => Math.abs(v - q.ans) < 1e-9); }
+function safeGen(fn) { if (fn.__safe) return fn; const g = (...a) => { let q; for (let i = 0; i < 40; i++) { q = fn(...a); if (!trivialAns(q)) return q; } return q; }; g.__safe = 1; return g; }
+for (const k in TVGEN) TVGEN[k] = TVGEN[k].map(safeGen);
+for (const k in SEMTW) SEMTW[k] = safeGen(SEMTW[k]);
+Object.keys(window).filter((n) => /^tvg[A-Z]/.test(n) && typeof window[n] === 'function').forEach((n) => { window[n] = safeGen(window[n]); });
 function krScreen() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
