@@ -255,6 +255,7 @@ h1 { font-size: 1.5rem; }
 .ck.num { background: var(--paper); font-size: 1.15rem; } .ck.eq { background: var(--pen); color: #fff; font-size: 1.2rem; } .ck.del { color: #c0533d; }
 .ck:active { transform: translateY(1px); }
 .chist { width: 100%; text-align: left; padding: 6px 10px; font-size: 0.9rem; }
+.diag { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; background: #fff4dd; border: 1.5px solid #e9b65c; border-radius: 14px; padding: 8px 10px; margin: 6px 0; color: #4a3410; } .diag p { margin: 0; }
 /* террариум */
 .zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .zc { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-height: 140px; justify-content: center; }
@@ -323,7 +324,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-162009';
+const APP_VERSION = '2026-12-20-162831';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1760,7 +1761,7 @@ function play(L, st) {
       const inp = document.getElementById('numin'); const go = () => {
         const v = parseNum(inp.value); if (!isFinite(v)) { document.getElementById('numerr').textContent = 'Введи число, например 3, -2 или 1/5.'; return; }
         inp.disabled = true; document.getElementById('numok').disabled = true; const ok = Math.abs(v - q.ans) <= (q.eps || (Math.abs(q.ans * 100 - Math.round(q.ans * 100)) < 1e-6 ? 1e-9 : 0.0051));
-        inp.classList.add(ok ? 'ok' : 'no'); resolve(q, ok, { my: '$' + inp.value.trim().replace(/[.,]/g, '{,}') + '$', right: '$' + q.ansTex + '$' });
+        inp.classList.add(ok ? 'ok' : 'no'); resolve(q, ok, { my: '$' + inp.value.trim().replace(/[.,]/g, '{,}') + '$', right: '$' + q.ansTex + '$', val: v });
       };
       document.getElementById('numok').onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
     }
@@ -1853,7 +1854,7 @@ function play(L, st) {
     if (!ok && q.H) det = `<div class="why"><p><b>Ты выбрала «${q.opts[info.i]}», а верно «${q.opts[q.a]}».</b> Две проверки на этом уравнении:</p><p><b>1. Однородное?</b> ${M(q.H)}</p><p><b>2. Бернулли?</b> ${M(q.B)}</p></div>`;
     else if (!ok && info.no) det = `<div class="why"><p><b>Ты выбрала «${M(info.my)}».</b> Почему нет: ${M(md(info.no))}</p><p><b>Почему «${M(info.right)}»:</b> ${M(md(q.why))}</p></div>`;
     else if (!ok && info.html) det = `<div class="why">${info.my ? `<p><b>Твой порядок:</b></p>${info.my}` : ''}<p><b>Верно:</b></p>${info.right}<p>${M(md(q.why))}</p></div>`;
-    else if (!ok) det = `<div class="why"><p><b>Твой ответ:</b> ${M(info.my)}</p><p><b>Верно:</b> ${M(info.right)}</p><p>${M(md(q.why))}</p>${info.extra || ''}</div>`;
+    else if (!ok) det = `<div class="why"><p><b>Твой ответ:</b> ${M(info.my)}</p>${info.val !== undefined ? diagHtml(q, info.val) : ''}<p><b>Верно:</b> ${M(info.right)}</p><p>${M(md(q.why))}</p>${info.extra || ''}</div>`;
     else det = `<div>${M(md(q.why))}</div>${info.extra || ''}`;
     persist();
     const fb = document.getElementById('fb');
@@ -4294,6 +4295,78 @@ function ladderRound(i, lvl) {
   if (lvl === 'p') return tvRound(s.t, 8);
   return shuffle([...Array.from({ length: 4 }, (_, j) => LZ[n][j % LZ[n].length]()), ...Array.from({ length: 2 }, () => pick(LS[n])())]);
 }
+
+
+// ---------- разбор неверного ответа: что, скорее всего, посчитали и почему так нельзя ----------
+const DG = (v, t) => [v, t];
+const MISS = {
+  evs: (a, b, c, w) => { const A = a / 10, B = b / 10, AB = c / 10; const L = [
+    DG(A + B, R`сложила $P(A) + P(B)$ и не вычла общую часть. В $P(A)$ и в $P(B)$ общая часть $AB$ посчитана дважды, поэтому по теореме сложения её вычитают один раз: $P(A + B) = P(A) + P(B) - P(AB)$.`),
+    DG(1 - (A + B), R`взяла $1 - (P(A) + P(B))$, забыв вычесть $P(AB)$ внутри скобки.`),
+    DG(A - B, R`вычла $P(A) - P(B)$. «$A$, но не $B$» — это часть $A$ без общей части с $B$: $P(A) - P(AB)$, а не разность вероятностей.`),
+    DG(A * (1 - B), R`посчитала $P(A)\cdot P(\overline B)$ — так можно только для **независимых** событий, а здесь дано $P(AB)$, и $P(AB) \ne P(A)P(B)$. Нужно $P(A) - P(AB)$.`),
+    DG(1 - A * B, R`посчитала через произведение $P(A)P(B)$, но события не обязательно независимы — дано $P(AB)$, им и пользуйся.`),
+    DG(A + B - AB, w === 'sum' ? null : R`нашла $P(A + B)$ — «хотя бы одно». А спрашивали другое: ${w === 'none' ? '«ни одного» — это $1 - P(A + B)$' : '«$A$, но не $B$» — это $P(A) - P(AB)$'}.`),
+    DG(AB, R`взяла $P(AB)$ — это «оба вместе», а спрашивали другое.`)]; return w === 'onlyA' ? [L[2], L[3], ...L.filter((_, i) => i !== 2 && i !== 3)] : L; },
+  two: (p1, p2, w) => { const q1 = 1 - p1, q2 = 1 - p2; return [
+    DG(p1 * p2, w === 'both' ? null : R`посчитала $p_1p_2$ — это «попали **оба**».`),
+    DG(p1 + p2, R`сложила $p_1 + p_2$. Складывать можно только **несовместные** события, а попасть могут оба сразу — сумма даже может получиться больше 1.`),
+    DG(q1 * q2, w === 'none' ? null : R`посчитала $q_1q_2$ — это «**никто** не попал».`),
+    DG(1 - q1 * q2, w === 'any' ? null : R`нашла «хотя бы один» ($1 - q_1q_2$), а спрашивали другое.`),
+    DG(p1 * q2, R`учла только вариант «первый попал, второй нет». «Ровно один» — это ещё и «первый нет, второй да»: $p_1q_2 + q_1p_2$.`),
+    DG(1 - p1 * p2, R`взяла $1 - p_1p_2$ — это «не оба попали» (может, никто), а не то, что спрашивали.`)]; },
+  bern: (n, p, k, w) => { const q = 1 - p; if (w !== 'k') return [DG(1 - p ** n, R`взяла $1 - p^n$. «Хотя бы одно попадание» = $1 - $ «ни одного», а «ни одного» — это $q^n$, не $p^n$.`), DG(q ** n, R`нашла $q^n$ — вероятность, что **ни одного** попадания. Ответ — $1 - q^n$.`), DG(p ** n, R`взяла $p^n$ — это «попали **все** $n$ раз».`)];
+    return [DG(p ** k * q ** (n - k), R`забыла множитель $C_n^k$ — число способов расставить $k$ успехов среди $n$ опытов. Ты посчитала вероятность **одной** конкретной расстановки.`),
+      DG(tvC(n, k) * q ** k * p ** (n - k), R`перепутала $p$ и $q$: в степени $k$ стоит вероятность **успеха** $p$, в степени $n - k$ — неудачи $q$.`),
+      DG(tvC(n, k) * p ** k, R`забыла множитель $q^{n - k}$ — остальные $n - k$ опытов должны быть неудачными.`), DG(p ** k, R`посчитала $p^k$ — забыла и $C_n^k$, и $q^{n - k}$.`)]; },
+  bin: (n, p, k, w) => { const q = 1 - p; return [DG(n * p, w === 'bM' ? null : R`посчитала $np$ — это матожидание $M[X]$.`), DG(n * p * q, w === 'bD' ? null : R`посчитала $npq$ — это дисперсия $D[X]$.`), DG(n * q, R`взяла $nq$: в $M = np$ стоит вероятность успеха $p$.`), DG(Math.sqrt(n * p * q), R`взяла корень $\sqrt{npq}$ — это $\sigma$, а не дисперсия. $D = npq$ без корня.`), DG(p ** k * q ** (n - k), R`забыла множитель $C_n^k$.`)]; },
+  urn: (a, b, n, k) => { const den = tvC(a + b, n); return [DG(tvC(a, k) / den, R`взяла только $C_{${a}}^{${k}}$ в числителе — забыла умножить на $C_{${b}}^{${n - k}}$: остальные ${n - k} предметов тоже нужно выбрать из другой группы.`), DG(tvC(a, k) * tvC(b, n - k) / tvC(a + b, k), R`в знаменателе взяла не те числа: все способы — это выбрать **все** $${n}$ предметов из $${a + b}$: $C_{${a + b}}^{${n}}$.`), DG((tvC(a, k) + tvC(b, n - k)) / den, R`сложила $C_{${a}}^{${k}} + C_{${b}}^{${n - k}}$. Нужны оба выбора одновременно («и») — значит, **умножать**.`), DG(tvC(n, k) * (a / (a + b)) ** k * (b / (a + b)) ** (n - k), R`решила по Бернулли, как будто с возвращением. Здесь берут сразу несколько штук **без возвращения** — схема урн через сочетания.`)]; },
+  noret: (a, b, w) => { const s = a + b; return [DG(w === 'ww' ? (a / s) ** 2 : w === 'wb' ? a * b / s / s : 2 * a * b / s / s, R`посчитала так, будто шар **возвращают**: второй раз взяла тот же знаменатель $${s}$. Без возвращения шаров становится $${s - 1}$, а если первый был белым — белых на один меньше.`), DG(a * b / (s * (s - 1)), w === 'diff' ? R`учла только порядок «белый, потом чёрный». «Разного цвета» — это ещё и «чёрный, потом белый», поэтому удваиваем.` : null)]; },
+  poli: (r, a, b, w) => { const neg = w.includes('n'), x = (neg ? 100 - a : a) / 100, y = (neg ? 100 - b : b) / 100, S = (r * x + y) / (r + 1); return [
+    DG((x + y) / 2, R`взяла среднее $\frac{${Fx(x)} + ${Fx(y)}}2$, как будто районы одинаковые. Но первый район больше в $${r}$ раз: гипотезы $\frac{${r}}{${r + 1}}$ и $\frac1{${r + 1}}$.`),
+    DG(r * x + y, R`забыла поделить на $${r + 1}$: вероятности гипотез — $\frac{${r}}{${r + 1}}$ и $\frac1{${r + 1}}$, в сумме 1.`),
+    DG(S, w[0] === 'H' ? R`нашла полную вероятность $P(${neg ? '\\overline A' : 'A'})$. Это знаменатель формулы Байеса, а спрашивали вероятность района **при условии**: одно слагаемое делим на эту сумму.` : null),
+    DG(w[1] === '1' ? r * x / (r + 1) : y / (r + 1), w[0] === 'H' ? R`посчитала только числитель Байеса $P(H)P(A/H)$ и не поделила на полную вероятность $P(A)$.` : null),
+    DG(neg ? (r * (1 - x) + (1 - y)) / (r + 1) : (r * (1 - x) + (1 - y)) / (r + 1), w[0] === 'H' ? null : R`посчитала для противоположного события: ${neg ? 'привитых' : 'непривитых'} вместо ${neg ? 'непривитых' : 'привитых'}.`)]; },
+  brak: (s1, s2, d1, d2, w) => { const S = (s1 * d1 + s2 * d2) / 1e4; return [DG((d1 + d2) / 200, R`взяла среднее брака $\frac{${d1}\% + ${d2}\%}2$. Машины делают разные доли деталей — нужна формула полной вероятности с весами $${Fx(s1 / 100)}$ и $${Fx(s2 / 100)}$.`), DG(S, w === 'A' ? null : R`нашла $P(A)$ — полную вероятность брака. Для Байеса нужно ещё поделить нужное слагаемое на неё.`), DG(w === 'H1' ? s1 * d1 / 1e4 : s2 * d2 / 1e4, w === 'A' ? null : R`посчитала только числитель Байеса и не поделила на $P(A) = ${Fx(S)}$.`), DG(w === 'H1' ? s1 / 100 : s2 / 100, w === 'A' ? null : R`взяла долю продукции машины — это вероятность **до** опыта (априорная). Брак сдвигает её: нужна формула Байеса.`)]; },
+  norm: (m, s, a, b) => { const A = a === '-inf' ? -Infinity : a, B = b === 'inf' ? Infinity : b, P = (z) => (z === Infinity ? 0.5 : z === -Infinity ? -0.5 : tvPhi(z)), s2 = s * s, out = [];
+    if (s2 !== s) out.push(DG(P((B - m) / s2) - P((A - m) / s2), R`поделила на $${s2}$ — это **дисперсия** $\sigma^2$. Делить нужно на $\sigma = \sqrt{${s2}} = ${s}$.`));
+    if (A === -Infinity) out.push(DG(P((B - m) / s), R`взяла только $\Phi_0$ и забыла $\frac12$: $P(X < b) = \frac12 + \Phi_0\left(\frac{b - m}\sigma\right)$.`));
+    if (B === Infinity) out.push(DG(-P((A - m) / s), R`забыла $\frac12$: $P(X > a) = \frac12 - \Phi_0\left(\frac{a - m}\sigma\right)$.`));
+    if (isFinite(A) && isFinite(B)) { out.push(DG(P((B - m) / s) + P((A - m) / s), R`сложила $\Phi_0$ вместо вычитания (или потеряла минус у отрицательного аргумента): $\Phi_0(-x) = -\Phi_0(x)$.`)); out.push(DG(P(B / s) - P(A / s), R`не вычла $m$: аргумент функции Лапласа — $\frac{x - m}\sigma$.`)); }
+    return out; },
+  rav: (a, b, x1, x2) => [DG((x2 - x1) / (b - a), R`взяла длину всего отрезка $[${Fx(x1)}; ${Fx(x2)}]$, не обрезав его по границам $(${a}; ${b})$: вне этого промежутка плотность равна 0.`)],
+  ravMD: (a, b, w) => [DG((b - a) / 12, R`забыла возвести в квадрат: $D = \frac{(b - a)^2}{12}$.`), DG((b - a) ** 2 / 12, w === 'D' ? null : R`посчитала дисперсию, а спрашивали матожидание $\frac{a + b}2$.`), DG((a + b) / 2, w === 'M' ? null : R`посчитала матожидание, а нужна дисперсия $\frac{(b - a)^2}{12}$.`), DG((b - a) / 2, R`взяла $\frac{b - a}2$ — это половина длины; матожидание $\frac{a + b}2$.`)],
+  cheb: (D, e, w) => [DG(w === 'ge' ? 1 - D / e / e : D / e / e, R`перепутала оценки: $P(|X - M| \ge \varepsilon) \le \frac D{\varepsilon^2}$, а $P(|X - M| < \varepsilon) \ge 1 - \frac D{\varepsilon^2}$.`), DG(w === 'ge' ? D / e : 1 - D / e, R`не возвела $\varepsilon$ в квадрат: в знаменателе $\varepsilon^2$.`)],
+  expo: (l, t, w) => { const x = l * t; const h = l * t / 60; return [DG(w === 'gt' ? 1 - Math.exp(-h) : Math.exp(-h), R`перепутала: $P(T > t) = e^{-\lambda t}$, а $P(T < t) = 1 - e^{-\lambda t}$.`), DG(w === 'gt' ? Math.exp(-x) : 1 - Math.exp(-x), R`не перевела минуты в часы: $\lambda$ дана в час, значит $t = \frac{${t}}{60}$ ч.`)]; },
+  mode: (n, p) => [DG(Math.round(n * p * 1e6) / 1e6, R`взяла просто $np$. Наивероятнейшее число — **целое** из промежутка $np - q \le k^* \le np + p$.`)],
+  geo: (p, k, w) => [DG((1 - p) / p, w === 'gM' ? R`взяла $\frac qp$ — это число неудач до успеха. Если $X$ — номер первого успешного опыта, $M = \frac1p$.` : null), DG(p ** (k - 1) * (1 - p), R`перепутала $p$ и $q$: сначала $k - 1$ **неудач** ($q^{k - 1}$), потом успех ($p$).`)],
+  needn: (s, d, g) => { const t = { 0.9: 1.645, 0.95: 1.96, 0.99: 2.58 }[g]; return t ? [DG(Math.floor((t * s / d) ** 2), R`округлила вниз. Объём выборки всегда округляют **вверх**, иначе точность не будет достигнута.`), DG(Math.ceil(t * s / d), R`нашла $\sqrt n$ и забыла возвести в квадрат: $n = \left(\frac{t\sigma}\delta\right)^2$.`)] : []; }
+};
+function chkArgs(chk) { const m = /^([a-zA-Z_]+)\(([\s\S]*)\)$/.exec(chk || ''); if (!m || !MISS[m[1]]) return null; try { return [m[1], JSON.parse('[' + m[2].replace(/'/g, '"') + ']')]; } catch (e) { return null; } }
+function eqNamed(t) {          // числа из условия с именами: «P(A) = 0,5» → [P(A), 0.5]
+  const x = String(t || '').replace(/\{,\}/g, '.'), out = []; let m; const re = /([A-Za-zА-Яа-я\\]+(?:\([^()$=]*\))?|[a-z]_?\d?)\s*=\s*(-?\d+(?:\.\d+)?)/g;
+  while ((m = re.exec(x))) out.push([m[1].replace(/\\/g, ''), +m[2]]);
+  if (!out.length) eqNums(t).forEach((v) => out.push(['число ' + Fx(v), v])); return out.slice(0, 6);
+}
+function diagnose(q, v) {
+  if (!q || q.kind !== 'num' || !isFinite(v)) return null;
+  const tol = Math.max(q.eps || 0.0011, 0.0011), near = (a, b) => isFinite(a) && Math.abs(a - b) <= tol, far = (x) => !near(x, q.ans);
+  const c = chkArgs(q.chk);
+  if (c) { const hits = MISS[c[0]](...c[1]).filter(([val, txt]) => txt && far(val) && near(v, val)); if (hits.length) return { t: hits[0][1], alt: hits.slice(1, 3).map((h) => h[1]) }; }
+  const ns = eqNamed(q.eq);
+  for (const [nm, x] of ns) if (near(v, x) && far(x)) return { t: R`переписала число из условия: $${nm} = ${Fx(x)}$. Его нужно использовать в формуле, а не брать как ответ.` };
+  if (near(v, 1 - q.ans) && Math.abs(q.ans - 0.5) > tol) return { t: R`нашла вероятность **противоположного** события: $1 - ${Fx(+q.ans.toFixed(4))} = ${Fx(+(1 - q.ans).toFixed(4))}$. Перечитай, что именно спрашивают: «хотя бы один», «ни одного», «не произойдёт».` };
+  if (Math.abs(q.ans) > 0.01 && (near(v, q.ans * 100) || near(v / 100, q.ans))) return { t: R`записала ответ в процентах. Вероятность вводи долей: $${Fx(+q.ans.toFixed(4))}$, а не $${Fx(+(q.ans * 100).toFixed(2))}$.` };
+  if (Math.abs(v - q.ans) <= 0.02 && Math.abs(v - q.ans) > tol) return { t: R`почти верно — разница $${Fx(+Math.abs(v - q.ans).toFixed(4))}$. Скорее всего, округлила промежуточное число слишком рано. Округляй только **ответ**, а в расчётах держи 4–5 знаков (помогает калькулятор сбоку).` };
+  if (q.tv && (v < 0 || v > 1) && q.ans >= 0 && q.ans <= 1) return { t: R`получилось ${v < 0 ? 'отрицательное число' : 'больше 1'} — вероятность так не может: всегда $0 \le P \le 1$. Где-то ошибка в формуле: проверь, что складываешь несовместные события и вычитаешь общую часть.` };
+  const ops = [];
+  for (let i = 0; i < ns.length; i++) { const [na, a] = ns[i]; ops.push([1 - a, R`1 - ${na}`]);
+    for (let j = 0; j < ns.length; j++) if (i !== j) { const [nb, b] = ns[j]; ops.push([a + b, `${na} + ${nb}`], [a * b, `${na}\\cdot ${nb}`], [a - b, `${na} - ${nb}`]); if (b) ops.push([a / b, `\\frac{${na}}{${nb}}`]); } }
+  for (const [val, f] of ops) if (far(val) && near(v, val)) return { t: R`посчитала $${f} = ${Fx(+val.toFixed(4))}$. В этой задаче так нельзя — сравни с формулой в решении по шагам.` };
+  return null;
+}
+const diagHtml = (q, v) => { const d = diagnose(q, v); return d ? `<div class="diag">${ICO.chameleon(40)}<div><p><b>Похоже, ты</b> ${M(md(d.t))}</p>${(d.alt || []).map((a) => `<p style="margin-top:6px"><b>Или ты</b> ${M(md(a))}</p>`).join('')}</div></div>` : ''; };
 
 function krScreen() {
   app.innerHTML = `
