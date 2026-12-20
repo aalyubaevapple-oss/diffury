@@ -14,6 +14,7 @@
   --margin: #e07a3f; --good: #2a9a56; --good-bg: #dcf2e0; --bad: #c4553a; --bad-bg: #fbe5db;
   --card: #fbfdf6; --line: #c2dbc4; --gold: #e3b23c; --lily: #ee9fbe; --pad: #4fae5f; --pad2: #3a8b4a; --belly: #d6f0c4;
   --shell: #8f6c37; --shell2: #c49a56; --skin: #94c977; --lizard: #6fbf5b; --newt: #e8763c; --tadpole: #3d5948; --toad: #a48651; --toadbelly: #eadcbd;
+  --cham: #3fb6a8; --cham2: #f2b84b; --iguana: #79b85a; --iguana2: #4e8a3a; --snake: #8fa83a; --snake2: #f2d06a; --croc: #5f8a4f; --croc2: #46703c;
   --f-display: 'Unbounded', 'Arial Black', system-ui, sans-serif;
   --f-body: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
   --f-hand: 'Caveat', 'Comic Sans MS', cursive;
@@ -22,12 +23,12 @@
   --paper: #0c1c16; --water: #12302a; --grid: rgba(120, 220, 170, .07); --ink: #e1f0e4; --muted: #92b2a0; --pen: #6fd28e; --pen-ink: #0c1c16;
   --margin: #f0a062; --good: #7fe0a4; --good-bg: #163a27; --bad: #ff8d6e; --bad-bg: #3c2118;
   --card: #13271e; --line: #2b4939; --gold: #f2d06a; --lily: #e58bb0; --pad: #3f9a52; --pad2: #2d7a3f; --belly: #b5dea0;
-  --shell: #a6834a; --shell2: #d2ad6c; --skin: #8cc06e; --lizard: #6fc75b; --newt: #f08a4e; --tadpole: #9cc4ac; --toad: #b9985f; --toadbelly: #eadcbd; color-scheme: dark } }
+  --shell: #a6834a; --shell2: #d2ad6c; --skin: #8cc06e; --lizard: #6fc75b; --newt: #f08a4e; --tadpole: #9cc4ac; --toad: #b9985f; --toadbelly: #eadcbd; --cham: #4fc8b9; --cham2: #f5c460; --iguana: #86c766; --iguana2: #5a9b45; --snake: #a6c04a; --snake2: #f2d06a; --croc: #6e9b5d; --croc2: #557f48; color-scheme: dark } }
 :root[data-theme="dark"] {
   --paper: #0c1c16; --water: #12302a; --grid: rgba(120, 220, 170, .07); --ink: #e1f0e4; --muted: #92b2a0; --pen: #6fd28e; --pen-ink: #0c1c16;
   --margin: #f0a062; --good: #7fe0a4; --good-bg: #163a27; --bad: #ff8d6e; --bad-bg: #3c2118;
   --card: #13271e; --line: #2b4939; --gold: #f2d06a; --lily: #e58bb0; --pad: #3f9a52; --pad2: #2d7a3f; --belly: #b5dea0;
-  --shell: #a6834a; --shell2: #d2ad6c; --skin: #8cc06e; --lizard: #6fc75b; --newt: #f08a4e; --tadpole: #9cc4ac; --toad: #b9985f; --toadbelly: #eadcbd; color-scheme: dark }
+  --shell: #a6834a; --shell2: #d2ad6c; --skin: #8cc06e; --lizard: #6fc75b; --newt: #f08a4e; --tadpole: #9cc4ac; --toad: #b9985f; --toadbelly: #eadcbd; --cham: #4fc8b9; --cham2: #f5c460; --iguana: #86c766; --iguana2: #5a9b45; --snake: #a6c04a; --snake2: #f2d06a; --croc: #6e9b5d; --croc2: #557f48; color-scheme: dark }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 body {
@@ -263,7 +264,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-085817';
+const APP_VERSION = '2026-12-20-090958';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1420,7 +1421,7 @@ function play(L) {
     const tl = q.ask === 'Какой это вид?' || q.vid ? 'как узнать вид уравнения' : M(TOPICS[q.topic].t);
     const h = L.exam ? '' : hintFor(q); const pc = solved / total * 100;
     return `<div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${pc}%"></i><span class="hop go2" style="left:${pc}%">${ICO.frog(26)}</span></div>${L.exam ? `<div class="timer2" id="tmx">${fmtT(examLeft)}</div>` : `<div class="combo">${combo >= 2 ? ICO.fly(16) + '×' + Math.min(combo, 3) : ''}</div>`}</div>
-      <div class="card"><span class="critter">${q.ask === 'Какой это вид?' || q.vid ? ICO.frog(44) : ANIMAL(q.topic)}</span><p class="tlabel">Тема: <b>${tl}</b></p><p class="ask">${M(md(q.ask))}${q.tries ? ' · повтор' : ''}</p>${q.eq ? `<div class="eq">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}${h ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(h))}</p>${q.ask !== 'Какой это вид?' && !q.vid && TOPICS[q.topic] ? theoryHtml(q.topic, false, 'Открыть тему «' + TOPICS[q.topic].t + '»') : ''}</details>` : ''}</div>`;
+      <div class="card"><span class="critter">${CRITTER(q)}</span><p class="tlabel">Тема: <b>${tl}</b></p><p class="ask">${M(md(q.ask))}${q.tries ? ' · повтор' : ''}</p>${q.eq ? `<div class="eq">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}${h ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(h))}</p>${q.ask !== 'Какой это вид?' && !q.vid && TOPICS[q.topic] ? theoryHtml(q.topic, false, 'Открыть тему «' + TOPICS[q.topic].t + '»') : ''}</details>` : ''}</div>`;
   }
   function show() {
     if (!queue.length) return finish();
@@ -1511,7 +1512,7 @@ function play(L) {
     const fresh0 = zooHave().filter((id) => !zoo0.includes(id)).map((id) => ZOO.find((z) => z.id === id));
     const badT = [...new Set(mistakes.map((m) => m.q.topic).filter((t) => t && TOPICS[t]))];
     app.innerHTML = `
-      <div class="res">${L.exam ? (pct >= 80 ? ICO.frog(90, 'var(--toad)', 'var(--toadbelly)', true) : pct >= 60 ? ICO.frog(84, 'var(--toad)', 'var(--toadbelly)') : ICO.turtleHide(84)) : st ? ICO.frogEat(110) : ICO.turtleHide(84)}
+      <div class="res">${L.exam ? (pct >= 80 ? ICO.frog(90, 'var(--toad)', 'var(--toadbelly)', true) : pct >= 60 ? ICO.frog(84, 'var(--toad)', 'var(--toadbelly)') : ICO.croc(110)) : st ? ICO.frogEat(110) : ICO.turtleHide(84)}
       <div class="hand">${L.exam ? (pct >= 80 ? 'Готова к защите!' : pct >= 60 ? 'Почти готова — повтори темы ниже' : 'Надо ещё потренироваться') : st === 3 ? 'Без единой ошибки!' : st ? (L.n ? 'Уровень пройден' : 'Раунд пройден') : 'Ещё разок — и получится'}</div>
       ${L.exam ? `<h1>${pct}%</h1><h2>${firstOk} из ${total} верно${examLeft <= 0 ? ' · время вышло' : ''} · лучший результат ${P.examBest}%</h2>` : `${starHtml(st)}<h2>${firstOk} из ${total} с первого раза · +${gained} очков</h2>`}
       ${fresh0.map((z) => `<div class="newzoo">${z.ico()}<b>Новый житель террариума: ${z.name}!</b><small>${z.how}</small></div>`).join('')}
@@ -1948,10 +1949,45 @@ const ICO = {
   lily: (w = 20, on = true) => { const c = on ? 'var(--lily)' : 'var(--line)', cc = on ? 'var(--gold)' : 'var(--line)';
     return svg(w, '0 0 24 24', [0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="12" cy="6.5" rx="3.2" ry="5.6" fill="${c}" transform="rotate(${a} 12 12)" opacity="${on ? 0.95 : 0.8}"/>`).join('') + `<circle cx="12" cy="12" r="3.2" fill="${cc}"/>`, on ? 'on' : 'off'); },
   pad: (w = 40) => svg(w, '0 0 40 40', '<path d="M20 20 L20 2 A18 18 0 1 1 9 5.6 Z" fill="var(--pad)"/><path d="M20 20 L31 7 M20 20 L36 22 M20 20 L26 36 M20 20 L7 30" stroke="var(--pad2)" stroke-width="1.4"/>'),
+
+  chameleon: (w = 64, c = 'var(--cham)', c2 = 'var(--cham2)') => svg(w, '0 0 92 62',
+    `<path d="M24 44 Q8 47 7 34 Q7 23 18 24 Q26 26 24 34 Q22 39 16 36" stroke="${c}" stroke-width="5.5" fill="none" stroke-linecap="round"/>` +
+    `<path d="M20 42 Q21 19 45 16 Q66 14 76 25 Q81 32 74 37 Q61 45 45 45 Q31 45 20 42 Z" fill="${c}"/>` +
+    `<path d="M30 30 Q40 24 50 30 M34 38 Q44 32 56 38 M54 22 Q60 20 64 24" stroke="${c2}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>` +
+    `<path d="M64 17 L75 9 L79 24 Z" fill="${c2}"/><path d="M78 33 Q86 35 89 31" stroke="#14241a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+    `<circle cx="71" cy="27" r="6.4" fill="${c2}"/><circle cx="71" cy="27" r="3.8" fill="#fff"/><circle cx="72.4" cy="27" r="2" fill="#14241a"/>` +
+    `<path d="M34 44 l-5 11 M50 45 l2 11 M64 41 l7 10" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/>`),
+  iguana: (w = 68, c = 'var(--iguana)', c2 = 'var(--iguana2)') => svg(w, '0 0 96 50',
+    `<path d="M4 38 Q2 46 12 44" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M10 36 Q30 27 50 29 Q66 29 78 24 Q87 21 91 28 Q88 35 78 35 Q63 39 50 39 Q30 39 10 39 Z" fill="${c}"/>` +
+    `<path d="M38 29 l3 -8 l3 8 l3 -8 l3 8 l3 -8 l3 8 l3 -8 l3 7 l3 -8 l3 6 l3 -7 l3 5" fill="${c2}"/>` +
+    `<path d="M80 35 Q83 45 73 43 Q74 38 80 35 Z" fill="var(--margin)"/><circle cx="85" cy="27" r="2.2" fill="#14241a"/><circle cx="85.6" cy="26.4" r=".7" fill="#fff"/>` +
+    `<path d="M30 38 l-5 9 M46 39 l1 9 M62 37 l-2 9 M72 34 l5 8" stroke="${c}" stroke-width="3.6" stroke-linecap="round"/>` +
+    `<path d="M20 35 h4 M28 33 h4 M56 33 h4" stroke="${c2}" stroke-width="2" stroke-linecap="round"/>`),
+  snake: (w = 64, c = 'var(--snake)', c2 = 'var(--snake2)') => svg(w, '0 0 96 56',
+    `<path d="M6 46 C 18 30, 32 58, 46 42 S 66 22, 76 22" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>` +
+    `<path d="M12 41 l3 3 M22 38 l3 4 M33 44 l3 -3 M43 44 l3 -4 M54 33 l3 -3 M64 26 l3 -2" stroke="${c2}" stroke-width="2.6" stroke-linecap="round"/>` +
+    `<ellipse cx="80" cy="20" rx="10" ry="7.4" fill="${c}"/><path d="M89 21 l6 -3 M89 21 l6 3 M89 21 h-3" stroke="#e05561" stroke-width="1.8" stroke-linecap="round"/>` +
+    `<circle cx="82" cy="17" r="2.4" fill="#f2d06a"/><path d="M82 15.4 v3.2" stroke="#14241a" stroke-width="1.2"/>`),
+  croc: (w = 72, c = 'var(--croc)', c2 = 'var(--croc2)') => svg(w, '0 0 100 50',
+    `<path d="M2 34 Q14 28 26 30" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"/>` +
+    `<path d="M22 28 Q40 22 60 25 L82 26 Q96 27 98 31 Q96 35 82 35 L60 36 Q40 40 22 36 Z" fill="${c}"/>` +
+    `<path d="M66 35 l2.5 3 l2.5 -3 l2.5 3 l2.5 -3 l2.5 3 l2.5 -3 l2.5 3 l2.5 -3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>` +
+    `<circle cx="32" cy="25" r="2.4" fill="${c2}"/><circle cx="40" cy="23.6" r="2.4" fill="${c2}"/><circle cx="48" cy="23.4" r="2.4" fill="${c2}"/><circle cx="56" cy="24" r="2.4" fill="${c2}"/>` +
+    `<ellipse cx="64" cy="22.6" rx="5" ry="4" fill="${c}"/><circle cx="65" cy="22" r="2.2" fill="#f2d06a"/><path d="M65 20.4 v3.2" stroke="#14241a" stroke-width="1.1"/><circle cx="94" cy="28.6" r="1" fill="#14241a"/>` +
+    `<path d="M30 36 l-4 9 M42 37 l1 9 M54 36 l-2 9 M62 35 l4 8" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`),
   book: (w = 28) => svg(w, '0 0 32 28', '<path d="M2 4 Q9 1 16 5 Q23 1 30 4 V25 Q23 22 16 26 Q9 22 2 25 Z" fill="var(--card)" stroke="var(--pen)" stroke-width="2"/><path d="M16 5 V26" stroke="var(--pen)" stroke-width="2"/>')
+};
+const CRITTER = (q) => {
+  if (q.kind === 'bug') return ICO.snake(58);
+  if (q.ask === 'Какой это вид?' || q.vid) return ICO.chameleon(56);
+  return ANIMAL(q.topic);
 };
 const ANIMAL = (tp) => {
   if (!tp) return ICO.frog(40);
+  if (['lag', 'ii_parts', 'dd_r'].includes(tp)) return ICO.snake(58);
+  if (tp === 'sysn') return ICO.croc(64);
+  if (['ber', 'hb', 'linx', 'rhom'].includes(tp)) return ICO.iguana(62);
   if (tp.startsWith('ii_')) return ICO.turtle(46);
   if (tp.startsWith('dd_')) return ICO.lizard(54);
   if (tp === 'pon') return ICO.tadpole(42);
@@ -1959,7 +1995,7 @@ const ANIMAL = (tp) => {
   if (tp === 'sys' || tp === 'sysn') return ICO.newt(54);
   return ICO.frog(40);
 };
-const BLOCK_ICON = { 'Первый порядок': () => ICO.frog(34), 'Понижение порядка': () => ICO.tadpole(36), 'Линейные с постоянными коэффициентами': () => ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), 'Системы': () => ICO.newt(44), 'Интенсив: интегралы': () => ICO.turtle(40), 'Интенсив: производные': () => ICO.lizard(44) };
+const BLOCK_ICON = { 'Первый порядок': () => ICO.iguana(52), 'Понижение порядка': () => ICO.tadpole(36), 'Линейные с постоянными коэффициентами': () => ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), 'Системы': () => ICO.croc(52), 'Интенсив: интегралы': () => ICO.turtle(40), 'Интенсив: производные': () => ICO.lizard(44) };
 // жители террариума
 const ZOO = [
   { id: 'tad', name: 'Головастик', how: 'первый верный ответ', ico: () => ICO.tadpole(48), ok: () => (P.correct || 0) >= 1 },
@@ -1971,7 +2007,10 @@ const ZOO = [
   { id: 'lizard', name: 'Ящерица', how: 'пройти все блоки интенсива по производным', ico: () => ICO.lizard(62), ok: () => ['D1', 'D2', 'D3'].every((k) => P.stars[k]) },
   { id: 'sal', name: 'Огненная саламандра', how: 'заниматься 3 дня подряд', ico: () => ICO.newt(60, '#2b2b2b', '#f2c230'), ok: () => streak() >= 3 },
   { id: 'axo', name: 'Аксолотль', how: 'поймать 15 мух в «Охоте на мух»', ico: () => ICO.axolotl(60), ok: () => (P.best || 0) >= 15 },
-  { id: 'cham', name: 'Хамелеон', how: 'пройти все 10 уровней по ДУ', ico: () => ICO.lizard(62, '#3fb6a8'), ok: () => LEVELS.every((l) => P.stars[l.n]) },
+  { id: 'cham', name: 'Хамелеон', how: 'пройти все 10 уровней по ДУ', ico: () => ICO.chameleon(80), ok: () => LEVELS.every((l) => P.stars[l.n]) },
+  { id: 'iguana', name: 'Игуана', how: 'три лилии на уровне «Бернулли или однородное»', ico: () => ICO.iguana(90), ok: () => (P.stars[8] || 0) >= 3 },
+  { id: 'snake', name: 'Полоз', how: 'пройти «Большую тренировку» — самое сложное', ico: () => ICO.snake(84), ok: () => (P.stars[10] || 0) > 0 },
+  { id: 'croc', name: 'Нильский крокодил', how: 'пробная защита на 100%', ico: () => ICO.croc(96), ok: () => (P.examBest || 0) >= 100 },
   { id: 'king', name: 'Царевна-лягушка', how: '200 верных ответов', ico: () => ICO.frog(48, 'var(--pad)', 'var(--belly)', true), ok: () => (P.correct || 0) >= 200 }
 ];
 const zooHave = () => ZOO.filter((z) => z.ok()).map((z) => z.id);
@@ -2069,8 +2108,8 @@ function home() {
     <div class="tiles">
       <button class="tile hot" id="exam">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробная защита</b><small>12 заданий · 20 минут · без подсказок · лучший ${P.examBest || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на мух</b><small>60 секунд узнавать вид · рекорд ${P.best}</small></button>
-      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.newt(56)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
-      <button class="tile" id="th">${ICO.tadpole(44)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
+      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
+      <button class="tile" id="th">${ICO.chameleon(56)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
       <button class="tile" id="zoo">${ICO.turtle(48)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
       <button class="tile" id="faq">${ICO.book(30)}<b>Мои вопросы</b><small>разборы по темам</small></button>
     </div>
@@ -2111,7 +2150,7 @@ const EXAM = { n: 'EX', name: 'Пробная защита', exam: 20, custom: e
 function examIntro() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${ICO.frog(70, 'var(--toad)', 'var(--toadbelly)')}<div class="bubble">Я — Жаба-мудрец. Проверю, готова ли ты к защите.</div></div>
+    <div class="hero">${ICO.frog(70, 'var(--toad)', 'var(--toadbelly)')}${ICO.croc(80)}<div class="bubble">Мы с крокодилом — экзаменаторы. Проверим, готова ли ты к защите.</div></div>
     <div><div class="hand">как на защите</div><h1>Пробная защита</h1></div>
     <div class="rule"><p><b>Правила</b></p><p>12 заданий из всех тем ДУ, обязательно есть система. 20 минут. Подсказок и шпаргалки нет, правильность не показывается до конца — как на настоящей защите.</p><p>В конце — процент, вердикт и список того, что повторить. 80% и выше — «готова к защите», и в террариуме появится Жаба-мудрец.</p></div>
     <button class="go" id="go">Начать — время пошло</button>`;
@@ -2122,7 +2161,7 @@ function examIntro() {
 function intro(L) {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${ICO.frog(64)}<div class="bubble">Прочитай правило уровня — и прыгаем!</div></div>
+    <div class="hero">${[null, ICO.chameleon(70), ICO.frog(64), ICO.tadpole(64), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.snake(76), ICO.newt(78), ICO.iguana(80), ICO.croc(86), ICO.snake(80)][L.n] || ICO.frog(64)}<div class="bubble">${L.n >= 9 ? 'Здесь самое сложное — змеи и крокодилы не дремлют. Соберись!' : L.n === 6 ? 'Метод Лагранжа — змеиная тропа: шаг за шагом, без спешки.' : 'Прочитай правило уровня — и прыгаем!'}</div></div>
     <div><div class="hand">уровень ${L.n}</div><h1>${M(L.name)}</h1></div>
     <div class="rule"><p><b>Правило уровня</b></p>${L.rule.map((r) => `<p>${M(r)}</p>`).join('')}</div>
     <button class="go" id="go">Начать</button>`;
