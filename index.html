@@ -305,7 +305,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-144031';
+const APP_VERSION = '2026-12-20-144759';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1097,6 +1097,13 @@ function hintFor(q) {
 
 // ---------- мои вопросы: разборы по темам ----------
 const FAQ = [
+  ['sys', String.raw`Нашла $\lambda$ — и снова считаю определитель, получается число. Куда его девать?`, [
+    String.raw`**Никуда — второй раз определитель не считают.** При правильном счёте $|A - \lambda E|$ для найденного $\lambda$ всегда равен $0$ (ради этого $\lambda$ и искали). Если вышло не $0$ — ошибка в арифметике.`,
+    String.raw`**Вместо этого** подставь $\lambda$ в матрицу $A - \lambda E$ и запиши первую строку как уравнение: $(a_{11} - \lambda)a + a_{12}b = 0$, где $a$, $b$ — числа вектора.`,
+    String.raw`**Пример** $\dot x = 3x - y$, $\dot y = 10x - 4y$, $\lambda^2 + \lambda - 2 = 0$, $\lambda_1 = 1$, $\lambda_2 = -2$.`,
+    String.raw`$\lambda_1 = 1$: $A - E = \begin{pmatrix}2 & -1\\ 10 & -5\end{pmatrix}$ ($-4 - 1 = -5$). Строка: $2a - b = 0$, $a = 1$, $b = 2$: $\vec h_1 = \begin{pmatrix}1\\ 2\end{pmatrix}$. Проверка второй строкой: $10 - 10 = 0$.`,
+    String.raw`$\lambda_2 = -2$: $A + 2E = \begin{pmatrix}5 & -1\\ 10 & -2\end{pmatrix}$. Строка: $5a - b = 0$, $a = 1$, $b = 5$: $\vec h_2 = \begin{pmatrix}1\\ 5\end{pmatrix}$. Проверка: $10 - 10 = 0$.`,
+    String.raw`**Ответ:** $x = C_1e^{t} + C_2e^{-2t}$, $y = 2C_1e^{t} + 5C_2e^{-2t}$ (верхние числа векторов — в $x$, нижние — в $y$).`]],
   ['sys', String.raw`«$\lambda$ двойной, вектор один. Как найти второй?» — что значит эта формулировка?`, [
     String.raw`**«$\lambda$ двойной»** — уравнение $|A - \lambda E| = 0$ дало один корень два раза, например $(\lambda - 2)^2 = 0$, $\lambda_1 = \lambda_2 = 2$.`,
     String.raw`**«Вектор один»** — из $(A - \lambda E)\vec h = 0$ получается только один собственный вектор $\vec h_1$ (все остальные ему пропорциональны).`,
@@ -1390,6 +1397,7 @@ function gSysQ(S) {
 
 // верно / неверно: [утверждение, верно?, почему, тема]
 const TF = [
+  [String.raw`После того как $\lambda$ найдены, определитель $|A - \lambda E|$ для каждого $\lambda$ надо посчитать ещё раз — это и есть вектор.`, false, String.raw`Для найденного $\lambda$ определитель всегда $0$. Вектор ищут из **строки** матрицы $A - \lambda E$: $(a_{11} - \lambda)a + a_{12}b = 0$.`, 'sys'],
   [String.raw`В полных дифференциалах проверяют $\frac{\partial P}{\partial x} = \frac{\partial Q}{\partial y}$.`, false, String.raw`Крест-накрест: $P$ (при $dx$) — по $y$, $Q$ (при $dy$) — по $x$: $\frac{\partial P}{\partial y} = \frac{\partial Q}{\partial x}$.`, 'full'],
   [String.raw`$\frac{\partial}{\partial y}(5x^2) = 0$.`, true, String.raw`При дифференцировании по $y$ буква $x$ — число, $5x^2$ — тоже число, его производная $0$.`, 'full'],
   [String.raw`$\frac{\partial}{\partial x}(x^2y^3) = 2xy^3$.`, true, String.raw`$y^3$ — число-множитель, остаётся; $(x^2)' = 2x$.`, 'full'],
