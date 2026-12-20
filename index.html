@@ -267,7 +267,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-093523';
+const APP_VERSION = '2026-12-20-094038';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -721,7 +721,7 @@ const TOPICS = {
     ex: R`$\dot x = x + 2y$, $\dot y = 4x + 3y + 3e^{2t}$: $C_1' = e^{-3t}$, $C_2' = -e^{3t}$ → частное решение $-\frac13e^{2t}\begin{pmatrix}2\\ 1\end{pmatrix}$.`,
     trap: R`При интегрировании $C_1'$ и $C_2'$ — писать постоянные $c_1$, $c_2$, иначе получится только частное решение.` }
 };
-const TORDER = ['integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'sys', 'sysn'];
+const TORDER = ['cram', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'cram', 'sys', 'sysn'];
 // все вопросы по темам
 function stat(tp) {
   const h = (P.topics && P.topics[tp]) || []; const n = h.length; const ok = h.filter(Boolean).length;
@@ -943,7 +943,7 @@ function cheatClose() { document.getElementById('sheet').classList.remove('open'
 const BLOCKS = [
   { n: 'Первый порядок', t: ['dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr'] },
   { n: 'Понижение порядка', t: ['pon'] },
-  { n: 'Линейные с постоянными коэффициентами', t: ['char', 'pod', 'pl', 'lag'] },
+  { n: 'Линейные с постоянными коэффициентами', t: ['char', 'pod', 'pl', 'lag', 'cram'] },
   { n: 'Системы', t: ['sys', 'sysn'] }
 ];
 const qKey = (q) => q.k || (q.ask + '|' + q.eq);
@@ -1005,6 +1005,10 @@ function hintFor(q) {
 
 // ---------- мои вопросы: разборы по темам ----------
 const FAQ = [
+  ['cram', String.raw`Метод Крамера — коротко`, [
+    String.raw`$\begin{vmatrix} a & b\\ c & d\end{vmatrix} = ad - bc$.`,
+    String.raw`$\Delta$ — из коэффициентов при неизвестных; $\Delta_1$ — первый столбец заменить на правые части; $\Delta_2$ — второй.`,
+    String.raw`$u = \frac{\Delta_1}\Delta$, $v = \frac{\Delta_2}\Delta$. В Лагранже: $C_1' = -\frac{y_2f}W$, $C_2' = \frac{y_1f}W$.`]],
   ['lag', String.raw`Полное решение $2y'' + 2y = \frac1{\cos x}$ методом Лагранжа`, [
     String.raw`Делим на 2: $y'' + y = \frac1{2\cos x}$, то есть $f(x) = \frac1{2\cos x}$. Ошибка в задании была как раз в этом: в третьей строке справа нужно $\frac1{2\cos x}$.`,
     String.raw`$k^2 + 1 = 0$, $k = \pm i$: $y_1 = \cos x$, $y_2 = \sin x$, $y_1' = -\sin x$, $y_2' = \cos x$.`,
@@ -1282,6 +1286,9 @@ function gSysQ(S) {
 
 // верно / неверно: [утверждение, верно?, почему, тема]
 const TF = [
+  [String.raw`$\begin{vmatrix} a & b\\ c & d\end{vmatrix} = ad - bc$.`, true, String.raw`Главная диагональ минус побочная.`, 'cram'],
+  [String.raw`Для второй неизвестной $v$ в определителе заменяют **первый** столбец на правые части.`, false, String.raw`Для $v$ — **второй** столбец ($\Delta_2$), для $u$ — первый ($\Delta_1$).`, 'cram'],
+  [String.raw`В методе Лагранжа главный определитель $\Delta$ — это определитель Вронского $W = y_1y_2' - y_2y_1'$.`, true, String.raw`Коэффициенты при $C_1'$, $C_2'$ — это $y_1, y_2$ и $y_1', y_2'$.`, 'cram'],
   [String.raw`Если $y_1 = 1$, то во втором уравнении системы Лагранжа слагаемое с $C_1'$ пропадает.`, true, String.raw`Второе уравнение содержит $y_1' = (1)' = 0$.`, 'lag'],
   [String.raw`Во втором уравнении системы Лагранжа справа стоит $0$.`, false, String.raw`Справа $f(x)$ — правая часть уравнения, делённая на коэффициент при $y''$. Ноль — только в первом уравнении.`, 'lag'],
   [String.raw`Если в правой части стоит $x^2$, то $r = 2$.`, false, String.raw`Это $m = 2$ (степень многочлена). $r$ — сколько раз $\chi$ совпало с корнем, от степени $x$ не зависит.`, 'pod'],
@@ -1386,6 +1393,53 @@ function gMultiPL() {
   return { kind: 'multi', ask: 'Отметь **все** уравнения, которые решаются методом подбора', items: it.map((x) => ({ t: x[2], ok: x[1] === 'pod', why: x[3] })), why: 'Подбор — когда справа многочлен, $e^{\\alpha x}$, $\\sin$, $\\cos$ или их произведения.', topic: 'pl', k: 'g|' + Math.random() };
 }
 
+
+TOPICS.cram = { t: 'Метод Крамера',
+  s: [String.raw`**Зачем нужен.** Решать систему из двух линейных уравнений с двумя неизвестными. В ДУ он нужен в **методе Лагранжа** (найти $C_1'$, $C_2'$) и в **вариации постоянных для систем**.`,
+      String.raw`**Система:** $\begin{cases} a_1u + b_1v = c_1,\\ a_2u + b_2v = c_2.\end{cases}$ Неизвестные — $u$ и $v$; $a$, $b$ — коэффициенты при них; $c$ — правые части.`,
+      String.raw`**Определитель $2\times2$:** $\begin{vmatrix} a & b\\ c & d\end{vmatrix} = ad - bc$ — произведение по **главной** диагонали (слева сверху — направо вниз) минус произведение по **побочной**.`,
+      String.raw`**Шаг 1. Главный определитель** $\Delta$ — из коэффициентов при неизвестных, как они стоят в системе: $\Delta = \begin{vmatrix} a_1 & b_1\\ a_2 & b_2\end{vmatrix} = a_1b_2 - b_1a_2$. Если $\Delta = 0$, Крамер не работает.`,
+      String.raw`**Шаг 2. $\Delta_1$ (для первой неизвестной $u$)** — в $\Delta$ заменяем **первый** столбец на правые части: $\Delta_1 = \begin{vmatrix} c_1 & b_1\\ c_2 & b_2\end{vmatrix} = c_1b_2 - b_1c_2$.`,
+      String.raw`**Шаг 3. $\Delta_2$ (для второй неизвестной $v$)** — заменяем **второй** столбец на правые части: $\Delta_2 = \begin{vmatrix} a_1 & c_1\\ a_2 & c_2\end{vmatrix} = a_1c_2 - c_1a_2$.`,
+      String.raw`**Шаг 4. Ответ:** $u = \frac{\Delta_1}{\Delta}$, $v = \frac{\Delta_2}{\Delta}$. Проверка — подставить в оба уравнения.`,
+      String.raw`**Числовой пример.** $\begin{cases} 2u + 3v = 8,\\ u - v = -1.\end{cases}$ $\Delta = \begin{vmatrix} 2 & 3\\ 1 & -1\end{vmatrix} = 2\cdot(-1) - 3\cdot1 = -5$. $\Delta_1 = \begin{vmatrix} 8 & 3\\ -1 & -1\end{vmatrix} = 8\cdot(-1) - 3\cdot(-1) = -5$, $u = \frac{-5}{-5} = 1$. $\Delta_2 = \begin{vmatrix} 2 & 8\\ 1 & -1\end{vmatrix} = 2\cdot(-1) - 8\cdot1 = -10$, $v = \frac{-10}{-5} = 2$. Проверка: $2 + 6 = 8$, $1 - 2 = -1$.`,
+      String.raw`**В методе Лагранжа** неизвестные — $C_1'$ и $C_2'$, система $C_1'y_1 + C_2'y_2 = 0$, $C_1'y_1' + C_2'y_2' = f(x)$. Значит: $\Delta = \begin{vmatrix} y_1 & y_2\\ y_1' & y_2'\end{vmatrix} = y_1y_2' - y_2y_1'$ (это определитель Вронского $W$), $\Delta_1 = \begin{vmatrix} 0 & y_2\\ f & y_2'\end{vmatrix} = -y_2f$, $\Delta_2 = \begin{vmatrix} y_1 & 0\\ y_1' & f\end{vmatrix} = y_1f$.`,
+      String.raw`**Готовые формулы для Лагранжа:** $C_1' = -\frac{y_2f}{W}$, $C_2' = \frac{y_1f}{W}$. Пример $y'' + y = \frac1{\sin x}$: $y_1 = \cos x$, $y_2 = \sin x$, $W = \cos^2x + \sin^2x = 1$, $C_1' = -\sin x\cdot\frac1{\sin x} = -1$, $C_2' = \cos x\cdot\frac1{\sin x} = \ctg x$.`,
+      String.raw`**В системах (вариация):** неизвестные $C_1'$, $C_2'$; первый столбец — координаты $\vec h_1e^{\lambda_1t}$, второй — $\vec h_2e^{\lambda_2t}$, правые части — строки $F$. Дальше всё так же.`],
+  ex: String.raw`$\begin{cases} 3u - v = 7,\\ u + 2v = 0.\end{cases}$ $\Delta = 3\cdot2 - (-1)\cdot1 = 7$; $\Delta_1 = 7\cdot2 - (-1)\cdot0 = 14$, $u = 2$; $\Delta_2 = 3\cdot0 - 7\cdot1 = -7$, $v = -1$.`,
+  trap: String.raw`Частые ошибки: заменить не тот столбец (для $v$ меняют **второй**); перепутать порядок $ad - bc$ (сначала главная диагональ); забыть знак при отрицательных числах — ставь скобки: $3\cdot(-1)$.` };
+HINT.cram = String.raw`$\Delta$ — из коэффициентов при неизвестных; $\Delta_1$ — первый столбец заменить на правые части, $\Delta_2$ — второй. $\begin{vmatrix} a & b\\ c & d\end{vmatrix} = ad - bc$. $u = \frac{\Delta_1}\Delta$, $v = \frac{\Delta_2}\Delta$.`;
+ALGO.cram = ['Метод Крамера', [String.raw`$\begin{vmatrix} a & b\\ c & d\end{vmatrix} = ad - bc$ (главная диагональ минус побочная).`, String.raw`$\Delta$ — коэффициенты при неизвестных.`, String.raw`$\Delta_1$ — **первый** столбец заменить на правые части; $\Delta_2$ — **второй**.`, String.raw`$u = \frac{\Delta_1}\Delta$, $v = \frac{\Delta_2}\Delta$; при $\Delta = 0$ не работает.`, String.raw`Лагранж: $W = y_1y_2' - y_2y_1'$, $C_1' = -\frac{y_2f}W$, $C_2' = \frac{y_1f}W$.`]];
+function cramCase() {
+  for (;;) { const u = ri(-4, 4), v = ri(-4, 4), a1 = pick([1, 2, 3, -1, -2, 4]), b1 = pick([1, -1, 2, 3, -3]), a2 = pick([1, -1, 2, -2, 3]), b2 = pick([1, 2, -1, 3, -2, 4]);
+    const D = a1 * b2 - b1 * a2; if (!D) continue; return { u, v, a1, b1, a2, b2, c1: a1 * u + b1 * v, c2: a2 * u + b2 * v, D }; }
+}
+const sysUV = (C) => String.raw`\begin{cases} ` + ex([tm(C.a1, 1, 'u', ''), tm(C.b1, 1, 'v', '')]).tex + ' = ' + C.c1 + String.raw`,\\ ` + ex([tm(C.a2, 1, 'u', ''), tm(C.b2, 1, 'v', '')]).tex + ' = ' + C.c2 + String.raw`.\end{cases}`;
+const det = (a, b, c, d) => String.raw`\begin{vmatrix} ` + a + ' & ' + b + String.raw`\\ ` + c + ' & ' + d + String.raw`\end{vmatrix}`;
+const pr = (x) => x < 0 ? '(' + x + ')' : String(x);
+function cramExtra(C) {
+  const D1 = C.c1 * C.b2 - C.b1 * C.c2, D2 = C.a1 * C.c2 - C.c1 * C.a2;
+  return [['Главный определитель', String.raw`\Delta = ` + det(C.a1, C.b1, C.a2, C.b2) + ' = ' + pr(C.a1) + String.raw`\cdot ` + pr(C.b2) + ' - ' + pr(C.b1) + String.raw`\cdot ` + pr(C.a2) + ' = ' + C.D],
+    [String.raw`$\Delta_1$ (первый столбец — правые части)`, String.raw`\Delta_1 = ` + det(C.c1, C.b1, C.c2, C.b2) + ' = ' + D1],
+    [String.raw`$\Delta_2$ (второй столбец — правые части)`, String.raw`\Delta_2 = ` + det(C.a1, C.c1, C.a2, C.c2) + ' = ' + D2],
+    ['Ответ', String.raw`u = \frac{\Delta_1}{\Delta} = ` + C.u + String.raw`,\; v = \frac{\Delta_2}{\Delta} = ` + C.v]];
+}
+function gCram() {
+  const C = cramCase(); const D1 = C.c1 * C.b2 - C.b1 * C.c2, D2 = C.a1 * C.c2 - C.c1 * C.a2;
+  const w = pick(['D', 'D1', 'D2', 'u', 'v', 'u', 'v']);
+  const ask = { D: 'Найди главный определитель $\\Delta$ (введи число).', D1: 'Найди $\\Delta_1$ (введи число).', D2: 'Найди $\\Delta_2$ (введи число).', u: 'Реши систему методом Крамера. Найди $u$.', v: 'Реши систему методом Крамера. Найди $v$.' }[w];
+  const ans = { D: C.D, D1, D2, u: C.u, v: C.v }[w];
+  const q = numQ(ask, sysUV(C), ans, String(ans), String.raw`$\Delta = ${C.D}$, $\Delta_1 = ${D1}$, $\Delta_2 = ${D2}$, поэтому $u = \frac{${D1}}{${C.D}} = ${C.u}$, $v = \frac{${D2}}{${C.D}} = ${C.v}$. Подробно — в окне «Дорешай до конца».`, 'cram');
+  q.extra = cramExtra(C); return q;
+}
+function gCramCol() {
+  const C = cramCase(); const which = pick([1, 2]);
+  const right = which === 1 ? det(C.c1, C.b1, C.c2, C.b2) : det(C.a1, C.c1, C.a2, C.c2);
+  const wr = [which === 1 ? det(C.a1, C.c1, C.a2, C.c2) : det(C.c1, C.b1, C.c2, C.b2), det(C.a1, C.b1, C.a2, C.b2), det(C.c1, C.c2, C.b1, C.b2)];
+  const q = choiceQ(which === 1 ? 'Какой определитель нужен для $u$ ($\\Delta_1$)?' : 'Какой определитель нужен для $v$ ($\\Delta_2$)?', sysUV(C), right, uniq(right, wr), which === 1 ? 'Для первой неизвестной заменяем **первый** столбец на правые части.' : 'Для второй неизвестной заменяем **второй** столбец на правые части.', 'cram');
+  q.extra = cramExtra(C); return q;
+}
+
 // ---------- подбор вопросов без повторов ----------
 function seenOf(k) { return (P.seen && P.seen[k]) || 0; }
 function markSeen(k) { P.seen = P.seen || {}; P.qn = (P.qn || 0) + 1; P.seen[k] = P.qn; save(); }
@@ -1403,7 +1457,7 @@ const F = {
   gen: (fn, n) => Array.from({ length: n }, () => fn())
 };
 const inT = (...ts) => (x) => ts.includes(x[x.length - 1]);
-const GENS = { char: [gChar, gChar, gCharNum, gCharAB, gCauchy, gMatchChar], pod: [gPod, gPod, gPodMul, gPodMul, gPodR, gPodA], sys: [gSys, gSys, gSys], hb: [gMultiHB], pl: [gMultiPL], pon: [gMatchPon] };
+const GENS = { cram: [gCram, gCram, gCramCol], char: [gChar, gChar, gCharNum, gCharAB, gCauchy, gMatchChar], pod: [gPod, gPod, gPodMul, gPodMul, gPodR, gPodA], sys: [gSys, gSys, gSys], hb: [gMultiHB], pl: [gMultiPL], pon: [gMatchPon] };
 function makeRound(L) {
   if (L.custom) return L.custom();
   const g = (fn, n = 1) => F.gen(fn, n);
@@ -1414,7 +1468,7 @@ function makeRound(L) {
     case 3: q = [...fresh(F.bank(3), 4), ...fresh(F.ti((t) => ['dn', 'noy', 'nox', 'lodu'].includes(t[1])), 1), ...g(gMatchPon), ...fresh(F.ord(inT('pon')), 1), ...fresh(F.bug(inT('pon')).concat(F.tf(inT('pon'))), 1)]; break;
     case 4: q = [...fresh(F.bank(4), 2), ...g(gChar, 2), ...g(() => pick([gCharNum, gCharAB])()), ...g(gCauchy), ...g(gMatchChar), ...fresh(F.tf(inT('char')).concat(F.bug(inT('char'))), 1)]; break;
     case 5: q = [...fresh(F.bank(5), 3), ...g(gPod, 2), ...g(gPodMul, 2), ...g(gPodA), ...fresh(F.tf(inT('pod')).concat(F.bug(inT('pod'))), 1)]; break;
-    case 6: q = [...fresh(F.bank(6), 4), ...g(gMultiPL), ...fresh(F.ord(inT('lag')), 1), ...fresh(F.bug(inT('lag')).concat(F.tf(inT('lag'))), 1)]; break;
+    case 6: q = [...fresh(F.bank(6), 3), ...g(() => pick([gCram, gCramCol])()), ...g(gMultiPL), ...fresh(F.ord(inT('lag')), 1), ...fresh(F.bug(inT('lag')).concat(F.tf(inT('lag'))), 1)]; break;
     case 7: q = [...fresh(F.bank(7), 3), ...g(gSys, 3), ...fresh(F.ord(inT('sys', 'sysn')), 1), ...fresh(F.bug(inT('sys')).concat(F.tf(inT('sys'))), 1)]; break;
     case 8: q = [...fresh(F.hb(), 7), ...g(gMultiHB)]; break;
     case 9: q = [...fresh(F.ti(() => true), 2), ...fresh(F.hb(), 1), ...fresh([2, 3, 4, 5, 6, 7].flatMap((k) => F.bank(k)), 3), ...g(() => pick([gChar, gPod, gSys, gPodA, gCauchy])(), 2), ...g(() => gMatchTypes(pick([1, 2]))), ...fresh(F.ord(), 1), ...fresh(F.bug(), 1), ...fresh(F.tf(), 1)]; break;
