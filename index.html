@@ -342,7 +342,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-190719';
+const APP_VERSION = '2026-12-20-191128';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4446,7 +4446,7 @@ TOPICS.tv_bayes.s.push(
 // ---------- задачи как в билетах зачёта (билеты 2 и 5) ----------
 const tsg = (x) => (x < 0 ? '+ ' + Fx(-x) : '- ' + Fx(x));          // (x − a): x − 2, x + 3
 const TB = {
-  dsvM: () => { let xs, ps; do { xs = [ri(-4, -1), ri(1, 3), ri(4, 6)]; ps = [pick([0.1, 0.2, 0.3, 0.4, 0.5]), pick([0.1, 0.2, 0.3, 0.4])]; } while (ps[0] + ps[1] >= 0.95); const p3 = r2(1 - ps[0] - ps[1]), M = r2(xs[0] * ps[0] + xs[1] * ps[1] + xs[2] * p3);
+  dsvM: () => { let xs, ps; do { xs = pick([() => [ri(-5, -1), ri(0, 3), ri(4, 9)], () => [ri(1, 3), ri(4, 7), ri(8, 12)], () => [ri(-6, -3), ri(-2, 1), ri(2, 6)], () => [0, ri(1, 3), ri(4, 6)]])(); ps = [pick([0.1, 0.2, 0.3, 0.4, 0.5]), pick([0.1, 0.2, 0.3, 0.4])]; } while (ps[0] + ps[1] >= 0.95); const p3 = r2(1 - ps[0] - ps[1]), M = r2(xs[0] * ps[0] + xs[1] * ps[1] + xs[2] * p3);
     return semN('tv_dsv', R`Дискретная случайная величина задана таблицей:${rowT(xs, [Fx(ps[0]), Fx(ps[1]), '?'])}Найди её математическое ожидание.`, M, Fx(M), [
       ['Сначала пропущенная вероятность: сумма ряда равна 1', R`p_3 = 1 - ${Fx(ps[0])} - ${Fx(ps[1])} = ${Fx(p3)}`], ['Матожидание', R`M = ${xs[0]}\cdot${Fx(ps[0])} + ${xs[1]}\cdot${Fx(ps[1])} + ${xs[2]}\cdot${Fx(p3)} = ${Fx(M)}`]]); },
   dsvFull: () => { const k = pick([[0.1, 0.2, 0.3, 0.4, 0.5], [0.2, 0.4, 0.7, 0.8, 1], [1, 2, 3, 4, 5], [0.1, 0.3, 0.5, 0.7, 0.9]]), xs = k; let ps; do { ps = Array.from({ length: 5 }, () => pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3])); } while (Math.abs(ps.reduce((a, b) => a + b, 0) - 1) > 1e-9);
@@ -4648,7 +4648,7 @@ function krScreen() {
     <div class="top"><button class="back" id="bk">← Назад</button></div>
     <div class="hero">${ICO.book(50)}${ICO.turtle(66)}<div class="bubble">Настоящие варианты по шагам. Прочитала — сразу потренируй такую же задачу с другими числами.</div></div>
     <div><div class="hand">теория вероятностей</div><h1>Разбор контрольных</h1></div>
-    ${TV_VARS.map((v, vi) => `<section class="blk"><h2>${v.n}</h2>${v.t.map((t, ti) => `<details class="th"><summary>${ti + 1}. ${t[0]}</summary><p class="zq">${M(md(t[1]))}</p>${zSteps(t[2])}<button class="ghost" data-tv="${vi},${ti}" style="width:100%;margin-top:10px">Потренировать такую задачу</button></details>`).join('')}</section>`).join('')}
+    ${TV_VARS.map((v, vi) => `<section class="blk"><h2>${v.n}</h2>${v.t.map((t, ti) => `<details class="th"><summary>${ti + 1}. ${M(t[0])}</summary><div class="zq">${M(md(t[1]))}</div>${zSteps(t[2])}<button class="ghost" data-tv="${vi},${ti}" style="width:100%;margin-top:10px">Потренировать такую задачу</button></details>`).join('')}</section>`).join('')}
     <section class="blk"><h2>Описки в конспекте</h2><p class="bsum">Эти места в лекциях и на семинарах записаны с ошибкой. Не учи их так.</p>${TV_SLIPS.map((s) => `<div class="el"><p style="margin:0">${M(s[0])}</p><p style="margin:6px 0 0"><b>Как правильно.</b> ${M(s[1])}</p></div>`).join('')}</section>`;
   window.scrollTo(0, 0); document.getElementById('bk').onclick = home;
   app.querySelectorAll('[data-tv]').forEach((b) => b.onclick = () => { const [v, t] = b.dataset.tv.split(',').map(Number), T = TV_VARS[v].t[t]; play({ n: 0, name: T[0], custom: () => Array.from({ length: 4 }, () => T[3]()), back: krScreen }); });
