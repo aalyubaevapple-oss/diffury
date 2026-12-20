@@ -168,6 +168,7 @@ math { font-size: 1.12em; }
 .shh { display: flex; justify-content: space-between; align-items: center; font-family: var(--f-display); }
 .alg { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
 .alg summary { cursor: pointer; font-weight: 600; }
+.alg ul.plain { list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; font-size: 0.92rem; }
 .alg ol { margin: 8px 0 2px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 0.92rem; }
 .alg .chip { color: var(--pen); border-color: var(--pen); font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
@@ -262,7 +263,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-084225';
+const APP_VERSION = '2026-12-20-085120';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -572,6 +573,19 @@ const ROOT_TABLE = String.raw`<table class="zt"><tr><th>Корни характ�
 const MUL_TABLE = String.raw`<table class="zt"><tr><th>Слагаемое справа</th><th>$\chi$</th></tr><tr><td>число, многочлен ($5$, $3x + 1$, $x^2$)</td><td>$0$</td></tr><tr><td>$e^{ax}$, $P(x)e^{ax}$</td><td>$a$</td></tr><tr><td>$\sin\beta x$, $\cos\beta x$</td><td>$\beta i$</td></tr><tr><td>$e^{ax}\sin\beta x$, $e^{ax}\cos\beta x$</td><td>$a + \beta i$</td></tr></table>`;
 const ROOTS_TABLE = String.raw`<table class="zt"><tr><th>Вид корней</th><th>Общее решение однородного ДУ</th></tr><tr><td>Два различных действительных корня ($k_1 \ne k_2$)</td><td>$y = C_1e^{k_1x} + C_2e^{k_2x}$</td></tr><tr><td>Один корень кратности 2 ($k_1 = k_2 = k$)</td><td>$y = (C_1 + C_2x)e^{kx}$</td></tr><tr><td>Комплексно-сопряжённые корни ($k_{1,2} = \alpha \pm i\beta$)</td><td>$y = e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$</td></tr></table>`;
 const R_TABLE = String.raw`<table class="zt"><tr><th>Сравни $\chi$ с корнями</th><th>$r$</th><th>Проект $y_{\text{ч}}$</th></tr><tr><td>$\chi$ нет среди корней</td><td>$0$</td><td>без $x$</td></tr><tr><td>$\chi$ — простой корень</td><td>$1$</td><td>$\times\,x$</td></tr><tr><td>$\chi$ — двойной корень</td><td>$2$</td><td>$\times\,x^2$</td></tr><tr><td>корни $\alpha \pm i\beta$, а $\chi = \alpha + i\beta$ (те же $\alpha$ и $\beta$)</td><td>$1$</td><td>$\times\,x$</td></tr></table>`;
+const ABM_TABLE = String.raw`<table class="zt"><tr><th>Правая часть</th><th>$\alpha$</th><th>$\beta$</th><th>$m$</th><th>$\chi = \alpha + i\beta$</th></tr><tr><td>$4e^{4x}$</td><td>$4$</td><td>$0$</td><td>$0$</td><td>$4$</td></tr><tr><td>$3x + 1$</td><td>$0$</td><td>$0$</td><td>$1$</td><td>$0$</td></tr><tr><td>$x^2e^{-x}$</td><td>$-1$</td><td>$0$</td><td>$2$</td><td>$-1$</td></tr><tr><td>$5\sin 2x$</td><td>$0$</td><td>$2$</td><td>$0$</td><td>$2i$</td></tr><tr><td>$e^x\cos 3x$</td><td>$1$</td><td>$3$</td><td>$0$</td><td>$1 + 3i$</td></tr><tr><td>$x\cos x$</td><td>$0$</td><td>$1$</td><td>$1$</td><td>$i$</td></tr></table>`;
+const D_VIETA = String.raw`$ak^2 + bk + c = 0$: $D = b^2 - 4ac$, $k_{1,2} = \frac{-b \pm \sqrt D}{2a}$. **Виет:** $k_1 + k_2 = -\frac ba$, $k_1k_2 = \frac ca$; для $k^2 + pk + q = 0$: $k_1 + k_2 = -p$, $k_1k_2 = q$ — так корни часто угадываются сразу ($k^2 - 5k + 6 = 0$: сумма $5$, произведение $6$ → $2$ и $3$).`;
+const YCH_STEPS = [
+  String.raw`**Шаг 1. Общее решение однородного.** Характеристическое уравнение, корни $k$, $y_{\text{о.о.}}$. Корни выпиши списком (двойной — два раза).`,
+  String.raw`**Шаг 2. Разложи правую часть по общей формуле** $f(x) = e^{\alpha x}\big(P(x)\cos\beta x + Q(x)\sin\beta x\big)$ и выпиши три числа. $\alpha$ — число в показателе $e$ (нет $e$ — $\alpha = 0$). $\beta$ — число при $x$ под $\sin$ или $\cos$ (нет $\sin$ и $\cos$ — $\beta = 0$). $m$ — степень многочлена перед ними (просто число, например $4$, — это многочлен степени $0$).`,
+  'ABM',
+  String.raw`**Важно:** число **перед** функцией (четвёрка в $4e^{4x}$) — это не $\alpha$ и не $\beta$, а многочлен $P(x) = 4$ степени $0$. Оно понадобится только в шаге 6, когда будем находить $A$.`,
+  String.raw`**Шаг 3. Составь $\chi = \alpha + i\beta$ и сравни с корнями.** $r$ — сколько раз $\chi$ встречается в списке корней: $0$, $1$ или $2$. Комплексные корни $a \pm bi$ совпадают с $\chi$, только если **и** $\alpha = a$, **и** $\beta = b$.`,
+  String.raw`**Шаг 4. Проект:** $y_{\text{ч}} = x^re^{\alpha x}\big(A_m(x)\cos\beta x + B_m(x)\sin\beta x\big)$, где $A_m$, $B_m$ — многочлены степени $m$ с буквами ($m = 0$: $A$; $m = 1$: $Ax + B$; $m = 2$: $Ax^2 + Bx + C$). **Если $\beta = 0$** — косинус и синус пропадают ($\cos 0 = 1$, $\sin 0 = 0$): $y_{\text{ч}} = x^re^{\alpha x}A_m(x)$.`,
+  String.raw`**Шаг 5. Производные проекта.** Для $y_{\text{ч}} = q(x)e^{\alpha x}$: $y' = (q' + \alpha q)e^{\alpha x}$, $y'' = (q'' + 2\alpha q' + \alpha^2q)e^{\alpha x}$. Для синуса и косинуса — по таблице производных.`,
+  String.raw`**Шаг 6. Подставь в исходное уравнение**, сократи на $e^{\alpha x}$ и приравняй коэффициенты при одинаковых степенях $x$ (и отдельно при $\cos$ и при $\sin$). Получится система для $A$, $B$, …`,
+  String.raw`**Шаг 7. Ответ:** $y = y_{\text{о.о.}} + y_{\text{ч}}$.`
+];
 const TOPICS = {
   sep: { t: 'Разделяющиеся переменные',
     s: [R`Уравнение можно «рассортировать»: всё, где есть $y$, — в одну сторону вместе с $dy$, всё, где есть $x$, — в другую вместе с $dx$. Как разложить вещи по двум ящикам. Потом просто интегрируем каждую сторону.`,
@@ -646,7 +660,7 @@ const TOPICS = {
     ex: R`$(1 + x^2)y'' = 2xy'$ — нет $y$: $(1 + x^2)p' = 2xp$ → $p = C_1(1 + x^2)$ → $y = C_1\left(x + \frac{x^3}3\right) + C_2$.`,
     trap: R`$y'' + 9y = 0$ — тут нет $x$, но уравнение линейное с числами. Это характеристическое уравнение, а не понижение.` },
   char: { t: 'Характеристическое уравнение',
-    s: [R`**Где в лекциях:** лекция 8 «ЛОДУ с постоянными коэффициентами». Это тема про **линейные однородные** уравнения, у которых при $y''$, $y'$, $y$ стоят **числа**, а справа $0$: например $y'' - 5y' + 6y = 0$.`,
+    s: [D_VIETA, R`**Где в лекциях:** лекция 8 «ЛОДУ с постоянными коэффициентами». Это тема про **линейные однородные** уравнения, у которых при $y''$, $y'$, $y$ стоят **числа**, а справа $0$: например $y'' - 5y' + 6y = 0$.`,
         R`**Откуда оно берётся (как в лекции):** ищем решение в виде $y = e^{kx}$. Тогда $y' = ke^{kx}$, $y'' = k^2e^{kx}$. Подставляем: $k^2e^{kx} - 5ke^{kx} + 6e^{kx} = 0$, делим на $e^{kx} \ne 0$: $k^2 - 5k + 6 = 0$. Это обычное квадратное уравнение — оно и называется **характеристическим**.`,
         R`**Три случая корней** (для $ak^2 + bk + c = 0$, $D = b^2 - 4ac$):`, CHAR_TABLE,
         R`**Случай 1, $D > 0$ — два разных корня.** $k_{1,2} = \frac{-b \pm \sqrt D}{2a}$. Пример: $y'' - 5y' + 6y = 0$, $k^2 - 5k + 6 = 0$, $D = 1$, $k_1 = 2$, $k_2 = 3$ → $y = C_1e^{2x} + C_2e^{3x}$. Если один корень $0$ — вместо $e^{0x}$ пишем просто $C_1$.`,
@@ -659,7 +673,7 @@ const TOPICS = {
     ex: R`$y'' + 4y' + 13y = 0$: $k^2 + 4k + 13 = 0$, $D = -36$, $k = -2 \pm 3i$ → $y = e^{-2x}(C_1\cos 3x + C_2\sin 3x)$.`,
     trap: R`При комплексных корнях: $\alpha$ (действительная часть) — в экспоненту, $\beta$ — под синус и косинус. Не путать.` },
   pod: { t: 'Метод подбора',
-    s: [R`**Слова, которые здесь встречаются.** **Проект частного решения** (так в лекции 10) — заготовка $y_{\text{ч}}$ с неизвестными коэффициентами $A$, $B$, …: например $Ae^{4x}$ или $x^2(Ax + B)$. Мы угадываем её форму по правой части, подставляем в уравнение и находим буквы. **Корни** — корни характеристического уравнения (из $y'' \to k^2$, $y' \to k$, $y \to 1$).`,
+    s: [String.raw`**Пошаговый алгоритм частного решения** (что с чем сравнивать):`, ...YCH_STEPS.map((x) => x === 'ABM' ? ABM_TABLE : x), R`**Слова, которые здесь встречаются.** **Проект частного решения** (так в лекции 10) — заготовка $y_{\text{ч}}$ с неизвестными коэффициентами $A$, $B$, …: например $Ae^{4x}$ или $x^2(Ax + B)$. Мы угадываем её форму по правой части, подставляем в уравнение и находим буквы. **Корни** — корни характеристического уравнения (из $y'' \to k^2$, $y' \to k$, $y \to 1$).`,
         R`Если правая часть — «удобная» функция (многочлен, $e^{\alpha x}$, $\sin$, $\cos$ и их произведения), то частное решение имеет **такую же форму**, только с неизвестными буквами $A$, $B$, … Угадываем форму, подставляем, находим буквы.`,
         R`**Шаги:** 1) $\chi = \alpha + i\beta$ ($\alpha$ — из экспоненты, $\beta$ — из синуса или косинуса). 2) $r$ — сколько раз $\chi$ среди корней. 3) Проект $x^re^{\alpha x}(A_m\cos\beta x + B_m\sin\beta x)$. 4) Подставить и сравнить коэффициенты.`,
         R`Зачем $x^r$: если $\chi$ — корень, то форма без $x$ сама решает однородное уравнение и даёт ноль. Множитель $x^r$ это исправляет.`,
@@ -874,6 +888,7 @@ TORDER.unshift('dxdy');
 
 // ---------- шпаргалка сбоку: алгоритмы ----------
 const ALGO = {
+  ych: ['Частное решение (подбор) — пошагово', YCH_STEPS.map((x) => x === 'ABM' ? ABM_TABLE : x).concat([String.raw`**Пример:** $y'' + 2y' + 10y = 4e^{4x}$. Корни $-1 \pm 3i$. Правая часть: $\alpha = 4$, $\beta = 0$, $m = 0$, $\chi = 4$ — среди корней нет, $r = 0$. Проект $Ae^{4x}$. $y' = 4Ae^{4x}$, $y'' = 16Ae^{4x}$: $16A + 8A + 10A = 4$, $34A = 4$, $A = \frac2{17}$. Ответ: $y = e^{-x}(C_1\cos 3x + C_2\sin 3x) + \frac2{17}e^{4x}$.`])],
   vid: ['Как узнать вид', [R`Выразить $y'$.`, R`Разделяются переменные ($f(x)\cdot g(y)$)? → разделяющиеся.`, R`$x$ и $y$ везде парой $ax + by$? → замена $z = ax + by$.`, R`Все слагаемые одной степени (всё через $\frac yx$)? → однородное; дробь линейных выражений со свободными числами → приводящееся к однородному.`, R`$y$, $y'$ в первой степени → линейное; справа ещё $y^n$ → Бернулли; линейно по $x$ → «переворот».`, R`$M\,dx + N\,dy = 0$ и $\frac{\partial M}{\partial y} = \frac{\partial N}{\partial x}$ → полные дифференциалы.`, R`2-й порядок: линейное с числами → характеристическое; иначе — какой буквы нет.`]],
   dxdy: ['dx и dy', [R`Слагаемые с $dy$ — в одну сторону, с $dx$ — в другую (при переносе знак меняется).`, R`Разделить обе части на $dx$ — появится $\frac{dy}{dx} = y'$.`, R`Разделить на множитель рядом с $\frac{dy}{dx}$.`]],
   integ: ['Интегралы', [R`$k\ln a = \ln a^k$: $-\ln|x| = \ln\frac1{|x|}$, $2\ln|x| = \ln x^2$.`, R`$\int\frac{dx}x = \ln|x|$; $\int\frac{dx}{1 - x} = -\ln|1 - x|$.`, R`$\int\frac{f'}f\,dx = \ln|f|$; $\int\frac{x\,dx}{x^2 + a^2} = \frac12\ln(x^2 + a^2)$.`, R`$\int\frac{dx}{x^2 + a^2} = \frac1a\arctg\frac xa$; $\int e^{kx}dx = \frac1ke^{kx}$.`, R`$\int\tg x\,dx = -\ln|\cos x|$; $\int\ctg x\,dx = \ln|\sin x|$.`, R`Дробь с произведением внизу — разложить: $\frac1{y(y - 1)} = \frac1{y - 1} - \frac1y$.`]],
@@ -895,16 +910,16 @@ const ALGO = {
   sys: ['Однородная система', [R`Матрица $A$ (коэффициенты при $x$, $y$ по порядку).`, R`$|A - \lambda E| = 0$ → $\lambda_1$, $\lambda_2$.`, R`Вектор: $(a_{11} - \lambda)a + a_{12}b = 0$.`, R`$X = C_1\vec h_1e^{\lambda_1t} + C_2\vec h_2e^{\lambda_2t}$.`, R`Комплексные: один корень, Re и Im. Двойной: $(A - \lambda E)\vec h_2 = \vec h_1$, $X_2 = (\vec h_1t + \vec h_2)e^{\lambda t}$.`]],
   sysn: ['Неоднородная система', [R`$X_{\text{о.о.}}$ как у однородной.`, R`Вариация: $C_1'\vec h_1e^{\lambda_1t} + C_2'\vec h_2e^{\lambda_2t} = F$ (две строки).`, R`Крамер, интегрировать с $c_1$, $c_2$, подставить.`, R`Или подбор: проект в обеих строках, степень $m + s$.`]]
 };
-const ALGO_ORDER = ['vid', 'dd_t', 'ii_t', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'sys', 'sysn'];
+const ALGO_ORDER = ['vid', 'ych', 'dd_t', 'ii_t', 'dxdy', 'integ', 'sep', 'fab', 'hom', 'rhom', 'lin', 'linx', 'ber', 'hb', 'full', 'clr', 'pon', 'char', 'pod', 'pl', 'lag', 'sys', 'sysn'];
 let CUR = null;
 function cheatOpen() {
   const sh = document.getElementById('sheet'); const cur = CUR ? (CUR.ask === 'Какой это вид?' ? 'vid' : CUR.topic) : null;
   const famOf = (t) => INT_ORDER.includes(t) ? INT_ORDER : DER_ORDER.includes(t) ? DER_ORDER : ALGO_ORDER;
   const base = cur ? famOf(cur) : FAM === 'int' ? INT_ORDER : FAM === 'der' ? DER_ORDER : ALGO_ORDER;
   const order = cur && ALGO[cur] ? [cur, ...base.filter((k) => k !== cur)] : base;
-  const pinned = base === ALGO_ORDER ? `<div class="pin"><p class="ftop">Под рукой: корни → общее решение</p><div class="ztw">${M(ROOTS_TABLE)}</div><p class="foot" style="text-align:left">${M(R`$D < 0$: $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`)}</p><p class="ftop">Метод подбора: домножать ли на $x$</p><div class="ztw">${M(R_TABLE)}</div><p class="foot" style="text-align:left">${M(R`Пример: корни $1 \pm 2i$, $f = e^x\cos 2x$ → $\chi = 1 + 2i$ — это корень → $r = 1$ → $y_{\text{ч}} = xe^x(A\cos 2x + B\sin 2x)$. Общее решение: $y = y_{\text{о.о.}} + y_{\text{ч}}$.`)}</p></div>` : '';
+  const pinned = base === ALGO_ORDER ? `<div class="pin"><p class="ftop">Под рукой: корни → общее решение</p><div class="ztw">${M(ROOTS_TABLE)}</div><p class="foot" style="text-align:left">${M(R`$D < 0$: $\alpha = -\frac b{2a}$, $\beta = \frac{\sqrt{|D|}}{2a}$ — на $2a$ делим обе части.`)}</p><p class="ftop">Дискриминант и Виет</p><p class="foot" style="text-align:left">${M(md(D_VIETA))}</p><p class="ftop">${M("Метод подбора: домножать ли на $x$")}</p><div class="ztw">${M(R_TABLE)}</div><p class="foot" style="text-align:left">${M(R`Пример: корни $1 \pm 2i$, $f = e^x\cos 2x$ → $\chi = 1 + 2i$ — это корень → $r = 1$ → $y_{\text{ч}} = xe^x(A\cos 2x + B\sin 2x)$. Общее решение: $y = y_{\text{о.о.}} + y_{\text{ч}}$.`)}</p></div>` : '';
   sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>${pinned}
-    ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => M(x)).join('')}<ol>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</ol></details>`).join('')}`;
+    ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => M(x)).join('')}<${k === 'ych' ? 'ul class="plain"' : 'ol'}>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</${k === 'ych' ? 'ul' : 'ol'}></details>`).join('')}`;
   sh.classList.add('open'); document.getElementById('shade').hidden = false; sh.scrollTop = 0;
   document.getElementById('shx').onclick = cheatClose;
 }
@@ -976,6 +991,13 @@ function hintFor(q) {
 
 // ---------- мои вопросы: разборы по темам ----------
 const FAQ = [
+  ['pod', String.raw`$y'' + 2y' + 10y = 4e^{4x}$: чему равно $\beta$ и при чём тут четвёрка?`, [
+    String.raw`Общее решение у тебя верное: $D = -36$, $k = -1 \pm 3i$, $y_{\text{о.о.}} = e^{-x}(C_1\cos 3x + C_2\sin 3x)$.`,
+    String.raw`Правая часть $4e^{4x}$ по общей формуле $e^{\alpha x}(P\cos\beta x + Q\sin\beta x)$: синуса и косинуса **нет**, поэтому $\beta = 0$ ($\cos 0x = 1$). Показатель экспоненты — $\alpha = 4$.`,
+    String.raw`Четвёрка **перед** $e^{4x}$ — это не $\alpha$ и не $\beta$, а многочлен $P(x) = 4$ степени $0$, то есть $m = 0$. Она нужна только при нахождении $A$.`,
+    String.raw`$\chi = 4 + 0i = 4$. Корни $-1 \pm 3i$ — четвёрки среди них нет, $r = 0$. При $\beta = 0$ косинус и синус в проекте пропадают: $y_{\text{ч}} = Ae^{4x}$ — у тебя верно.`,
+    String.raw`Дальше: $y' = 4Ae^{4x}$, $y'' = 16Ae^{4x}$, подставляем: $16A + 8A + 10A = 4$, $34A = 4$, $A = \frac2{17}$.`,
+    String.raw`Ответ: $y = e^{-x}(C_1\cos 3x + C_2\sin 3x) + \frac2{17}e^{4x}$ (проверено подстановкой).`]],
   ['pod', R`Как понять, надо ли домножать на $x$ или $x^2$?`, [
     R`Выпиши корни характеристического уравнения списком (двойной — дважды).`,
     R`Для слагаемого справа найди $\chi$: многочлен или число — $0$; $e^{ax}$ — $a$; $\sin\beta x$, $\cos\beta x$ — $\beta i$; $e^{ax}\sin\beta x$ — $a + \beta i$.`,
