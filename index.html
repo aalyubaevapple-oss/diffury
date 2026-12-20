@@ -264,7 +264,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-090958';
+const APP_VERSION = '2026-12-20-091304';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -534,7 +534,7 @@ let P = { stars: {}, xp: 0, best: 0, days: [], topics: {}, err: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) P = Object.assign(P, s); } catch (e) {}
 if (!P.v) { if (P.stars && P.stars[8]) { P.stars[9] = P.stars[8]; delete P.stars[8]; } P.v = 2; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 try { for (const k in (P.err || {})) { const e = P.err[k]; if (e.my && e.right && sameSumTxt(e.my, e.right)) delete P.err[k]; } } catch (e) {}
-function bump() { P.correct = (P.correct || 0) + 1; const d = today(); if (!P.daily || P.daily.d !== d) P.daily = { d, n: 0 }; P.daily.n++; }
+function bump() { P.correct = (P.correct || 0) + 1; const d = today(); if (!P.daily || P.daily.d !== d) P.daily = { d, n: 0 }; P.daily.n++; if (P.daily.n === 20) P.goalDays = (P.goalDays || 0) + 1; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
 const today = () => new Date().toISOString().slice(0, 10);
 if (P.correct === undefined) P.correct = Object.values(P.topics || {}).reduce((a, h) => a + h.filter(Boolean).length, 0);
@@ -1501,7 +1501,7 @@ function play(L) {
     else if (!ok) det = `<div class="why"><p><b>Твой ответ:</b> ${M(info.my)}</p><p><b>Верно:</b> ${M(info.right)}</p><p>${M(md(q.why))}</p>${info.extra || ''}</div>`;
     else det = `<div>${M(md(q.why))}</div>${info.extra || ''}`;
     const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : ICO.turtleHide(58)}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : pick([ICO.turtleHide(58), ICO.turtleBog(56), ICO.turtleRed(56)])}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
     const nx = document.getElementById('nx'); nx.onclick = show; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
@@ -1926,10 +1926,12 @@ const ICO = {
     '<circle cx="18" cy="18" r="6.2" fill="#fff"/><circle cx="46" cy="18" r="6.2" fill="#fff"/><circle cx="20" cy="18" r="3.2" fill="#14241a"/><circle cx="48" cy="17" r="3.2" fill="#14241a"/>' +
     '<path d="M33 37 Q62 30 82 16" stroke="#e36d7e" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="83" cy="15" r="3.6" fill="#e36d7e"/>' +
     '<ellipse cx="86" cy="9" rx="4" ry="2.6" fill="#bfe3ff" opacity=".85" transform="rotate(-25 86 9)"/><ellipse cx="80" cy="9" rx="4" ry="2.6" fill="#bfe3ff" opacity=".85" transform="rotate(25 80 9)"/><ellipse cx="83" cy="13" rx="3" ry="3.6" fill="#2b2b2b"/>'),
-  turtle: (w = 56, shell = 'var(--shell)', skin = 'var(--skin)') => svg(w, '0 0 72 52',
+  turtle: (w = 56, shell = 'var(--shell)', skin = 'var(--skin)', mark = '') => svg(w, '0 0 72 52',
     `<ellipse cx="16" cy="42" rx="7" ry="5" fill="${skin}"/><ellipse cx="50" cy="42" rx="7" ry="5" fill="${skin}"/><path d="M6 36 q-5 2 -4 6" stroke="${skin}" stroke-width="4" stroke-linecap="round" fill="none"/>` +
     `<circle cx="62" cy="29" r="8.5" fill="${skin}"/><circle cx="65" cy="27" r="2" fill="#14241a"/><path d="M61 33 q3 2 6 0" stroke="#14241a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
-    `<path d="M5 39 Q8 7 34 7 Q60 7 62 39 Z" fill="${shell}"/><path d="M19 39 L23 22 L34 15 L45 22 L49 39 M23 22 L11 29 M45 22 L57 29 M34 15 V7" stroke="var(--shell2)" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M4 39 H63" stroke="var(--shell2)" stroke-width="3.4" stroke-linecap="round"/>`),
+    `<path d="M5 39 Q8 7 34 7 Q60 7 62 39 Z" fill="${shell}"/><path d="M19 39 L23 22 L34 15 L45 22 L49 39 M23 22 L11 29 M45 22 L57 29 M34 15 V7" stroke="${mark === 'dots' ? '#6b7a60' : mark === 'red' ? '#8fbf5a' : 'var(--shell2)'}" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M4 39 H63" stroke="${mark === 'dots' ? '#6b7a60' : mark === 'red' ? '#8fbf5a' : 'var(--shell2)'}" stroke-width="3.4" stroke-linecap="round"/>` +
+    (mark === 'red' ? '<ellipse cx="60" cy="31" rx="3.6" ry="2.2" fill="#e0453a"/><path d="M57 35 q5 1 9 -1" stroke="#f2d06a" stroke-width="1.4" fill="none"/>' : '') +
+    (mark === 'dots' ? '<circle cx="20" cy="30" r="1.8" fill="#f2d06a"/><circle cx="30" cy="22" r="1.6" fill="#f2d06a"/><circle cx="40" cy="26" r="1.8" fill="#f2d06a"/><circle cx="48" cy="33" r="1.6" fill="#f2d06a"/><circle cx="34" cy="33" r="1.5" fill="#f2d06a"/><circle cx="27" cy="12" r="1.3" fill="#f2d06a"/><circle cx="44" cy="14" r="1.4" fill="#f2d06a"/><circle cx="63" cy="27" r="1.1" fill="#f2d06a"/>' : '')),
   turtleHide: (w = 56) => svg(w, '0 0 72 52',
     '<path d="M5 41 Q8 9 34 9 Q60 9 62 41 Z" fill="var(--shell)"/><path d="M19 41 L23 24 L34 17 L45 24 L49 41 M23 24 L11 31 M45 24 L57 31 M34 17 V9" stroke="var(--shell2)" stroke-width="2.2" fill="none"/><path d="M4 41 H63" stroke="var(--shell2)" stroke-width="3.4" stroke-linecap="round"/><circle cx="58" cy="38" r="3" fill="var(--skin)"/><circle cx="59" cy="37.4" r=".9" fill="#14241a"/>'),
   lizard: (w = 64, c = 'var(--lizard)') => svg(w, '0 0 90 44',
@@ -1976,6 +1978,31 @@ const ICO = {
     `<circle cx="32" cy="25" r="2.4" fill="${c2}"/><circle cx="40" cy="23.6" r="2.4" fill="${c2}"/><circle cx="48" cy="23.4" r="2.4" fill="${c2}"/><circle cx="56" cy="24" r="2.4" fill="${c2}"/>` +
     `<ellipse cx="64" cy="22.6" rx="5" ry="4" fill="${c}"/><circle cx="65" cy="22" r="2.2" fill="#f2d06a"/><path d="M65 20.4 v3.2" stroke="#14241a" stroke-width="1.1"/><circle cx="94" cy="28.6" r="1" fill="#14241a"/>` +
     `<path d="M30 36 l-4 9 M42 37 l1 9 M54 36 l-2 9 M62 35 l4 8" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`),
+
+  horn: (w = 52) => svg(w, '0 0 70 58',
+    '<ellipse cx="35" cy="36" rx="31" ry="19" fill="#8fbf4d"/><ellipse cx="35" cy="44" rx="20" ry="9" fill="#e9f2c4"/>' +
+    '<path d="M14 30 q6 -4 10 2 M40 46 q6 -6 14 -2 M8 40 q5 -3 8 3 M52 28 q6 -2 8 4" stroke="#5a7d2a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="21" cy="21" r="9" fill="#8fbf4d"/><circle cx="49" cy="21" r="9" fill="#8fbf4d"/><path d="M13 16 L17 4 L25 14 Z M57 16 L53 4 L45 14 Z" fill="#6e9a35"/>' +
+    '<circle cx="21" cy="22" r="5.2" fill="#f2d06a"/><circle cx="49" cy="22" r="5.2" fill="#f2d06a"/><rect x="19.6" y="18" width="2.8" height="8" rx="1.4" fill="#14241a"/><rect x="47.6" y="18" width="2.8" height="8" rx="1.4" fill="#14241a"/>' +
+    '<path d="M10 36 Q35 50 60 36" stroke="#14241a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'),
+  water: (w = 50) => svg(w, '0 0 64 60',
+    '<path d="M8 52 q-4 4 -7 1 q3 -6 9 -5 M56 52 q4 4 7 1 q-3 -6 -9 -5" fill="#c9a66b"/>' +
+    '<ellipse cx="32" cy="36" rx="27" ry="21" fill="#d4b47a"/><ellipse cx="32" cy="42" rx="18" ry="12" fill="#f3e6c6"/>' +
+    '<circle cx="20" cy="20" r="8.5" fill="#d4b47a"/><circle cx="44" cy="20" r="8.5" fill="#d4b47a"/><circle cx="20" cy="20" r="5" fill="#fff"/><circle cx="44" cy="20" r="5" fill="#fff"/><circle cx="21" cy="21" r="2.8" fill="#14241a"/><circle cx="45" cy="21" r="2.8" fill="#14241a"/>' +
+    '<path d="M24 33 Q32 37 40 33" stroke="#14241a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="32" r="1.8" fill="#9c7b45"/><circle cx="52" cy="30" r="1.6" fill="#9c7b45"/><circle cx="48" cy="40" r="1.4" fill="#9c7b45"/>'),
+  dart: (w = 46, c = '#2e7de8', c2 = '#14241a') => svg(w, '0 0 64 58',
+    `<path d="M10 52 q-6 3 -8 -1 q5 -5 10 -3 M54 52 q6 3 8 -1 q-5 -5 -10 -3" fill="${c}"/>` +
+    `<ellipse cx="32" cy="37" rx="22" ry="15" fill="${c}"/><circle cx="20" cy="22" r="8" fill="${c}"/><circle cx="44" cy="22" r="8" fill="${c}"/>` +
+    `<circle cx="20" cy="21" r="5.4" fill="${c2}"/><circle cx="44" cy="21" r="5.4" fill="${c2}"/><circle cx="21.6" cy="19.6" r="1.4" fill="#fff"/><circle cx="45.6" cy="19.6" r="1.4" fill="#fff"/>` +
+    `<circle cx="24" cy="38" r="2.8" fill="${c2}"/><circle cx="38" cy="34" r="2.4" fill="${c2}"/><circle cx="34" cy="44" r="2.2" fill="${c2}"/><circle cx="44" cy="41" r="1.8" fill="${c2}"/><circle cx="16" cy="34" r="1.6" fill="${c2}"/>` +
+    '<path d="M25 30 Q32 33 39 30" stroke="#14241a" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+  turtleRed: (w = 56) => ICO.turtle(w, '#5f8f3c', '#9fc76a', 'red'),
+  turtleBog: (w = 56) => ICO.turtle(w, '#2e3a2c', '#4b5a44', 'dots'),
+  turtleSnap: (w = 64) => svg(w, '0 0 84 52',
+    '<path d="M6 40 l-4 -2 l4 -2 l-3 -3 l5 0 l-2 -4 l6 2 l2 -3 l3 6" fill="#6b6b45"/><path d="M8 36 Q4 38 12 38" stroke="#6b6b45" stroke-width="4" fill="none"/>' +
+    '<ellipse cx="22" cy="43" rx="7" ry="5" fill="#7a7a50"/><ellipse cx="56" cy="43" rx="7" ry="5" fill="#7a7a50"/>' +
+    '<path d="M64 28 Q78 24 80 32 Q80 38 70 37 Z" fill="#7a7a50"/><path d="M78 32 q3 1 1 5 q-2 -2 -3 -3 Z" fill="#4a4a30"/><circle cx="72" cy="29" r="2" fill="#f2d06a"/><circle cx="72.4" cy="29" r=".9" fill="#14241a"/>' +
+    '<path d="M10 40 Q12 9 38 8 Q64 9 66 40 Z" fill="#5a5a3a"/><path d="M18 33 l4 -6 l4 6 l4 -7 l4 7 l4 -8 l4 8 l4 -7 l4 7 l4 -6 l4 6" fill="none" stroke="#8a8a5a" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 20 l4 -5 l4 5 l4 -6 l4 6 l4 -5 l4 5" fill="none" stroke="#8a8a5a" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 40 H67" stroke="#3e3e28" stroke-width="3.4" stroke-linecap="round"/>'),
   book: (w = 28) => svg(w, '0 0 32 28', '<path d="M2 4 Q9 1 16 5 Q23 1 30 4 V25 Q23 22 16 26 Q9 22 2 25 Z" fill="var(--card)" stroke="var(--pen)" stroke-width="2"/><path d="M16 5 V26" stroke="var(--pen)" stroke-width="2"/>')
 };
 const CRITTER = (q) => {
@@ -1985,9 +2012,18 @@ const CRITTER = (q) => {
 };
 const ANIMAL = (tp) => {
   if (!tp) return ICO.frog(40);
-  if (['lag', 'ii_parts', 'dd_r'].includes(tp)) return ICO.snake(58);
+  if (tp === 'ii_parts') return ICO.turtleSnap(56);
+  if (['lag', 'dd_r'].includes(tp)) return ICO.snake(58);
   if (tp === 'sysn') return ICO.croc(64);
   if (['ber', 'hb', 'linx', 'rhom'].includes(tp)) return ICO.iguana(62);
+  if (tp === 'hom') return ICO.dart(42);
+  if (tp === 'lin') return ICO.water(44);
+  if (tp === 'full' || tp === 'clr') return ICO.horn(48);
+  if (tp === 'sep' || tp === 'fab') return ICO.dart(42, '#f2c230');
+  if (tp === 'pod') return ICO.horn(48);
+  if (tp === 'ii_t') return ICO.turtleRed(48);
+  if (tp === 'ii_p') return ICO.turtleBog(48);
+  if (tp === 'integ' || tp === 'dxdy') return ICO.turtleRed(46);
   if (tp.startsWith('ii_')) return ICO.turtle(46);
   if (tp.startsWith('dd_')) return ICO.lizard(54);
   if (tp === 'pon') return ICO.tadpole(42);
@@ -2011,6 +2047,13 @@ const ZOO = [
   { id: 'iguana', name: 'Игуана', how: 'три лилии на уровне «Бернулли или однородное»', ico: () => ICO.iguana(90), ok: () => (P.stars[8] || 0) >= 3 },
   { id: 'snake', name: 'Полоз', how: 'пройти «Большую тренировку» — самое сложное', ico: () => ICO.snake(84), ok: () => (P.stars[10] || 0) > 0 },
   { id: 'croc', name: 'Нильский крокодил', how: 'пробная защита на 100%', ico: () => ICO.croc(96), ok: () => (P.examBest || 0) >= 100 },
+  { id: 'horn', name: 'Лягушка-рогатка', how: '100 верных ответов', ico: () => ICO.horn(62), ok: () => (P.correct || 0) >= 100 },
+  { id: 'water', name: 'Лягушка-водонос', how: 'выполнить цель «Болота дня»', ico: () => ICO.water(60), ok: () => (P.goalDays || 0) >= 1 || (P.daily && P.daily.n >= 20) },
+  { id: 'dartb', name: 'Синий древолаз', how: 'заниматься 5 дней подряд', ico: () => ICO.dart(56), ok: () => streak() >= 5 },
+  { id: 'darty', name: 'Золотой древолаз', how: 'три лилии на уровне «Метод подбора»', ico: () => ICO.dart(56, '#f2c230'), ok: () => (P.stars[5] || 0) >= 3 },
+  { id: 'tred', name: 'Красноухая черепаха', how: 'три лилии в блоке «Интегралы: теория»', ico: () => ICO.turtleRed(66), ok: () => (P.stars.I1 || 0) >= 3 },
+  { id: 'tbog', name: 'Болотная черепаха', how: 'три лилии в блоке «Интегралы: практика»', ico: () => ICO.turtleBog(66), ok: () => (P.stars.I2 || 0) >= 3 },
+  { id: 'tsnap', name: 'Каймановая черепаха', how: 'три лилии в блоке «Интегрирование по частям»', ico: () => ICO.turtleSnap(76), ok: () => (P.stars.I3 || 0) >= 3 },
   { id: 'king', name: 'Царевна-лягушка', how: '200 верных ответов', ico: () => ICO.frog(48, 'var(--pad)', 'var(--belly)', true), ok: () => (P.correct || 0) >= 200 }
 ];
 const zooHave = () => ZOO.filter((z) => z.ok()).map((z) => z.id);
@@ -2110,18 +2153,18 @@ function home() {
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на мух</b><small>60 секунд узнавать вид · рекорд ${P.best}</small></button>
       ${openErr.length ? `<button class="tile warn" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
       <button class="tile" id="th">${ICO.chameleon(56)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
-      <button class="tile" id="zoo">${ICO.turtle(48)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
-      <button class="tile" id="faq">${ICO.book(30)}<b>Мои вопросы</b><small>разборы по темам</small></button>
+      <button class="tile" id="zoo">${ICO.turtleRed(50)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
+      <button class="tile" id="faq">${ICO.water(40)}<b>Мои вопросы</b><small>разборы по темам</small></button>
     </div>
-    <p class="ftop">${ICO.turtle(28)} Интенсивы</p>
+    <p class="ftop">${ICO.turtleBog(30)} Интенсивы</p>
     <div class="tiles">
-      <button class="tile" id="iint">${ICO.turtle(48)}<b>Интегралы</b><small>теория · практика · по частям</small>${starHtml(['I1', 'I2', 'I3'].filter((k) => P.stars[k]).length)}</button>
+      <button class="tile" id="iint">${ICO.turtleSnap(56)}<b>Интегралы</b><small>теория · практика · по частям</small>${starHtml(['I1', 'I2', 'I3'].filter((k) => P.stars[k]).length)}</button>
       <button class="tile" id="ider">${ICO.lizard(58)}<b>Производные</b><small>теория · практика · правила</small>${starHtml(['D1', 'D2', 'D3'].filter((k) => P.stars[k]).length)}</button>
     </div>
     <p class="ftop">${ICO.pad(24)} Дифференциальные уравнения — прыгай по кувшинкам</p>
     <div class="path">${LEVELS.map((l) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
-        ${next === l ? `<span class="sitter">${ICO.frog(34)}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
+        ${next === l ? `<span class="sitter">${[ICO.frog(34), ICO.dart(30), ICO.water(32), ICO.horn(36), ICO.dart(30, '#f2c230')][l.n % 5]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
     <p class="foot">Раунд — 8–15 вопросов в разных форматах. Вопросы не повторяются, пока не пройдены остальные; задания с числами каждый раз новые. За достижения в террариуме появляются новые жители.</p>`;
   app.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => intro(LEVELS[b.dataset.l - 1]));
