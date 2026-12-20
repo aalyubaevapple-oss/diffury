@@ -278,6 +278,12 @@ h1 { font-size: 1.5rem; }
 .zz, .warn2 { margin: 0; background: var(--card); border: 1.5px solid var(--margin); border-radius: 14px; padding: 10px 12px; }
 .fb.sol { margin-top: 12px; }
 .th .zero { margin-top: 10px; } .th .zst { margin-top: 10px; }
+.expgo { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: linear-gradient(135deg, #7d74e0, #5b52c4); color: #fff; border: 0; border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 #3f389a; font: inherit; cursor: pointer; }
+.expgo b { font-size: 1.15rem; } .expgo small { color: #e9e6ff; font-size: 0.84rem; } .expgo .sj { display: flex; flex-direction: column; gap: 3px; } .expgo .sjgo { color: #fff; font-size: 1.4rem; }
+.exps { display: grid; gap: 10px; }
+.exp { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--pad2); }
+.exp.next { border-color: #7d74e0; } .exp.done { opacity: .78; } .exp .xi { display: flex; justify-content: center; } .exp .xt { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .exp .xt small { color: var(--muted); font-size: 0.8rem; } .exp b { line-height: 1.25; }
+.orb { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .orb button { padding: 12px 4px; }
 .subtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .subtop span { font-weight: 700; color: var(--pen); font-size: 0.95rem; text-align: right; }
 .subjs { display: grid; gap: 12px; }
 .subj { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 var(--pad2); font: inherit; cursor: pointer; }
@@ -305,7 +311,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-20-144759';
+const APP_VERSION = '2026-12-20-152348';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1855,7 +1861,7 @@ function play(L, st) {
       ${badT.length ? `<div class="mist"><b>Разобрать темы:</b>${badT.map((t) => `<button class="ghost" data-tt="${t}" style="width:100%;text-align:left">${M(TOPICS[t].t)} → объяснение</button>`).join('')}</div>` : ''}
       <button class="go" id="again" style="width:100%">${L.kr ? 'Ещё одна попытка' : L.exam ? 'Ещё одна пробная защита' : 'Ещё раунд'}</button>
       ${L.nextL ? `<button class="ghost" id="nxt2" style="width:100%">${L.id && L.id.t === 'tv' ? 'Следующий уровень' : 'Следующий блок'}</button>` : typeof L.n === 'number' && L.n < LEVELS.length ? `<button class="ghost" id="nxt" style="width:100%">Следующий уровень</button>` : ''}
-      <button class="ghost" id="hm" style="width:100%">${L.back ? (L.back === krScreen ? 'К разбору контрольных' : 'К блокам') : 'К уровням'}</button></div>`;
+      <button class="ghost" id="hm" style="width:100%">${L.backLabel || (L.back ? (L.back === krScreen ? 'К разбору контрольных' : 'К блокам') : 'К уровням')}</button></div>`;
     document.getElementById('again').onclick = () => play(L);
     const n = document.getElementById('nxt'); if (n) n.onclick = () => intro(LEVELS[L.n]);
     document.getElementById('hm').onclick = L.back || home;
@@ -4046,6 +4052,174 @@ function subSwitch(to) {
 }
 const subData = (sub) => sub === (P.sub === 'tv' ? 'tv' : 'du') ? P : (P.by && P.by[sub]) || subPick({});
 const streakOf = (days) => { const o = P.days; P.days = days || []; const r = streak(); P.days = o; return r; };
+
+// ---------- экспресс-подготовка к зачёту по ТВиМС: беседа + задачи ----------
+// ORAL: [тема, вопрос преподавателя, что ответить, если спросят дальше]
+const ORAL = [
+  ['tv_ev', 'Что такое случайное событие? Какие события называют достоверными, невозможными, элементарными?', R`**Случайное событие** — исход опыта, который может произойти, а может и не произойти. **Достоверное** происходит всегда, $P = 1$. **Невозможное** не происходит никогда, $P = 0$. **Элементарные** — самые простые исходы, через которые выражаются все остальные события.`, R`Вероятность любого события: $0 \le P(A) \le 1$.`],
+  ['tv_klass', 'Сформулируйте классическое определение вероятности.', R`Вероятность события $A$ — отношение числа благоприятных исходов к общему числу исходов: $P(A) = \frac mn$. Исходы должны быть **равновозможными**, и их конечное число.`, R`Пример: из 10 красных и 5 синих шаров берут 2. $P(\text{одного цвета}) = \frac{C_{10}^2 + C_5^2}{C_{15}^2} = \frac{11}{21}$.`],
+  ['tv_ev', 'Что такое сумма и произведение событий? Какие события несовместные, какие противоположные?', R`$A + B$ — произошло **хотя бы одно** («или»). $AB$ — произошли **оба** («и»). **Несовместные** — не могут произойти вместе, $AB = \varnothing$. **Противоположное** $\overline A$ — «$A$ не произошло», $P(\overline A) = 1 - P(A)$.`, R`Теорема сложения: $P(A + B) = P(A) + P(B) - P(AB)$; для несовместных $P(A + B) = P(A) + P(B)$.`],
+  ['tv_comb', 'Чем отличаются размещения, перестановки и сочетания?', R`**Размещения** — выбираем $m$ из $n$, **порядок важен**: $A_n^m = \frac{n!}{(n - m)!}$. **Перестановки** — переставляем все $n$: $P_n = n!$. **Сочетания** — выбираем $m$ из $n$, **порядок не важен**: $C_n^m = \frac{n!}{m!\,(n - m)!}$.`, R`С повторениями: размещения $n^m$, перестановки $\frac{(m_1 + \ldots + m_k)!}{m_1!\cdots m_k!}$, сочетания $\frac{(n - 1 + m)!}{(n - 1)!\,m!}$.`],
+  ['tv_geom', 'Что такое геометрическая вероятность? Когда её применяют?', R`Когда исходов **бесконечно много** и точку бросают «наудачу» в область: $P(A) = \frac{S_A}{S}$ — отношение площадей (длин, объёмов) благоприятной области и всей области.`, R`Пример — задача о встрече: строим квадрат, где $x$ и $y$ — моменты прихода, закрашиваем область $|x - y| \le t$ и делим её площадь на площадь квадрата.`],
+  ['tv_klass', 'Что такое схема урн? Как найти вероятность, что среди взятых ровно $k$ нужных?', R`Берём $n$ предметов **сразу, без возвращения** из $a$ нужных и $b$ остальных. $P = \frac{C_a^k\cdot C_b^{n - k}}{C_{a + b}^n}$: в числителе — сколькими способами выбрать $k$ нужных **и** $n - k$ остальных, в знаменателе — все способы.`, R`Это гипергеометрическое распределение. Если партия огромная ($N \gg n$), его можно заменить формулой Бернулли с $p = \frac MN$.`],
+
+  ['tv_usl', 'Что такое условная вероятность?', R`Вероятность события $A$, если известно, что $B$ **уже произошло**: $P(A/B) = \frac{P(AB)}{P(B)}$, $P(B) > 0$.`, R`Пример: бросили две кости, сумма 4. Вероятность, что выпала хотя бы одна единица: из пар $(1;3), (2;2), (3;1)$ подходят две, $P = \frac23$.`],
+  ['tv_usl', 'Сформулируйте теорему умножения вероятностей.', R`$P(AB) = P(B)\cdot P(A/B) = P(A)\cdot P(B/A)$. Для трёх событий: $P(A_1A_2A_3) = P(A_1)\,P(A_2/A_1)\,P(A_3/A_1A_2)$. Для **независимых** — просто $P(AB) = P(A)\,P(B)$.`, R`«С возвращением» — события независимы, «без возвращения» — зависимы: вероятность второго меняется после первого.`],
+  ['tv_usl', 'Какие события независимые? Чем это отличается от несовместных?', R`**Независимые** — появление одного не меняет вероятность другого: $P(AB) = P(A)\,P(B)$, то же самое $P(A/B) = P(A)$. **Несовместные** — не бывают вместе, $P(AB) = 0$. Это разные понятия: несовместные события (с ненулевыми вероятностями) всегда **зависимы** — если случилось одно, второе уже невозможно.`, R`Вероятность хотя бы одного из независимых: $1 - q_1q_2\cdots q_n$.`],
+  ['tv_bayes', 'Сформулируйте формулу полной вероятности. Что такое гипотезы?', R`**Гипотезы** $H_1, \ldots, H_n$ — несовместные события, одно из которых обязательно происходит (полная группа), $\sum P(H_i) = 1$. Тогда $P(A) = \sum_{i = 1}^n P(H_i)\,P(A/H_i)$.`, R`Пример: 4 урны, 3 одного состава ($\frac23$ белых), 1 другого ($\frac12$): $P = \frac34\cdot\frac23 + \frac14\cdot\frac12 = \frac58$.`],
+  ['tv_bayes', 'Сформулируйте формулу Байеса. Когда она применяется?', R`Когда событие $A$ **уже произошло** и нужно переоценить вероятность гипотезы: $P(H_k/A) = \frac{P(H_k)\,P(A/H_k)}{P(A)}$, где $P(A)$ — по формуле полной вероятности. $P(H_k)$ — **априорные** (до опыта), $P(H_k/A)$ — **апостериорные** (после).`, R`Сумма апостериорных вероятностей тоже равна 1.`],
+  ['tv_usl', 'Объясните парадокс Монти Холла.', R`Три двери, за одной приз. Первым выбором угадываешь с вероятностью $\frac13$. Ведущий, зная, где приз, открывает пустую дверь. Если сменить выбор, выигрываешь во всех случаях, когда сначала ошиблась, — с вероятностью $\frac23$.`, ''],
+
+  ['tv_bern', 'Что такое схема Бернулли? Запишите формулу Бернулли.', R`Проводится $n$ **независимых одинаковых** испытаний, в каждом успех с вероятностью $p$, неудача $q = 1 - p$. Вероятность ровно $k$ успехов: $P_n(k) = C_n^k\,p^k q^{n - k}$. $C_n^k$ — сколько способов расставить $k$ успехов среди $n$ мест, $p^kq^{n - k}$ — вероятность одной такой расстановки.`, R`$\sum_{k = 0}^n P_n(k) = 1$.`],
+  ['tv_bern', 'Что такое наивероятнейшее число успехов? Как его найти?', R`Число $k^*$, при котором $P_n(k)$ наибольшая. Находится из неравенства $np - q \le k^* \le np + p$. Длина отрезка равна 1, поэтому подходит одно число, а если концы целые — два.`, R`Пример: $n = 11$, $p = 0{,}5$: $5 \le k^* \le 6$, подходят оба.`],
+  ['tv_bern', 'Как найти вероятность хотя бы одного успеха в $n$ испытаниях?', R`Через противоположное событие «ни одного успеха», его вероятность $q^n$: $P = 1 - q^n$.`, R`Пример: 5 выстрелов, $p = 0{,}7$: $1 - 0{,}3^5 \approx 0{,}998$.`],
+  ['tv_bern', 'Что делать, если $n$ большое и формулу Бернулли считать трудно?', R`Если $p$ мало (редкие события) — **формула Пуассона**: $P_n(k) \approx \frac{\lambda^ke^{-\lambda}}{k!}$, $\lambda = np$. Если $p$ не близко к 0 и 1 — **теоремы Муавра — Лапласа**: локальная (ровно $k$) и интегральная (от $k_1$ до $k_2$).`, R`Интегральная: $P(k_1 \le k \le k_2) \approx \Phi_0\left(\frac{k_2 - np}{\sqrt{npq}}\right) - \Phi_0\left(\frac{k_1 - np}{\sqrt{npq}}\right)$.`],
+
+  ['tv_dsv', 'Что такое случайная величина? Какая она дискретная? Что такое закон распределения?', R`**Случайная величина** — величина, которая в результате опыта принимает одно числовое значение, заранее неизвестно какое. **Дискретная** — принимает отдельные значения (конечное или счётное число). **Закон распределения** — таблица: значения $x_i$ и их вероятности $p_i$, $\sum p_i = 1$.`, R`Графически — многоугольник распределения: точки $(x_i; p_i)$, соединённые отрезками.`],
+  ['tv_dsv', 'Что такое функция распределения? Её свойства.', R`$F(x) = P(X < x)$ — вероятность, что величина примет значение **меньше** $x$. Свойства: $0 \le F(x) \le 1$; неубывающая; $F(-\infty) = 0$, $F(+\infty) = 1$; $P(a \le X < b) = F(b) - F(a)$.`, R`У дискретной величины $F(x)$ ступенчатая: в каждой точке $x_i$ скачок на $p_i$.`],
+  ['tv_dsv', 'Что такое математическое ожидание? Его свойства.', R`Среднее значение величины: $M[X] = \sum x_ip_i$ (для непрерывной $\int x f(x)\,dx$). Свойства: $M[C] = C$; $M[CX] = C\,M[X]$; $M[X + Y] = M[X] + M[Y]$; для независимых $M[XY] = M[X]\,M[Y]$.`, R`Пример: значения 1, 2, 3 с вероятностями 0,2; 0,3; 0,5: $M = 0{,}2 + 0{,}6 + 1{,}5 = 2{,}3$.`],
+  ['tv_dsv', 'Что такое дисперсия? Как её считать? Свойства.', R`Мера разброса вокруг среднего: $D[X] = M[(X - M[X])^2] = M[X^2] - (M[X])^2$. $\sigma = \sqrt{D}$ — среднее квадратическое отклонение. Свойства: $D[C] = 0$; $D[CX] = C^2D[X]$; $D[X + C] = D[X]$; для независимых $D[X + Y] = D[X] + D[Y]$.`, R`Частая ошибка: вычитают $M[X]$, а не его **квадрат**.`],
+  ['tv_zak', 'Назовите основные дискретные законы и их $M$ и $D$.', R`**Биномиальный** $Bi(n; p)$ — число успехов в схеме Бернулли: $M = np$, $D = npq$. **Пуассона** $\Pi(\lambda)$: $P(X = k) = \frac{\lambda^ke^{-\lambda}}{k!}$, $M = D = \lambda$. **Геометрический** — номер первого успеха: $P(X = k) = q^{k - 1}p$, $M = \frac1p$, $D = \frac q{p^2}$.`, R`Закон Пуассона описывает число событий потока за время, $\lambda$ — среднее число событий.`],
+
+  ['tv_nsv', 'Что такое непрерывная случайная величина и плотность распределения? Свойства плотности.', R`Непрерывная — принимает любые значения из промежутка, её $F(x)$ непрерывна. **Плотность** $f(x) = F'(x)$, и $F(x) = \int_{-\infty}^x f(t)\,dt$. Свойства: $f(x) \ge 0$; $\int_{-\infty}^{+\infty} f(x)\,dx = 1$; $P(a < X < b) = \int_a^b f(x)\,dx$ — площадь под графиком.`, R`Вероятность одного конкретного значения у непрерывной величины равна 0, поэтому $<$ и $\le$ не различаются.`],
+  ['tv_nsv', 'Как найти $M$ и $D$ непрерывной величины?', R`$M[X] = \int_{-\infty}^{+\infty} x f(x)\,dx$, $D[X] = \int_{-\infty}^{+\infty} x^2 f(x)\,dx - (M[X])^2$. Интегрируем только там, где $f \ne 0$.`, ''],
+  ['tv_rav', 'Равномерное распределение: плотность, функция распределения, $M$, $D$.', R`$X \sim R(a; b)$: $f(x) = \frac1{b - a}$ на $(a; b)$ и $0$ вне. $F(x) = \frac{x - a}{b - a}$ на $(a; b)$, $0$ левее, $1$ правее. $M = \frac{a + b}2$, $D = \frac{(b - a)^2}{12}$.`, R`Полностью задаётся двумя числами — концами отрезка $a$ и $b$.`],
+  ['tv_rav', 'Показательное распределение: что описывает, формулы, $M$, $D$.', R`Время между событиями простейшего потока. $X \sim E(\lambda)$: $f(x) = \lambda e^{-\lambda x}$, $F(x) = 1 - e^{-\lambda x}$ при $x \ge 0$. $M = \frac1\lambda$, $D = \frac1{\lambda^2}$. $\lambda$ — интенсивность.`, ''],
+  ['tv_nsv', 'Что такое квантиль и медиана?', R`**Квантиль** уровня $p$ — такое значение $x_p$, что $F(x_p) = p$: величина не превышает его с вероятностью $p$. **Медиана** — квантиль уровня $0{,}5$.`, R`Для $N(m; \sigma^2)$: $x_p = m + \sigma\,\Phi_0^{-1}\!\left(p - \frac12\right)$.`],
+
+  ['tv_norm', 'Нормальное распределение: плотность, параметры, график.', R`$X \sim N(m; \sigma^2)$: $f(x) = \frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x - m)^2}{2\sigma^2}}$. $M = m$, $D = \sigma^2$. График — кривая Гаусса, «колокол», симметричный относительно $x = m$. Полностью задаётся двумя числами $m$ и $\sigma^2$.`, R`Стандартное нормальное: $N(0; 1)$.`],
+  ['tv_norm', 'Что такое функция Лапласа? Её свойства.', R`$\Phi_0(x) = \frac1{\sqrt{2\pi}}\int_0^x e^{-t^2/2}\,dt$. Свойства: **нечётная** $\Phi_0(-x) = -\Phi_0(x)$; $\Phi_0(0) = 0$; при $x \to \infty$ стремится к $0{,}5$ (с $x \approx 5$ можно брать $0{,}5$). Значения — по таблице.`, R`Связь с функцией распределения: $F(x) = \frac12 + \Phi_0\left(\frac{x - m}\sigma\right)$.`],
+  ['tv_norm', 'Как найти вероятность попадания нормальной величины в интервал?', R`$P(a < X < b) = \Phi_0\left(\frac{b - m}\sigma\right) - \Phi_0\left(\frac{a - m}\sigma\right)$. Для симметричного интервала: $P(|X - m| < \delta) = 2\Phi_0\left(\frac\delta\sigma\right)$.`, R`Внимание: в $N(m; \sigma^2)$ второе число — дисперсия, делить надо на $\sigma = \sqrt{\sigma^2}$.`],
+  ['tv_norm', 'Сформулируйте правило трёх сигм.', R`Нормальная величина практически не отклоняется от среднего больше чем на $3\sigma$: $P(|X - m| < 3\sigma) = 2\Phi_0(3) = 0{,}9973$. Для $\sigma$ и $2\sigma$: $0{,}6827$ и $0{,}9545$.`, ''],
+
+  ['tv_cpt', 'Сформулируйте неравенство Чебышёва.', R`$P(|X - M[X]| \ge \varepsilon) \le \frac{D[X]}{\varepsilon^2}$, или $P(|X - M[X]| < \varepsilon) \ge 1 - \frac{D[X]}{\varepsilon^2}$. Нужно, когда закон распределения **неизвестен**, а известны только $M$ и $D$.`, R`Оценка грубая: для $3\sigma$ даёт $\ge \frac89$, а для нормального закона на самом деле $0{,}9973$.`],
+  ['tv_cpt', 'Что такое закон больших чисел? Теоремы Чебышёва и Бернулли.', R`При большом числе опытов случайность «усредняется». **Теорема Чебышёва:** среднее арифметическое большого числа независимых величин с ограниченными дисперсиями близко к среднему их матожиданий. **Теорема Бернулли:** частота события $\frac mn$ при большом $n$ близка к его вероятности $p$.`, ''],
+  ['tv_cpt', 'Что утверждает центральная предельная теорема?', R`Сумма большого числа независимых случайных величин (каждая вносит малый вклад) распределена приближённо **нормально** — теорема Ляпунова. Поэтому нормальный закон так часто встречается.`, R`Следствие: среднее $\overline X \approx N\left(m; \frac{\sigma^2}n\right)$; частный случай — теоремы Муавра — Лапласа для схемы Бернулли.`],
+
+  ['tv_vec', 'Что такое двумерная дискретная случайная величина? Как найти законы компонент?', R`Пара $(X; Y)$, закон — таблица: в клетке вероятность $p_{ij} = P(X = x_i, Y = y_j)$, сумма всех клеток 1. Закон $X$ — суммы по строкам (или столбцам) для каждого $x_i$, закон $Y$ — суммы по другому направлению.`, ''],
+  ['tv_vec', 'Когда компоненты $X$ и $Y$ независимы?', R`Когда для **каждой** клетки $p_{ij} = P(X = x_i)\cdot P(Y = y_j)$ — вероятность в клетке равна произведению сумм её строки и столбца. Хватит одной клетки, где не равно, чтобы были зависимы.`, R`Для непрерывных: $f(x, y) = f_1(x)\,f_2(y)$.`],
+  ['tv_vec', 'Двумерная непрерывная величина: функция распределения и плотность.', R`$F(x, y) = P(X < x,\, Y < y) = \int_{-\infty}^x\int_{-\infty}^y f(t, \tau)\,d\tau\,dt$. Плотность $f(x, y) = \frac{\partial^2F}{\partial x\,\partial y}$, $\iint f\,dx\,dy = 1$. Вероятность попасть в область $D$: $\iint_D f(x, y)\,dx\,dy$.`, R`Пример: $f = a(x + y)$ в треугольнике $x, y \ge 0$, $x + y \le 3$: из $\iint f = 1$ получаем $a = \frac19$.`],
+  ['tv_cov', 'Что такое ковариация и коэффициент корреляции?', R`**Ковариация** $\operatorname{cov}(X, Y) = M[(X - M_x)(Y - M_y)] = M[XY] - M_xM_y$ — показывает связь величин. **Коэффициент корреляции** $r = \frac{\operatorname{cov}(X, Y)}{\sigma_x\sigma_y}$, $|r| \le 1$; $|r| = 1$ — линейная зависимость, $r = 0$ — некоррелированы.`, R`Независимые величины некоррелированы, но обратное неверно. $\operatorname{cov}(X, X) = D[X]$.`],
+  ['tv_cov', 'Как найти дисперсию суммы зависимых величин?', R`$D(X + Y) = D_x + D_y + 2\operatorname{cov}(X, Y)$; $D(aX + bY + c) = a^2D_x + b^2D_y + 2ab\operatorname{cov}(X, Y)$. Число $c$ дисперсию не меняет. Для независимых $\operatorname{cov} = 0$.`, R`Для трёх величин добавляются все попарные ковариации: $D(X + Y + Z) = D_x + D_y + D_z + 2(\operatorname{cov}_{xy} + \operatorname{cov}_{xz} + \operatorname{cov}_{yz})$.`],
+
+  ['tv_och', 'Что такое генеральная совокупность и выборка?', R`**Генеральная совокупность** — все объекты, которые нас интересуют. **Выборка** — те, что отобрали и измерили, $n$ — объём выборки. По выборке оценивают характеристики всей совокупности. Значения, расположенные по возрастанию, — вариационный ряд.`, R`Графически: полигон частот, гистограмма, эмпирическая функция распределения.`],
+  ['tv_och', 'Какие точечные оценки матожидания и дисперсии вы знаете?', R`**Выборочное среднее** $\overline x = \frac1n\sum x_i$ — оценка $M[X]$. **Выборочная дисперсия** $D_в = \frac1n\sum(x_i - \overline x)^2$ — смещённая. **Исправленная дисперсия** $s^2 = \frac n{n - 1}D_в$ — несмещённая.`, ''],
+  ['tv_och', 'Какими свойствами должна обладать хорошая оценка?', R`**Несмещённость** — матожидание оценки равно оцениваемому параметру (нет систематической ошибки). **Состоятельность** — при $n \to \infty$ оценка приближается к параметру. **Эффективность** — наименьшая дисперсия среди несмещённых.`, R`$\overline x$ — несмещённая оценка $M$; $D_в$ смещённая, поэтому её умножают на $\frac n{n - 1}$.`],
+  ['tv_och', 'В чём суть метода максимального правдоподобия?', R`Выбираем такое значение параметра, при котором получить **именно нашу выборку** вероятнее всего. Составляем функцию правдоподобия $L(\theta) = \prod f(x_i, \theta)$ (или произведение вероятностей), берём $\ln L$, приравниваем производную по $\theta$ к нулю.`, R`Для закона Пуассона получается $\hat\lambda = \overline x$.`],
+  ['tv_int', 'Что такое доверительный интервал и доверительная вероятность?', R`**Точечная** оценка — одно число, она не говорит о точности. **Доверительный интервал** $(\theta_1; \theta_2)$ — интервал, который накрывает неизвестный параметр с заданной вероятностью $\gamma$: $P(\theta_1 < \theta < \theta_2) = \gamma$. $\gamma$ — **доверительная вероятность (надёжность)**, обычно $0{,}9$; $0{,}95$; $0{,}99$.`, R`$\gamma = 0{,}95$ значит: пренебрегаем событиями с вероятностью $1 - \gamma = 0{,}05$.`],
+  ['tv_int', 'Как построить доверительный интервал для матожидания нормального закона?', R`При **известном** $\sigma$: $\overline x - \frac{t\sigma}{\sqrt n} < m < \overline x + \frac{t\sigma}{\sqrt n}$, где $t$ из $2\Phi_0(t) = \gamma$; $\delta = \frac{t\sigma}{\sqrt n}$ — точность. При **неизвестном** $\sigma$ и малой выборке ($n < 30$) — $s$ вместо $\sigma$ и $t_\gamma$ из таблицы **Стьюдента** с $n - 1$ степенями свободы.`, R`Пример: $n = 121$, $\overline x = 75{,}12$, $\sigma = 11$, $\gamma = 0{,}95$, $t = 1{,}96$: интервал $(73{,}16;\ 77{,}08)$.`],
+  ['tv_int', 'Как изменится доверительный интервал, если увеличить объём выборки или надёжность?', R`Больше $n$ — интервал **уже** ($\delta = \frac{t\sigma}{\sqrt n}$ уменьшается). Больше $\gamma$ — интервал **шире** (больше $t$): чтобы быть увереннее, приходится брать запас.`, R`Нужный объём: $n = \left(\frac{t\sigma}\delta\right)^2$, округляем вверх.`]
+];
+const EXPRESS = [
+  { n: 'События и классическая вероятность', t: ['tv_ev', 'tv_comb', 'tv_klass', 'tv_geom'], min: 35, ico: () => ICO.frog(44, '#7d74e0', '#e3dfff') },
+  { n: 'Условная, полная вероятность, Байес', t: ['tv_usl', 'tv_bayes'], min: 35, ico: () => ICO.horn(50) },
+  { n: 'Схема Бернулли', t: ['tv_bern'], min: 25, ico: () => ICO.water(46) },
+  { n: 'Дискретная величина и её законы', t: ['tv_dsv', 'tv_zak'], min: 35, ico: () => ICO.dart(44, '#e0524d') },
+  { n: 'Непрерывная величина: равномерный, показательный', t: ['tv_nsv', 'tv_rav'], min: 30, ico: () => ICO.lizard(56) },
+  { n: 'Нормальный закон', t: ['tv_norm'], min: 30, ico: () => ICO.turtleRed(50) },
+  { n: 'Предельные теоремы', t: ['tv_cpt'], min: 20, ico: () => ICO.chameleon(54) },
+  { n: 'Случайные векторы и ковариация', t: ['tv_vec', 'tv_cov'], min: 30, ico: () => ICO.iguana(60) },
+  { n: 'Статистика: оценки и доверительный интервал', t: ['tv_och', 'tv_int'], min: 30, ico: () => ICO.snake(56) },
+  { n: 'Финал: пробный зачёт и беседа вперемешку', t: [], fin: 1, min: 45, ico: () => ICO.croc(66) }
+];
+const oralKey = (o) => 'or|' + o[1];
+const expDone = (i) => (P.exp || {})[i] || {};
+const expMark = (i, k) => { P.exp = P.exp || {}; P.exp[i] = { ...expDone(i), [k]: 1 }; save(); };
+const stepOk = (i) => EXPRESS[i].fin ? expDone(i).o && expDone(i).z : expDone(i).o && expDone(i).p;
+function expressScreen() {
+  const done = EXPRESS.filter((_, i) => stepOk(i)).length, next = EXPRESS.findIndex((_, i) => !stepOk(i));
+  const weak = ORAL.filter((o) => (P.oral || {})[oralKey(o)] === 'no').length;
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Теория вероятностей</button></div>
+    <div class="hero">${ICO.frog(64, '#7d74e0', '#e3dfff')}${ICO.book(44)}<div class="bubble">Зачёт — это задачи <b>и беседа</b>. В каждом шаге сначала отвечай вслух на вопросы преподавателя, потом реши задачи. Пройдёшь все 10 — потом добивай слабые темы на кувшинках.</div></div>
+    <div><div class="hand">зачёт пн 21.12, 14:45</div><h1>Экспресс к зачёту</h1></div>
+    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Пройдено шагов</b><span>${done} из ${EXPRESS.length}</span></div><div class="dbar"><i style="width:${done / EXPRESS.length * 100}%"></i></div></div>
+    <details class="th"><summary>План: когда что проходить</summary>
+      <ol class="ol"><li><b>Сегодня вечером:</b> шаги 1–6 (по 25–35 минут, после каждых двух — перерыв 10 минут). Это вся теория вероятностей и величины — основа задач.</li>
+      <li><b>Перед сном (15 минут):</b> кнопка «Повторить то, что не знала» внизу — только вопросы с отметкой «не знаю».</li>
+      <li><b>Утром:</b> шаги 7–9 (векторы, предельные теоремы, статистика) — свежая голова для формул.</li>
+      <li><b>До 13:30:</b> шаг 10 — пробный зачёт на время и беседа вперемешку.</li>
+      <li><b>Перед выходом:</b> ещё раз «не знаю» и шпаргалка сбоку (таблица Лапласа, формулы). Потом — отдых.</li></ol></details>
+    <details class="th"><summary>Как вести беседу с преподавателем</summary>
+      <ol class="ol"><li>Начни с <b>определения своими словами</b>: «Это вероятность того, что…».</li><li>Запиши <b>формулу</b> и скажи, что значит каждая буква.</li><li>Приведи <b>пример</b> — лучше задачу с семинара (они есть в ответах).</li><li>Назови <b>условия</b>, когда формулу можно применять, и частую ошибку.</li><li>Не знаешь точно — расскажи, что знаешь рядом: связь с другой формулой, пример. Молчать хуже.</li></ol></details>
+    <div class="exps">${EXPRESS.map((s, i) => `<button class="exp ${stepOk(i) ? 'done' : ''} ${i === next ? 'next' : ''}" data-x="${i}"><span class="xi">${s.ico()}</span><span class="xt"><small>шаг ${i + 1} · ~${s.min} мин</small><b>${s.n}</b><small>${s.fin ? `пробный зачёт ${expDone(i).z ? '✓' : '—'} · беседа ${expDone(i).o ? '✓' : '—'}` : `беседа ${expDone(i).o ? '✓' : '—'} · задачи ${expDone(i).p ? '✓' : '—'}`}</small></span><span class="sjgo">${stepOk(i) ? '✓' : '→'}</span></button>`).join('')}</div>
+    ${weak ? `<button class="go" id="weak">Повторить то, что не знала (${weak})</button>` : ''}
+    <p class="foot">Отметки «знаю / не знаю» запоминаются. После экспресса переходи к уровням-кувшинкам по темам, где было больше всего «не знаю».</p>`;
+  window.scrollTo(0, 0);
+  document.getElementById('bk').onclick = home;
+  app.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => expStep(+b.dataset.x));
+  const w = document.getElementById('weak'); if (w) w.onclick = () => oralRound(ORAL.filter((o) => (P.oral || {})[oralKey(o)] === 'no'), 'Повтор: то, что не знала', expressScreen);
+}
+function expStep(i) {
+  const s = EXPRESS[i], qs = s.fin ? null : ORAL.filter((o) => s.t.includes(o[0]));
+  const back = () => expStep(i);
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Экспресс к зачёту</button></div>
+    <div class="hero">${s.ico()}<div class="bubble">${s.fin ? 'Финал: сначала пробный зачёт на время, потом беседа — вопросы из всех тем, больше всего тех, что были «не знаю».' : 'Сначала беседа: читай вопрос, отвечай вслух, потом сверяйся. Потом задачи по этой же теме.'}</div></div>
+    <div><div class="hand">шаг ${i + 1} из ${EXPRESS.length}</div><h1>${s.n}</h1></div>
+    ${s.fin ? '' : s.t.map((t) => (TOPICS[t] ? theoryHtml(t, false, 'Теория: ' + TOPICS[t].t) : '')).join('')}
+    ${s.fin ? `<button class="go" id="z">1. Пробный зачёт (12 вопросов, 35 минут) ${expDone(i).z ? '✓' : ''}</button>
+      <button class="go" id="o">2. Беседа вперемешку (15 вопросов) ${expDone(i).o ? '✓' : ''}</button>`
+    : `<button class="go" id="o">1. Беседа с преподавателем (${qs.length} вопросов) ${expDone(i).o ? '✓' : ''}</button>
+      <button class="go" id="p">2. Задачи по теме (8 заданий) ${expDone(i).p ? '✓' : ''}</button>`}
+    ${i + 1 < EXPRESS.length ? `<button class="ghost" id="nx">Следующий шаг →</button>` : ''}`;
+  window.scrollTo(0, 0);
+  document.getElementById('bk').onclick = expressScreen;
+  const nx = document.getElementById('nx'); if (nx) nx.onclick = () => expStep(i + 1);
+  if (s.fin) {
+    document.getElementById('z').onclick = () => { expMark(i, 'z'); krIntro('zach'); };
+    document.getElementById('o').onclick = () => {
+      const st = (o) => (P.oral || {})[oralKey(o)]; const pr = (o) => st(o) === 'no' ? 0 : st(o) === 'mid' ? 1 : !st(o) ? 2 : 3;
+      const list = shuffle(ORAL).sort((a, b) => pr(a) - pr(b)).slice(0, 15);
+      oralRound(shuffle(list), 'Беседа вперемешку', back, () => expMark(i, 'o'));
+    };
+  } else {
+    document.getElementById('o').onclick = () => oralRound(qs, 'Беседа: ' + s.n, back, () => expMark(i, 'o'));
+    document.getElementById('p').onclick = () => { expMark(i, 'p'); play({ n: 'X' + (i + 1), name: s.n, custom: () => tvRound(s.t, 8), back, backLabel: 'К шагу экспресса', nextL: i + 2 < EXPRESS.length ? () => expStep(i + 1) : null }); };
+  }
+}
+function oralRound(list, name, back, onDone) {
+  let k = 0, tally = { ok: 0, mid: 0, no: 0 };
+  const card = () => {
+    if (k >= list.length) return fin();
+    const o = list[k];
+    app.innerHTML = `
+      <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${k / list.length * 100}%"></i><span class="hop go2" style="left:${k / list.length * 100}%">${ICO.frog(26, '#7d74e0', '#e3dfff')}</span></div></div>
+      <div class="card"><span class="critter">${ANIMAL(o[0])}</span><p class="tlabel">Беседа · <b>${M(TOPICS[o[0]] ? TOPICS[o[0]].t : '')}</b></p>
+        <p class="ask">Преподаватель спрашивает:</p><div class="eq" style="text-align:left">${M(md(o[1]))}</div>
+        <p class="bsum" style="margin-top:8px">Ответь вслух или проговори про себя, как на зачёте. Потом открой образец.</p></div>
+      <button class="go" id="show">Показать, как ответить</button>
+      <div id="ans"></div>`;
+    window.scrollTo(0, 0);
+    document.getElementById('bk').onclick = () => back();
+    document.getElementById('show').onclick = () => {
+      document.getElementById('show').remove();
+      document.getElementById('ans').innerHTML = `
+        <div class="rule"><p><b>Как ответить.</b> ${M(md(o[2]))}</p>${o[3] ? `<p><b>Если спросят дальше.</b> ${M(md(o[3]))}</p>` : ''}</div>
+        <p class="bsum">Как получилось?</p>
+        <div class="orb"><button class="ghost" data-r="ok">Знаю</button><button class="ghost" data-r="mid">Отчасти</button><button class="ghost" data-r="no">Не знаю</button></div>`;
+      app.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => {
+        P.oral = P.oral || {}; P.oral[oralKey(o)] = b.dataset.r; tally[b.dataset.r]++;
+        if (b.dataset.r === 'ok') { P.xp += 3; bump(); } markDay(); save(); k++; card();
+      });
+    };
+  };
+  const fin = () => {
+    if (onDone) onDone();
+    const bad = list.filter((o) => P.oral[oralKey(o)] !== 'ok');
+    app.innerHTML = `
+      <div class="res">${tally.no ? ICO.turtle(80) : ICO.frogEat(110)}
+      <div class="hand">${tally.no ? 'Повтори то, что не получилось' : 'Беседа пройдена!'}</div><h1>${name}</h1>
+      <h2>Знаю: ${tally.ok} · отчасти: ${tally.mid} · не знаю: ${tally.no}</h2>
+      ${bad.length ? `<div class="mist"><b>Повторить:</b>${bad.map((o) => `<div>${M(md(o[1]))}</div>`).join('')}</div><button class="go" id="rep" style="width:100%">Ещё раз только эти (${bad.length})</button>` : ''}
+      <button class="ghost" id="hm" style="width:100%">Дальше</button></div>`;
+    window.scrollTo(0, 0);
+    document.getElementById('hm').onclick = back;
+    const r = document.getElementById('rep'); if (r) r.onclick = () => oralRound(bad, name, back);
+  };
+  card();
+}
+
 function start() {
   CUR = null; FAM = null;
   const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length, er = (tv) => Object.values(P.err || {}).filter((e) => !e.fixed && isTv(e.t) === tv).length;
@@ -4055,7 +4229,7 @@ function start() {
     <div><div class="hand">болото знаний · сессия</div><h1>Подготовка к сессии</h1></div>
     ${resumeHtml()}
     <div class="subjs">
-      ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'защита курсовой · пн 21.12, 13:00', LEVELS)}
+      ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'защита курсовой перенесена — дату уточнить', LEVELS)}
       ${card('tv', ICO.frog(54, '#7d74e0', '#e3dfff'), 'Теория вероятностей и математическая статистика', 'зачёт · пн 21.12, 14:45', TV_LEVELS)}
     </div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
@@ -4085,6 +4259,7 @@ function homeTv() {
     </div>
     <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Болото дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
     ${resumeHtml()}
+    <button class="expgo" id="express">${ICO.frog(54, '#7d74e0', '#e3dfff')}<span class="sj"><b>Экспресс к зачёту</b><small>10 шагов: беседа с преподавателем + задачи · пройдено ${EXPRESS.filter((_, i) => stepOk(i)).length} из ${EXPRESS.length}</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
       <button class="tile hot" data-kr="zach">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробный зачёт</b><small>12 вопросов · 35 минут · лучший ${P.zachBest || 0}%</small></button>
       <button class="tile" id="vars">${ICO.book(40)}<b>Разбор контрольных</b><small>варианты 41, 43 и 81 по шагам, описки в конспекте</small></button>
@@ -4104,7 +4279,7 @@ function homeTv() {
     <p class="foot">Задачи с числами каждый раз новые. Ответ можно вводить десятичной дробью до тысячных или обычной, например 3/8. Таблица Лапласа — в шпаргалке сбоку.</p>`;
   subBind(); resumeBind();
   app.querySelectorAll('[data-tl]').forEach((b) => b.onclick = () => introTv(+b.dataset.tl)); app.querySelectorAll('[data-kr]').forEach((b) => b.onclick = () => krIntro(b.dataset.kr));
-  document.getElementById('vars').onclick = krScreen; document.getElementById('bolt').onclick = bolt; document.getElementById('th').onclick = topics; document.getElementById('zoo').onclick = zooScreen; document.getElementById('bkp').onclick = backupScreen;
+  document.getElementById('vars').onclick = krScreen; document.getElementById('express').onclick = expressScreen; document.getElementById('bolt').onclick = bolt; document.getElementById('th').onclick = topics; document.getElementById('zoo').onclick = zooScreen; document.getElementById('bkp').onclick = backupScreen;
   const rp = document.getElementById('rep'); if (rp) rp.onclick = () => retry(openErr, 'Повтор ошибок');
 }
 
@@ -4125,7 +4300,7 @@ function home() {
   app.innerHTML = `
     ${subTabs()}
     <div class="hero">${ICO.frog(72)}<div class="bubble">${dn >= goal ? 'Ква! Цель дня выполнена — болото гордится тобой.' : 'Ква! Цель на сегодня — ' + goal + ' верных ответов. Уже ' + dn + '.'}</div></div>
-    <div><div class="hand">болото знаний · к защите в понедельник</div><h1>Тренажёр по диффурам</h1></div>
+    <div><div class="hand">болото знаний · защита перенесена</div><h1>Тренажёр по диффурам</h1></div>
     <div class="stats">
       <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
       <div class="stat"><b>${ICO.lily(20)}${done}/${LEVELS.length}</b><span>уровни</span></div>
