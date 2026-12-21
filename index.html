@@ -445,6 +445,30 @@ body[data-sub="du"], body[data-sub="tv"], body[data-sub="mv"], body[data-sub="fz
 .thsw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px; }
 .thsw button { border: 0; background: none; border-radius: 999px; padding: 8px 4px; font: 600 .82rem var(--f-body); color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; line-height: 1.15; }
 .thsw button span { font-size: 1.05rem; } .thsw button.on { background: var(--pen); color: var(--pen-ink); }
+/* вечер и ночь на фоне, растущий мир */
+#scene .sc-night { position: absolute; inset: 0; width: 100%; height: 100%; }
+body[data-tod="eve"]:not([data-sub="start"]) #scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 150, 90, .22), rgba(255, 120, 140, .08) 45%, transparent 75%); }
+body[data-tod="night"]:not([data-sub="start"]) #scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 30, 80, .30), rgba(20, 30, 80, .12) 60%, rgba(20, 30, 80, .2)); }
+/* жители радуются и огорчаются */
+.fb.ok .critter2 { animation: joy .55s cubic-bezier(.3, 1.6, .5, 1); } .fb.no .critter2 { animation: sad .6s ease; } .fb.ok.combo .critter2 { animation: dance 1.1s ease-in-out; }
+@keyframes joy { 0% { transform: translateY(0) scale(.8); } 45% { transform: translateY(-14px) scale(1.06); } 100% { transform: none; } }
+@keyframes sad { 0% { transform: none; } 30% { transform: translateY(6px) scale(.9); } 60% { transform: translateX(-4px) scale(.92); } 100% { transform: none; } }
+@keyframes dance { 0%, 100% { transform: none; } 20% { transform: translateY(-12px) rotate(-10deg); } 40% { transform: translateY(0) rotate(8deg); } 60% { transform: translateY(-10px) rotate(-8deg); } 80% { transform: rotate(6deg); } }
+.lvl.next::before { animation: pulseM 2.4s ease-in-out infinite; } @keyframes pulseM { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--acc) 30%, transparent); } }
+.lvl.done::before { box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 55%, transparent); }
+/* план, беседа голосом, звёздочки, настройки, статистика */
+.daily.plan small { color: var(--muted); font-size: .86rem; } .plh { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .daily.plan .go { margin-top: 4px; padding: 10px; }
+.say { background: var(--card); border: 1.5px dashed var(--line); border-radius: 18px; padding: 8px 12px; } .say summary { cursor: pointer; color: var(--pen); font-weight: 600; font-size: .92rem; }
+.say textarea { width: 100%; margin: 8px 0 6px; font: 1rem/1.45 var(--f-body); padding: 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); resize: vertical; }
+.kw p { margin: 4px 0; } .kwh, .kwm { display: inline-block; padding: 1px 8px; border-radius: 999px; margin: 2px 2px 0 0; font-size: .86rem; } .kwh { background: var(--good-bg); color: var(--good); } .kwm { background: var(--bad-bg); color: var(--bad); }
+.alg summary .star { border: 0; background: none; color: var(--gold); font-size: 1.15rem; padding: 0 6px 0 0; cursor: pointer; line-height: 1; }
+.sets { display: flex; flex-direction: column; background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; overflow: hidden; }
+.setrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border: 0; background: none; color: var(--ink); font: 500 1rem var(--f-body); text-align: left; } .setrow + .setrow { border-top: 1px solid var(--line); } .setrow.warn span { color: var(--margin); }
+.sw { width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; flex: none; transition: background .2s; } .sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); } .sw.on { background: var(--acc); } .sw.on::after { left: 21px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--margin); margin-left: 4px; vertical-align: middle; }
+.stcard { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; } .stcard small { color: var(--muted); font-size: .84rem; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 48px; } .bars i { flex: 1; background: var(--acc); border-radius: 6px 6px 2px 2px; min-height: 3px; }
+@media (prefers-reduced-motion: reduce) { .fb .critter2, .lvl.next::before { animation: none !important; } }
 /* переходы: экран мягко появляется, кнопки нажимаются */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 #app.enter > * { animation: rise .32s cubic-bezier(.2, .7, .3, 1) both; }
@@ -475,7 +499,7 @@ body { transition: background-color .3s; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-200208';
+const APP_VERSION = '2026-12-21-201031';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -771,11 +795,11 @@ let P = { stars: {}, xp: 0, best: 0, days: [], topics: {}, err: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) P = Object.assign(P, s); } catch (e) {}
 if (!P.v) { if (P.stars && P.stars[8]) { P.stars[9] = P.stars[8]; delete P.stars[8]; } P.v = 2; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 try { for (const k in (P.err || {})) { const e = P.err[k]; if (e.my && e.right && sameSumTxt(e.my, e.right)) delete P.err[k]; } } catch (e) {}
-function bump() { P.correct = (P.correct || 0) + 1; const d = today(); if (!P.daily || P.daily.d !== d) P.daily = { d, n: 0 }; P.daily.n++; if (P.daily.n === 20) P.goalDays = (P.goalDays || 0) + 1; }
+function bump() { fxOk(); P.correct = (P.correct || 0) + 1; const d = today(); if (!P.daily || P.daily.d !== d) P.daily = { d, n: 0 }; P.daily.n++; if (P.daily.n === 20) P.goalDays = (P.goalDays || 0) + 1; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
 const today = () => new Date().toISOString().slice(0, 10);
 if (P.correct === undefined) P.correct = Object.values(P.topics || {}).reduce((a, h) => a + h.filter(Boolean).length, 0);
-function markDay() { const d = today(); if (!P.days.includes(d)) { P.days.push(d); P.days = P.days.slice(-60); } save(); }
+function markDay() { const d = today(); if (!P.days.includes(d)) { P.days.push(d); P.days = P.days.slice(-60); } save(); autoBackup(); }
 function streak() {
   let n = 0; const d = new Date();
   for (;;) { const s = d.toISOString().slice(0, 10); if (P.days.includes(s)) { n++; d.setDate(d.getDate() - 1); } else break; }
@@ -1193,10 +1217,12 @@ function cheatOpen() {
   const base = cur ? famOf(cur) : FAM === 'int' ? INT_ORDER : FAM === 'der' ? DER_ORDER : P.sub === 'tv' ? TV_CHEAT : P.sub === 'fz' ? FZ_CHEAT : P.sub === 'mv' ? [] : ALGO_ORDER;
   let order = cur && ALGO[cur] ? [cur, ...base.filter((k) => k !== cur)] : base;
   if (cur === 'full') order = ['full', 'dd_x', ...order.filter((k) => k !== 'full' && k !== 'dd_x')];
-  const pinned = '';
+  const mine = (P.myCheat || []).filter((k) => ALGO[k] && (base.includes(k) || k === cur)); order = [...mine, ...order.filter((k) => !mine.includes(k))];
+  const pinned = mine.length ? '' : '<p class="foot" style="text-align:left">Нажми ☆ у правила — оно попадёт в «Мою шпаргалку» наверху.</p>';
   sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>${pinned}
-    ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => `<div class="ztw">${M(x)}</div>`).join('')}<${k === 'ych' ? 'ul class="plain"' : 'ol'}>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</${k === 'ych' ? 'ul' : 'ol'}></details>`).join('')}`;
+    ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary><button class="star" data-star="${k}" aria-label="В мою шпаргалку">${mine.includes(k) ? '★' : '☆'}</button>${i === 0 && cur && !mine.includes(cur) ? '<span class="chip">к этому вопросу</span> ' : ''}${mine.includes(k) ? '<span class="chip">моё</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => `<div class="ztw">${M(x)}</div>`).join('')}<${k === 'ych' ? 'ul class="plain"' : 'ol'}>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</${k === 'ych' ? 'ul' : 'ol'}></details>`).join('')}`;
   if (!order.length) sh.insertAdjacentHTML('beforeend', '<p class="foot">Шпаргалка появится вместе с материалами к зачёту.</p>');
+  sh.querySelectorAll('[data-star]').forEach((b) => b.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); const k = b.dataset.star; P.myCheat = P.myCheat || []; P.myCheat = P.myCheat.includes(k) ? P.myCheat.filter((x) => x !== k) : [...P.myCheat, k]; save(); haptic(1); cheatOpen(); });
   sh.classList.add('open'); document.getElementById('shade').hidden = false; sh.scrollTop = 0;
   document.getElementById('shx').onclick = cheatClose;
 }
@@ -1220,8 +1246,8 @@ function keyMap() {
 }
 function logAnswer(q, ok, info) {
   if (!q.topic) return; P.err = P.err || {}; const k = qKey(q); const e = P.err[k];
-  if (ok) { if (e && !e.fixed) { e.fixed = true; e.fd = today(); } }
-  else { const snap = { ...q }; delete snap.tries; delete snap._sh; delete snap._pick; delete snap._r; delete snap._as; delete snap._sel;
+  if (ok) { if (e && !e.fixed) { e.fixed = true; e.fd = today(); e.rv = 1; e.due = addDays(GAPS[0]); } else if (e && e.due && e.due <= today()) { e.rv = (e.rv || 1) + 1; if (e.rv > GAPS.length) delete e.due; else e.due = addDays(GAPS[e.rv - 1]); } }
+  else { fxNo(); const snap = { ...q }; delete snap.tries; delete snap._sh; delete snap._pick; delete snap._r; delete snap._as; delete snap._sel;
     P.err[k] = { k, t: q.topic, ask: q.ask, eq: q.eq ? (q.plain ? q.eq : W$(q.eq)) : '', my: info.html ? '' : info.my, right: info.right, why: q.why, no: info.no || '', n: (e ? e.n : 0) + 1, fixed: false, d: today(), q: snap }; }
   save();
 }
@@ -2010,7 +2036,7 @@ function play(L, st) {
     else det = `<div>${M(md(q.why))}</div>${info.extra || ''}`;
     persist();
     const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? GOOD(74) : BAD(58)}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${q.tv && typeof methHtml === 'function' ? methHtml(q, true) : ''}${q.tv && typeof treeBlock === 'function' ? treeBlock(q) : ''}${q.tv && q.extra && q.extra.length ? `<details class="th" ${ok ? '' : 'open'}><summary>Решение по шагам</summary>${zSteps(q.extra)}</details>` : ''}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}${ok && STRK >= 3 ? ' combo' : ''}"><span class="critter2">${ok ? GOOD(74) : BAD(58)}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${q.tv && typeof methHtml === 'function' ? methHtml(q, true) : ''}${q.tv && typeof treeBlock === 'function' ? treeBlock(q) : ''}${q.tv && q.extra && q.extra.length ? `<details class="th" ${ok ? '' : 'open'}><summary>Решение по шагам</summary>${zSteps(q.extra)}</details>` : ''}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
     const nx = document.getElementById('nx'); nx.onclick = () => { show(); window.scrollTo(0, 0); }; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
@@ -2910,7 +2936,7 @@ const secOpen = (w) => SEC_AT.filter((x) => subPct(w) >= x).length;
 const secTile = () => { const w = WORLD(), k = secOpen(w), nw = k > ((P.secSeen || {})[w] || 0);
   return `<button class="tile ${nw ? 'hot' : ''}" id="secr">${ICO.eyesDark(56)}<b>Тайны: ${WORLDS[w].n.toLowerCase()}</b><small>${nw ? 'открылась новая тайна!' : 'открыто ' + k + ' из 6'}</small></button>`; };
 function secretsScreen() {
-  const w = WORLD(), W = WORLDS[w], k = secOpen(w); P.secSeen = P.secSeen || {}; P.secSeen[w] = k; save();
+  const w = WORLD(), W = WORLDS[w], k = secOpen(w); P.secSeen = P.secSeen || {}; if (k > (P.secSeen[w] || 0)) setTimeout(fxWin, 300); P.secSeen[w] = k; save();
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
     <div class="hero">${MASCOT(70)}<div class="bubble">${W.n} хранит шесть тайн. Они открываются, когда ты проходишь тренажёр: первая — сразу, последняя — на 100%.</div></div>
@@ -5749,13 +5775,13 @@ function oralRound(list, name, back, onDone) {
       <div class="card"><span class="critter">${ANIMAL(o[0])}</span><p class="tlabel">Беседа · <b>${M(TOPICS[o[0]] ? TOPICS[o[0]].t : '')}</b></p>
         <p class="ask">Преподаватель спрашивает:</p><div class="eq" style="text-align:left">${M(md(o[1]))}</div>
         <p class="bsum" style="margin-top:8px">Ответь вслух или проговори про себя, как на зачёте. Потом открой образец.</p></div>
-      <button class="go" id="show">Показать, как ответить</button>
+      ${sayHtml()}<button class="go" id="show">Показать, как ответить</button>
       <div id="ans"></div>`;
     window.scrollTo(0, 0);
-    document.getElementById('bk').onclick = () => back();
+    document.getElementById('bk').onclick = () => back(); sayBind();
     document.getElementById('show').onclick = () => {
       document.getElementById('show').remove();
-      document.getElementById('ans').innerHTML = `
+      document.getElementById('ans').innerHTML = `${sayCheck(o[2] + ' ' + (o[3] || ''))}
         <div class="rule"><p><b>Как ответить.</b> ${M(md(o[2]))}</p>${o[3] ? `<p><b>Если спросят дальше.</b> ${M(md(o[3]))}</p>` : ''}</div>
         <p class="bsum">Как получилось?</p>
         <div class="orb"><button class="ghost" data-r="ok">Знаю</button><button class="ghost" data-r="mid">Отчасти</button><button class="ghost" data-r="no">Не знаю</button></div>`;
@@ -6291,7 +6317,7 @@ const fzTests = (ids) => FZ.filter((t) => !ids || ids.includes(t.id)).flatMap((t
 const fzOrals = (ids) => FZ.filter((t) => !ids || ids.includes(t.id)).flatMap((t) => t.q.map((q) => [t.id, q[0], q[1]]));
 
 function homeFz() {
-  const F = fzP(), read = FZ.filter((t) => F.read[t.id]).length, wrong = Object.keys(F.wrong).length;
+  const F = fzP(), read = FZ.filter((t) => F.read[t.id]).length, DUE = fzDue(), wrong = DUE.size;
   const goal = 20, dn = P.daily && P.daily.d === today() ? P.daily.n : 0;
   app.innerHTML = `
     ${subTabs()}
@@ -6302,14 +6328,14 @@ function homeFz() {
       <div class="stat"><b>${ICO.lily(20)}${read}/${FZ.length}</b><span>темы прочитаны</span></div>
       <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
-    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Цель дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
+    ${planCard(dn, goal)}
     <button class="expgo teachgo" id="fzoral">${ICO.frog(58, '#7fb56a', '#e6f2d6')}<span class="sj"><b>Беседа с преподавателем</b><small>15 вопросов из всех тем вперемешку · отвечаешь вслух, сверяешь с образцом</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
       <button class="tile hot" id="fztest">${ICO.snake(60, 'water')}<b>Тест по всем темам</b><small>20 вопросов с вариантами · лучший ${F.best.all || 0}%</small></button>
       <button class="tile hot" id="fzgame">${ICO.crayfish(58)}<b>Игры по темам</b><small>найди пару и собери цепочку · сыграно ${FZ.filter((t) => (F.game || {})[t.id]).length} из ${FZ.length}</small></button>
       <button class="tile" id="fzcheat">${ICO.turtle(54)}<b>Шпаргалка</b><small>главное по каждой системе на одном экране</small></button>
       ${secTile()}
-      <button class="tile ${wrong ? 'warn' : ''}" id="fzrep">${ICO.gharial(70)}<b>Повторить ошибки</b><small>${wrong ? 'ждут исправления: ' + wrong : 'ошибок нет — гавиал сыт'}</small></button>
+      <button class="tile ${wrong ? 'warn' : ''}" id="fzrep">${ICO.gharial(70)}<b>Повторение дня</b><small>${wrong ? 'повторить сегодня: ' + wrong : 'ошибок нет — гавиал сыт'}</small></button>
     </div>
     <p class="ftop">${ICO.pad(24)} Темы — плыви по течению</p>
     <div class="path">${FZ.map((t, i) => `
@@ -6317,13 +6343,13 @@ function homeFz() {
         <span class="fzi">${t.ico()}</span><b>${i + 1}. ${t.n}</b><small>${F.read[t.id] ? 'прочитано ✓' : 'не прочитано'}${F.best[t.id] != null ? ' · тест ' + F.best[t.id] + '%' : ''}${(F.game || {})[t.id] ? ' · игра ' + '★'.repeat(F.game[t.id]) : ''}</small>
       </button>`).join('')}</div>
     <p class="foot">${FZ_SRC_NOTE}</p>`;
-  subBind(); secBind();
+  subBind(); secBind(); planBind();
   app.querySelectorAll('[data-fz]').forEach((b) => b.onclick = () => fzTopic(+b.dataset.fz));
   document.getElementById('fzoral').onclick = () => fzOral(shuffle(fzOrals()).slice(0, 15), 'Беседа по всем темам', homeFz);
-  document.getElementById('fztest').onclick = () => fzQuiz(shuffle(fzTests()).slice(0, 20), 'Тест по всем темам', 'all', homeFz);
+  document.getElementById('fztest').onclick = () => fzQuiz((() => { const L = shuffle(fzTests()).slice(0, 17); [4, 10, 16].forEach((i) => { const sp = fzSpot(); if (sp) L.splice(i, 0, { spot: sp }); }); return L; })(), 'Тест по всем темам', 'all', homeFz);
   document.getElementById('fzcheat').onclick = cheatOpen;
   document.getElementById('fzgame').onclick = fzGames;
-  const rp = document.getElementById('fzrep'); if (rp && wrong) rp.onclick = () => fzQuiz(shuffle(fzTests().filter((x) => F.wrong[x.k])), 'Повтор ошибок', null, homeFz);
+  const rp = document.getElementById('fzrep'); if (rp && wrong) rp.onclick = () => fzQuiz(shuffle(fzTests().filter((x) => DUE.has(x.k))).slice(0, 10), 'Повторение дня', null, homeFz);
 }
 
 function fzTopic(i) {
@@ -6376,12 +6402,12 @@ function fzOral(list, name, back) {
       <div class="card"><span class="critter">${T.ico()}</span><p class="tlabel">Беседа · <b>${T.n}</b></p>
         <p class="ask">Преподаватель спрашивает:</p><div class="eq" style="text-align:left">${fzEsc(o[1])}</div>
         <p class="bsum" style="margin-top:8px">Ответь вслух или проговори про себя. Потом открой образец.</p></div>
-      <button class="go" id="show">Показать, как ответить</button><div id="ans"></div>`;
+      ${sayHtml()}<button class="go" id="show">Показать, как ответить</button><div id="ans"></div>`;
     window.scrollTo(0, 0);
-    document.getElementById('bk').onclick = back;
+    document.getElementById('bk').onclick = back; sayBind();
     document.getElementById('show').onclick = () => {
       document.getElementById('show').remove();
-      document.getElementById('ans').innerHTML = `<div class="rule"><p><b>Как ответить.</b> ${fzEsc(o[2])}</p></div><p class="bsum">Как получилось?</p>
+      document.getElementById('ans').innerHTML = `${sayCheck(o[2])}<div class="rule"><p><b>Как ответить.</b> ${fzEsc(o[2])}</p></div><p class="bsum">Как получилось?</p>
         <div class="orb"><button class="ghost" data-r="ok">Знаю</button><button class="ghost" data-r="mid">Отчасти</button><button class="ghost" data-r="no">Не знаю</button></div>`;
       app.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => { F.oral[o[1]] = b.dataset.r; tally[b.dataset.r]++; if (b.dataset.r === 'ok') { P.xp += 3; bump(); } markDay(); save(); k++; card(); });
     };
@@ -6399,6 +6425,18 @@ function fzQuiz(list, name, bestKey, back) {
         <p class="bsum">${pc >= 80 ? 'Отлично!' : 'Ошибки сохранены — их можно повторить с главного экрана физиологии.'}</p><button class="go" id="bk">Готово</button></div>`;
       document.getElementById('bk').onclick = back; return;
     }
+    if (list[k].spot) { const S = list[k].spot;
+      app.innerHTML = `
+      <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${k / list.length * 100}%"></i><span class="hop go2" style="left:${k / list.length * 100}%">${HOPI()}</span></div></div>
+      <div class="card"><span class="critter">${TEACHER(56)}</span><p class="tlabel">Найди ошибку · ${k + 1} из ${list.length}</p><div class="eq" style="text-align:left">Три утверждения верные, одно — нет. Найди неверное.</div></div>
+      <div class="opts">${S.st.map((x, j) => `<button class="opt" data-sp="${j}">${fzEsc(x.txt)}</button>`).join('')}</div><div id="fb"></div>`;
+      window.scrollTo(0, 0); document.getElementById('bk').onclick = back;
+      app.querySelectorAll('[data-sp]').forEach((b) => b.onclick = () => { const j = +b.dataset.sp, right = j === S.bad, B = S.st[S.bad];
+        app.querySelectorAll('[data-sp]').forEach((x) => { x.disabled = true; if (+x.dataset.sp === S.bad) x.classList.add('no'); });
+        if (right) { ok++; P.xp += 5; bump(); b.classList.add('ok'); } else { fxNo(); b.classList.add('sel'); } markDay(); save();
+        document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><span class="critter2">${right ? GOOD(64) : BAD(54)}</span><div class="why"><p><b>${right ? 'Нашла!' : 'Не то.'}</b> Неверное утверждение: «${fzEsc(B.txt)}». На самом деле: ${fzEsc(B.right)}. ${fzEsc(B.why)}</p></div></div><button class="go" id="nx">Дальше</button>`;
+        document.getElementById('nx').onclick = () => { k++; card(); }; });
+      return; }
     const it = list[k], T = FZ.find((x) => x.id === it.t), q = it.q, order = shuffle(q[1].map((_, j) => j));
     app.innerHTML = `
       <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${k / list.length * 100}%"></i><span class="hop go2" style="left:${k / list.length * 100}%">${ICO.axolotl(30)}</span></div></div>
@@ -6410,9 +6448,9 @@ function fzQuiz(list, name, bestKey, back) {
       const right = +b.dataset.j === q[2];
       app.querySelectorAll('[data-j]').forEach((x) => { x.disabled = true; if (+x.dataset.j === q[2]) x.classList.add('ok'); });
       if (!right) b.classList.add('no');
-      if (right) { ok++; P.xp += 5; bump(); delete F.wrong[it.k]; } else F.wrong[it.k] = 1;
+      fzSched(it.k, right); if (right) { ok++; P.xp += 5; bump(); delete F.wrong[it.k]; } else { F.wrong[it.k] = 1; fxNo(); }
       markDay(); save();
-      document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}"><div class="why"><p><b>${right ? 'Верно!' : 'Неверно.'}</b> Правильный ответ: ${fzEsc(q[1][q[2]])}. ${fzEsc(q[3])}</p></div></div><button class="go" id="nx">Дальше</button>`;
+      document.getElementById('fb').innerHTML = `<div class="fb ${right ? 'ok' : 'no'}${right && STRK >= 3 ? ' combo' : ''}"><span class="critter2">${right ? GOOD(64) : BAD(54)}</span><div class="why"><p><b>${right ? 'Верно!' : 'Неверно.'}</b> Правильный ответ: ${fzEsc(q[1][q[2]])}. ${fzEsc(q[3])}</p></div></div><button class="go" id="nx">Дальше</button>`;
       document.getElementById('nx').onclick = () => { k++; card(); };
     });
   };
@@ -6544,12 +6582,11 @@ function start() {
       ${card('mv', ICO.dart(52, 'azureus'), 'Материаловедение', 'зачёт', 'чт 24.12, 11:00', 'тропический лес')}
       ${card('fz', ICO.axolotl(60), 'Физиология', 'зачёт', 'пт 25.12, 13:00', 'река')}
     </div>
-    ${themeHtml()}
-    <div class="orb2"><button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия</button><button class="ghost" id="icb">${ICO.eyesDark(30)} Иконка</button></div>
+    <button class="ghost" id="setb">⚙ Настройки: тема, звук, статистика${(!P.lastBak || (new Date() - new Date(P.lastBak)) / 864e5 > 7) ? ' <span class="dot" title="давно не было резервной копии"></span>' : ''}</button>
     <p class="foot">${['du', 'tv', 'mv', 'fz'].every(seen) ? 'Все миры открыты — но тайны в них ещё ждут. ' : 'Миры в тумане ещё не открыты. '}Полоса на карточке — сколько пройдено. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
   window.scrollTo(0, 0);
   app.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => enterWorld(b.dataset.s));
-  resumeBind(start); document.getElementById('bkp').onclick = backupScreen; document.getElementById('icb').onclick = iconScreen; themeBind();
+  resumeBind(start); document.getElementById('setb').onclick = settingsScreen;
 }
 
 // ---------- главный экран теории вероятностей ----------
@@ -6560,7 +6597,7 @@ const blocksNow = () => P.sub === 'tv' ? TV_BLOCKS : BLOCKS.concat(IBLOCKS);
 const roundSub = (R0) => R0.id.t === 'tv' || R0.id.t === 'kr' || (R0.id.t === 'cus' && R0.queue[0] && isTv(R0.queue[0].topic)) ? 'tv' : 'du';
 function homeTv() {
   const done = TV_LEVELS.filter((l) => P.stars[l.n] > 0).length, next = TV_LEVELS.find((l) => !(P.stars[l.n] > 0));
-  const goal = 20, dn = P.daily && P.daily.d === today() ? P.daily.n : 0, have = zooHave(), w = weakList(), openErr = Object.values(P.err || {}).filter((e) => !e.fixed && inSub(e.t));
+  const goal = 20, dn = P.daily && P.daily.d === today() ? P.daily.n : 0, have = zooHave(), w = weakList(), openErr = dueErr();
   app.innerHTML = `
     ${subTabs()}
     <div class="hero">${ICO.octopus(78)}<div class="bubble">${dn >= goal ? 'Цель дня выполнена — всё море гордится тобой!' : 'Привет! Какова вероятность, что ты всё сдашь? Чем больше решишь, тем ближе к единице.'}</div></div>
@@ -6570,7 +6607,7 @@ function homeTv() {
       <div class="stat"><b>${ICO.lily(20)}${done}/${TV_LEVELS.length}</b><span>уровни</span></div>
       <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
-    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Цель дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
+    ${planCard(dn, goal)}
     ${resumeHtml()}
     <button class="expgo teachgo" id="teach">${ICO.seaTurtle(64)}<span class="sj"><b>Что спросит преподаватель</b><small>8 тем к беседе: квантиль, наивероятнейшее число, ковариационная матрица, F(x), схема урн, Лаплас</small></span><span class="sjgo">→</span></button>
     <button class="expgo" id="express">${ICO.seahorse(44)}<span class="sj"><b>Экспресс к зачёту</b><small>10 шагов: беседа с преподавателем + задачи · пройдено ${EXPRESS.filter((_, i) => stepOk(i)).length} из ${EXPRESS.length}</small></span><span class="sjgo">→</span></button>
@@ -6583,7 +6620,7 @@ function homeTv() {
       <button class="tile" data-kr="kr2">${ICO.tang(58)}<b>Пробная КР 2</b><small>равномерный, дисперсия, поток, таблица, плотность · лучший ${P.kr2Best || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.octopus(50)}<b>Охота на формулы</b><small>90 секунд узнавать, чем решать · рекорд ${P.bestTv || 0}</small></button>
       <button class="tile" id="th">${ICO.butterfly(54)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
-      <button class="tile ${openErr.length ? 'warn' : ''}" id="rep">${ICO.shark(66)}<b>Повторить ошибки</b><small>${openErr.length ? 'ждут исправления: ' + openErr.length : 'ошибок нет — акула сыта'}</small></button>
+      <button class="tile ${openErr.length ? 'warn' : ''}" id="rep">${ICO.shark(66)}<b>Повторение дня</b><small>${openErr.length ? 'повторить сегодня: ' + openErr.length : 'ошибок нет — акула сыта'}</small></button>
       <button class="tile" id="zoo">${ICO.shrimp(52)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
       ${secTile()}
     </div>
@@ -6594,10 +6631,10 @@ function homeTv() {
       </button>`).join('')}</div>
     <button class="ghost" id="bkp">${ICO.seaTurtle(34)} Резервная копия прогресса</button>
     <p class="foot">Задачи с числами каждый раз новые. Ответ можно вводить десятичной дробью до тысячных или обычной, например 3/8. Таблица Лапласа — в шпаргалке сбоку.</p>`;
-  subBind(); resumeBind(); secBind();
+  subBind(); resumeBind(); secBind(); planBind();
   app.querySelectorAll('[data-tl]').forEach((b) => b.onclick = () => introTv(+b.dataset.tl)); app.querySelectorAll('[data-kr]').forEach((b) => b.onclick = () => krIntro(b.dataset.kr));
   document.getElementById('vars').onclick = krScreen; document.getElementById('bd').onclick = biletScreen; document.getElementById('express').onclick = expressScreen; document.getElementById('teach').onclick = teachScreen; document.getElementById('bolt').onclick = bolt; document.getElementById('th').onclick = topics; document.getElementById('zoo').onclick = zooScreen; document.getElementById('bkp').onclick = backupScreen;
-  const rp = document.getElementById('rep'); if (rp && openErr.length) rp.onclick = () => retry(openErr, 'Повтор ошибок');
+  const rp = document.getElementById('rep'); if (rp && openErr.length) rp.onclick = () => retryDue(openErr);
 }
 
 // ---------- главный экран ----------
@@ -6607,14 +6644,14 @@ function resumeBind(back) {
   const rd = document.getElementById('rdrop'); if (rd) rd.onclick = () => { delete P.round; save(); (back || home)(); };
 }
 function home() {
-  CUR = null; FAM = null; document.body.dataset.sub = ['tv', 'fz', 'mv'].includes(P.sub) ? P.sub : 'du';
+  CUR = null; FAM = null; document.body.dataset.sub = ['tv', 'fz', 'mv'].includes(P.sub) ? P.sub : 'du'; sceneSet();
   if (P.sub === 'tv') return homeTv();
   if (P.sub === 'fz') return homeFz();
   if (P.sub === 'mv') return homeMv();
   const done = LEVELS.filter((l) => (P.stars[l.n] || 0) > 0).length;
   const next = LEVELS.find((l) => !(P.stars[l.n] > 0));
   const have = zooHave(), goal = 20, dn = P.daily && P.daily.d === today() ? P.daily.n : 0;
-  const openErr = Object.values(P.err || {}).filter((e) => !e.fixed && inSub(e.t));
+  const openErr = dueErr();
   const w = weakList();
   app.innerHTML = `
     ${subTabs()}
@@ -6625,12 +6662,12 @@ function home() {
       <div class="stat"><b>${ICO.lily(20)}${done}/${LEVELS.length}</b><span>уровни</span></div>
       <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
-    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Цель дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
+    ${planCard(dn, goal)}
     ${resumeHtml()}
     <div class="tiles">
       <button class="tile hot" id="exam">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробная защита</b><small>12 заданий · 20 минут · без подсказок · лучший ${P.examBest || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на мух</b><small>60 секунд узнавать вид · рекорд ${P.best}</small></button>
-      <button class="tile ${openErr.length ? 'warn' : ''}" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>${openErr.length ? 'ждут исправления: ' + openErr.length : 'ошибок нет — крокодил сыт'}</small></button>
+      <button class="tile ${openErr.length ? 'warn' : ''}" id="rep">${ICO.croc(66)}<b>Повторение дня</b><small>${openErr.length ? 'повторить сегодня: ' + openErr.length : 'ошибок нет — крокодил сыт'}</small></button>
       <button class="tile" id="th">${ICO.newt(58)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
       <button class="tile" id="zoo">${ICO.turtle(54)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
       ${secTile()}
@@ -6655,8 +6692,8 @@ function home() {
   document.getElementById('zoo').onclick = zooScreen;
   document.getElementById('bkp').onclick = backupScreen;
   document.getElementById('exam').onclick = examIntro;
-  resumeBind(); subBind(); secBind();
-  const rp = document.getElementById('rep'); if (rp && openErr.length) rp.onclick = () => retry(openErr, 'Повтор ошибок');
+  resumeBind(); subBind(); secBind(); planBind();
+  const rp = document.getElementById('rep'); if (rp && openErr.length) rp.onclick = () => retryDue(openErr);
   document.getElementById('iint').onclick = () => intens('int');
   document.getElementById('ider').onclick = () => intens('der');
 }
@@ -6680,12 +6717,14 @@ function backupScreen() {
     <div class="rule"><p><b>1. Сохранить.</b> Нажми «Скопировать код» и вставь его куда-нибудь: в Заметки или себе в Telegram.</p>
       <textarea id="bcode" class="bta" readonly rows="4">${code}</textarea><button class="go" id="bcopy">Скопировать код</button><p class="foot" id="bmsg1" style="text-align:left"></p></div>
     <div class="rule"><p><b>2. Восстановить.</b> Например, после того как заново добавила иконку на экран «Домой». Вставь код и нажми «Восстановить».</p>
-      <textarea id="bin" class="bta" rows="4" placeholder="вставь сюда код"></textarea><button class="go" id="bload">Восстановить прогресс</button><p class="foot" id="bmsg2" style="text-align:left"></p></div>`;
-  document.getElementById('bk').onclick = home;
+      <textarea id="bin" class="bta" rows="4" placeholder="вставь сюда код"></textarea><button class="go" id="bload">Восстановить прогресс</button><p class="foot" id="bmsg2" style="text-align:left"></p></div>
+    ${autoList().length ? `<div class="rule"><p><b>3. Автокопии в телефоне.</b> Тренажёр сам сохраняет копию раз в день (последние три). Если что-то пошло не так — верни вчерашнюю.</p>${autoList().map((a, i) => `<button class="ghost sm" data-auto="${i}" style="margin:4px 4px 0 0">${a.d}</button>`).join('')}</div>` : ''}`;
+  app.querySelectorAll('[data-auto]').forEach((b) => b.onclick = () => { if (!confirm('Вернуть прогресс на ' + b.textContent + '?')) return; try { P = Object.assign({ stars: {}, xp: 0, best: 0, days: [], topics: {}, err: {} }, JSON.parse(autoList()[+b.dataset.auto].p)); subInit(); save(); start(); } catch (e) {} });
+  document.getElementById('bk').onclick = () => (document.body.dataset.sub === 'start' ? settingsScreen() : home());
   document.getElementById('bcopy').onclick = () => {
     const ta = document.getElementById('bcode'), msg = document.getElementById('bmsg1');
     const manual = () => { ta.focus(); ta.select(); msg.textContent = 'Код выделен — нажми «Скопировать» в меню телефона.'; };
-    try { navigator.clipboard.writeText(code).then(() => { msg.textContent = 'Скопировано! Сохрани код в Заметках.'; }, manual); } catch (e) { manual(); }
+    try { navigator.clipboard.writeText(code).then(() => { msg.textContent = 'Скопировано! Сохрани код в Заметках.'; P.lastBak = today(); save(); }, manual); } catch (e) { manual(); }
   };
   document.getElementById('bload').onclick = () => {
     const msg = document.getElementById('bmsg2');
@@ -7051,11 +7090,11 @@ const SCENES = {
 function sceneSet() {
   let el = document.getElementById('scene');
   if (!el) { el = document.createElement('div'); el.id = 'scene'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
-  const w = document.body.dataset.sub || 'start', S = SCENES[w] || SCENES.start;
-  if (el.dataset.w === w) return; el.dataset.w = w;
-  el.innerHTML = `<svg class="sc-top" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice">${S.top}</svg><svg class="sc-bot" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">${S.bot}</svg>`;
+  const w = document.body.dataset.sub || 'start', S = SCENES[w] || SCENES.start, g = w === 'start' ? 0 : Math.min(3, Math.floor(subPct(w) / 25)), tod = document.body.dataset.tod || 'day', key = w + g + tod;
+  if (el.dataset.w === key) return; el.dataset.w = key;
+  el.innerHTML = `<svg class="sc-top" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice">${S.top}</svg><svg class="sc-bot" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">${S.bot}${(GROW[w] || []).slice(0, g).join('')}</svg>${tod === 'night' && w !== 'start' ? NIGHT(w) : ''}`;
 }
-new MutationObserver(sceneSet).observe(document.body, { attributes: true, attributeFilter: ['data-sub'] });
+new MutationObserver(sceneSet).observe(document.body, { attributes: true, attributeFilter: ['data-sub', 'data-tod'] });
 // морская черепаха, перерисованная: высокий панцирь с яркими щитками, крупная голова, большие ласты
 ICO.seaTurtle = (w = 64) => svg(w, '0 0 96 64',
   _dk('<path d="M58 30 C62 18 72 9 86 6 C80 16 72 26 64 34 Z" fill="#8fcaa0"/>') + _dk('<path d="M18 42 C10 44 4 50 2 56 C10 55 18 51 24 46 Z" fill="#8fcaa0"/>') +
@@ -7085,7 +7124,7 @@ function iconScreen() {
     <div><div class="hand">иконка приложения</div><h1>Выбери иконку</h1></div>
     <div class="icgrid">${ICONS.map((x) => `<button class="icv ${x.k === cur ? 'on' : ''}" data-ic="${x.k}"><img src="${x.pv}" alt="" width="84" height="84"><b>${x.n}</b><small>${x.d}</small></button>`).join('')}</div>
     <div class="rule"><p><b>Как поменять на телефоне.</b> Выбери иконку здесь, потом удали старую иконку «Сессия» с экрана «Домой» и добавь сайт заново: в Safari «Поделиться» → «На экран „Домой“». Прогресс не пропадёт — он хранится в самом сайте.</p></div>`;
-  window.scrollTo(0, 0); document.getElementById('bk').onclick = start;
+  window.scrollTo(0, 0); document.getElementById('bk').onclick = settingsScreen;
   app.querySelectorAll('[data-ic]').forEach((b) => b.onclick = () => { try { localStorage.setItem('du-igra-icon', b.dataset.ic); } catch (e) {} iconApply(); iconScreen(); });
 }
 
@@ -7097,12 +7136,167 @@ const themeHtml = () => `<div class="thsw" role="group" aria-label="Тема">${
 const themeBind = () => app.querySelectorAll('[data-th]').forEach((b) => b.onclick = () => { try { localStorage.setItem('du-igra-theme', b.dataset.th); } catch (e) {} themeApply(); app.querySelectorAll('[data-th]').forEach((x) => x.classList.toggle('on', x === b)); });
 themeApply();
 
+
+// ================= настройки, звуки, вибрация, реакции, смена суток, рост мира =================
+const SKEY = 'du-igra-set';
+const SET = (() => { try { return Object.assign({ snd: true, vib: true }, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { return { snd: true, vib: true }; } })();
+const setSave = () => { try { localStorage.setItem(SKEY, JSON.stringify(SET)); } catch (e) {} };
+let ACX = null;
+function tone(seq) { // seq: [[частота от, до, длительность, тип, громкость, задержка]]
+  if (!SET.snd) return;
+  try { ACX = ACX || new (window.AudioContext || window.webkitAudioContext)(); if (ACX.state === 'suspended') ACX.resume();
+    const t0 = ACX.currentTime;
+    for (const [f1, f2, d, type, v, dl] of seq) { const o = ACX.createOscillator(), g = ACX.createGain(), t = t0 + (dl || 0);
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.12, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ACX.destination); o.start(t); o.stop(t + d + 0.02); }
+  } catch (e) {}
+}
+const HAPT = (() => { try { const l = document.createElement('label'); l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:fixed;left:-200px;top:0;opacity:0;pointer-events:none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; l.appendChild(i); document.body.appendChild(l); return l; } catch (e) { return null; } })();
+function haptic(n = 1) { if (!SET.vib) return; try { if (navigator.vibrate) { navigator.vibrate(n > 1 ? [14, 70, 14] : 14); return; } if (HAPT) { HAPT.click(); if (n > 1) setTimeout(() => HAPT.click(), 110); } } catch (e) {} }
+let STRK = 0;
+const fxOk = () => { STRK++; tone([[880, 320, 0.13, 'sine', 0.13]]); if (STRK % 5 === 0) tone([[523, 523, 0.1, 'triangle', 0.08, 0.12], [659, 659, 0.1, 'triangle', 0.08, 0.22], [784, 784, 0.18, 'triangle', 0.08, 0.32]]); haptic(1); };
+const fxNo = () => { STRK = 0; tone([[220, 130, 0.18, 'triangle', 0.08]]); haptic(2); };
+const fxWin = () => { tone([[523, 523, 0.12, 'triangle', 0.09], [659, 659, 0.12, 'triangle', 0.09, 0.12], [784, 784, 0.12, 'triangle', 0.09, 0.24], [1047, 1047, 0.3, 'sine', 0.08, 0.36]]); haptic(2); };
+
+// время суток: день, вечер, ночь — меняет только фон
+function todSet() { const h = new Date().getHours(); document.body.dataset.tod = h >= 6 && h < 17 ? 'day' : h >= 17 && h < 21 ? 'eve' : 'night'; }
+todSet(); setInterval(todSet, 10 * 60 * 1000);
+// рост мира: на 25, 50 и 75 % прохождения на фоне появляется больше жизни
+const GROW = {
+  du: [_lily(200, 205, 22, true), _lily(350, 224, 26, true) + _cattail(64, 130, 6), _lily(120, 250, 24, true) + _lily(260, 290, 20, true) + _cattail(340, 120, -6)],
+  tv: ['<g class="sway" style="transform-origin:150px 282px"><path d="M150 282 V236 M150 260 Q136 252 134 236 M150 250 Q166 242 166 226" stroke="#f5a3c7" stroke-width="6" stroke-linecap="round" fill="none"/></g>', '<polygon points="250,268 254,278 265,278 256,285 259,296 250,289 241,296 244,285 235,278 246,278" fill="#f39a4c" stroke="#f39a4c" stroke-width="3" stroke-linejoin="round"/><ellipse cx="200" cy="278" rx="16" ry="11" fill="#7fc49a"/><path d="M188 276 q6 -5 12 0 t12 0" stroke="#5fa47a" stroke-width="2" fill="none"/>', '<g class="wave1"><path d="M60 170 q10 -8 20 0 q-10 8 -20 0 Z M80 170 l8 -6 v12 Z" fill="#f5823a"/><path d="M300 200 q10 -8 20 0 q-10 8 -20 0 Z M320 200 l8 -6 v12 Z" fill="#f2c230"/></g>'],
+  mv: ['<g transform="translate(170 290)">' + [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-6" rx="4" ry="6" fill="#d66ad1" transform="rotate(${a})"/>`).join('') + '<circle r="2.4" fill="#f6e27a"/></g>', '<g transform="translate(260 292)"><path d="M0 0 Q-16 -24 -10 -40 Q-2 -20 0 -4 Q2 -24 10 -42 Q16 -24 0 0 Z" fill="#4fae5f"/><circle cy="-8" r="5" fill="#f2852f"/></g>', '<g transform="translate(90 200)"><path d="M0 0 q-10 -12 -18 -4 q8 8 18 4 Z M0 0 q10 -12 18 -4 q-8 8 -18 4 Z" fill="#6fb3e6"/><path d="M0 -4 v8" stroke="#1d1d1f" stroke-width="2"/></g>'],
+  fz: ['<g transform="translate(160 240)"><path d="M0 0 C3 -5 3 -10 0 -15 C-3 -10 -3 -5 0 0 Z" fill="#a99cf0"/><path d="M0 0 C-5 -2 -10 2 -10 5 C-5 6 -2 3 0 0 Z M0 0 C5 -2 10 2 10 5 C5 6 2 3 0 0 Z" fill="#7f6ee0"/><path d="M0 0 V60" stroke="#4f9a5a" stroke-width="2"/></g>', '<ellipse cx="220" cy="296" rx="22" ry="8" fill="#8f9a8c"/><ellipse cx="216" cy="290" rx="10" ry="3" fill="#7cbf5a" opacity=".8"/>', '<g class="wave1"><path d="M80 230 q10 -6 20 0 q-10 6 -20 0 Z M100 230 l7 -5 v10 Z" fill="#f2a83a"/></g>']
+};
+const NIGHT = (w) => '<svg class="sc-night" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">' + [[30, 20], [90, 50], [150, 14], [210, 40], [270, 24], [340, 60], [380, 18], [120, 90], [300, 110]].map(([x, y], i) => `<circle class="twk" style="animation-delay:${(i * 0.6) % 3}s" cx="${x}" cy="${y}" r="${i % 2 ? 1.2 : 1.7}" fill="#eef3ff"/>`).join('') +
+  (w === 'tv' ? '' : [[60, 220, 0], [330, 200, 1.2], [200, 250, 2.4]].map(([x, y, d]) => `<circle class="ffly" style="animation-delay:${d}s" cx="${x}" cy="${y}" r="2.4" fill="#f6e27a"/>`).join('')) + '</svg>';
+
+// ================= план до экзамена, «последний час» =================
+const EXAMS = { du: null, tv: '2026-12-21T13:00', mv: '2026-12-24T11:00', fz: '2026-12-25T13:00' };
+const EXNAME = { du: 'защиты', tv: 'зачёта', mv: 'зачёта', fz: 'зачёта' };
+function planUnits(sub) { // что осталось пройти: имена и признак «сделано»
+  if (sub === 'du') return LEVELS.map((l) => ({ n: 'уровень ' + l.n, done: (P.stars[l.n] || 0) > 0 }));
+  if (sub === 'tv') return TV_LEVELS.map((l, i) => ({ n: 'уровень ' + (i + 1), done: (P.stars[l.n] || 0) > 0 }));
+  if (sub === 'fz') return FZ.map((t, i) => ({ n: (i + 1) + '. ' + t.n.split(/\s/)[0].replace(/,$/, '').toLowerCase(), done: !!(P.fz && P.fz.read[t.id]) }));
+  return [];
+}
+function planCard(dn, goal) {
+  const w = WORLD(), ex = EXAMS[w], left = planUnits(w).filter((u) => !u.done);
+  const ms = ex ? new Date(ex) - new Date() : null, days = ms != null ? Math.ceil(ms / 864e5) : null;
+  let head = '', plan = '';
+  if (ms != null && ms > 0) {
+    head = days <= 1 ? `${EXNAME[w][0].toUpperCase() + EXNAME[w].slice(1)} уже завтра` : `До ${EXNAME[w]} ${days} ${numW(days, 'день', 'дня', 'дней')}`;
+    const per = Math.max(1, Math.ceil(left.length / Math.max(1, days - 1)));
+    plan = left.length ? `План на сегодня: ${left.slice(0, per).map((u) => u.n).join(', ')}` : 'Всё пройдено — повторяй ошибки и тайные ловушки.';
+  } else if (!ex) { head = 'Дату уточним'; plan = left.length ? `Осталось: ${left.length}. В день достаточно 1–2.` : 'Всё пройдено!'; }
+  else { head = 'Зачёт уже прошёл'; plan = 'Можно повторять, когда захочется.'; }
+  const last = ms != null && ms > 0 && ms < 36 * 36e5;
+  return `<div class="daily plan"><div class="plh"><b>${head}</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div><small>${plan}</small>${last ? '<button class="go" id="lasth">Последний час: 15 минут самого важного</button>' : ''}</div>`;
+}
+const planBind = () => { const b = document.getElementById('lasth'); if (b) b.onclick = lastHour; };
+function lastHour() {
+  const w = WORLD(), weak = w === 'fz' ? [] : weakList().slice(0, 4);
+  const traps = w === 'fz' ? FZ.map((t) => t.s.find((x) => x && x.note)).filter(Boolean).slice(0, 6).map((x) => x.note) : weak.map((x) => TOPICS[x.t] && TOPICS[x.t].trap).filter(Boolean);
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div class="hero">${TEACHER(70)}<div class="bubble">Спокойно. За 15 минут пройдём только самое важное — без новых тем.</div></div>
+    <div><div class="hand">перед экзаменом</div><h1>Последний час</h1></div>
+    <div class="secs"><div class="sec open"><span class="sn">1</span><p><b>5 минут — твоя шпаргалка.</b> Пробеги глазами то, что отметила звёздочкой. <button class="ghost sm" id="lh1">Открыть шпаргалку</button></p></div>
+    <div class="sec open"><span class="sn">2</span><p><b>3 минуты — ловушки.</b></p></div>
+    ${traps.length ? `<div class="rule">${traps.map((t) => `<p>• ${w === 'fz' ? fzEsc(t) : M(md(t))}</p>`).join('')}</div>` : ''}
+    <div class="sec open"><span class="sn">3</span><p><b>7 минут — 10 заданий</b> из ошибок и слабых тем. <button class="ghost sm" id="lh3">Начать</button></p></div></div>`;
+  window.scrollTo(0, 0); document.getElementById('bk').onclick = home; document.getElementById('lh1').onclick = cheatOpen;
+  document.getElementById('lh3').onclick = () => { if (w === 'fz') { const d = fzDue(); fzQuiz(shuffle(fzTests().filter((x) => d.has(x.k))).concat(shuffle(fzTests())).slice(0, 10), 'Последний час', null, home); } else retryDue(dueErr().length ? dueErr() : Object.values(P.err || {}).filter((e) => inSub(e.t)), 'Последний час', 10); };
+}
+
+// ================= повторение с интервалами: 1, 3, 7 дней =================
+const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const GAPS = [1, 3, 7];
+const dueErr = () => Object.values(P.err || {}).filter((e) => inSub(e.t) && (!e.fixed || (e.due && e.due <= today())));
+function retryDue(errs, name = 'Повторение дня', n = 10) {
+  const km = keyMap();
+  play({ n: 0, name, custom: () => shuffle(errs).slice(0, n).map((e) => (e.q ? { ...e.q } : km[e.k] && km[e.k]())).filter(Boolean) });
+}
+function fzDue() { const F = fzP(); F.rev = F.rev || {}; const s = new Set(Object.keys(F.wrong)); for (const k in F.rev) if (F.rev[k].due && F.rev[k].due <= today()) s.add(k); return s; }
+function fzSched(k, right) { const F = fzP(); F.rev = F.rev || {};
+  if (!right) { delete F.rev[k]; return; }
+  if (F.wrong[k]) { F.rev[k] = { rv: 1, due: addDays(GAPS[0]) }; return; }
+  const r = F.rev[k]; if (r && r.due && r.due <= today()) { r.rv++; if (r.rv > GAPS.length) delete F.rev[k]; else r.due = addDays(GAPS[r.rv - 1]); } }
+
+// ================= «объясни сама» + голос: сверка ключевых слов с образцом =================
+const kwStem = (w) => w.toLowerCase().replace(/ё/g, 'е').slice(0, 5);
+function kwOf(html) { const t = String(html).replace(/<[^>]+>/g, ' ').replace(/\$[^$]*\$/g, ' ').replace(/\\[a-z]+/gi, ' ');
+  const seen = new Set(), out = []; for (const w of t.match(/[А-Яа-яЁё]{6,}/g) || []) { const s = kwStem(w); if (!seen.has(s)) { seen.add(s); out.push(w.toLowerCase()); } } return out.slice(0, 10); }
+const sayHtml = () => `<details class="say"><summary>Сначала ответить самой — голосом или текстом</summary><textarea id="say" rows="4" placeholder="Расскажи своими словами, как ответила бы преподавателю"></textarea>${(window.SpeechRecognition || window.webkitSpeechRecognition) ? '<button class="ghost sm" id="mic">🎙 Говорить</button>' : '<p class="foot" style="text-align:left">Можно надиктовать: кнопка микрофона на клавиатуре.</p>'}</details>`;
+function sayBind() {
+  const m = document.getElementById('mic'); if (!m) return; let rec = null;
+  m.onclick = () => { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'ru-RU'; rec.interimResults = false; rec.continuous = true; m.textContent = '■ Остановить';
+    rec.onresult = (e) => { const ta = document.getElementById('say'); for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) ta.value += (ta.value ? ' ' : '') + e.results[i][0].transcript; };
+    rec.onend = () => { rec = null; const b = document.getElementById('mic'); if (b) b.textContent = '🎙 Говорить'; }; rec.onerror = rec.onend; try { rec.start(); } catch (e) { rec = null; } };
+}
+function sayCheck(sample) {
+  const ta = document.getElementById('say'), mine = ta ? ta.value.trim() : ''; if (!mine) return '';
+  const kw = kwOf(sample); if (!kw.length) return '';
+  const my = new Set((mine.match(/[А-Яа-яЁё]{4,}/g) || []).map(kwStem)), hit = kw.filter((w) => my.has(kwStem(w))), miss = kw.filter((w) => !my.has(kwStem(w)));
+  return `<div class="rule kw"><p><b>Сверка с образцом:</b> ${hit.length} из ${kw.length} главных слов.</p>${hit.length ? `<p>Назвала: ${hit.map((w) => `<span class="kwh">${w}</span>`).join(' ')}</p>` : ''}${miss.length ? `<p>Пропустила: ${miss.map((w) => `<span class="kwm">${w}</span>`).join(' ')}</p>` : ''}</div>`;
+}
+
+// ================= «найди ошибку» в тесте физиологии =================
+function fzSpot() { // четыре утверждения из разных вопросов, одно неверное
+  const pool = shuffle(fzTests()).slice(0, 4); if (pool.length < 4) return null;
+  const bad = Math.floor(Math.random() * 4);
+  const st = pool.map((it, i) => { const q = it.q; let j = q[2]; if (i === bad) { const wr = q[1].map((_, x) => x).filter((x) => x !== q[2]); j = pick(wr); } return { t: it.t, txt: q[0].replace(/[\s?:—–-]+$/, '') + ' — ' + q[1][j], right: q[1][q[2]], why: q[3] }; });
+  return { st, bad };
+}
+
+// ================= автокопии, статистика, работа без интернета =================
+function autoBackup() { try { const k = 'du-igra-bak', L = JSON.parse(localStorage.getItem(k) || '[]'), d = today(); if (L.length && L[L.length - 1].d === d) return; L.push({ d, p: JSON.stringify(P) }); localStorage.setItem(k, JSON.stringify(L.slice(-3))); } catch (e) {} }
+const autoList = () => { try { return JSON.parse(localStorage.getItem('du-igra-bak') || '[]'); } catch (e) { return []; } };
+let LASTACT = Date.now();
+['pointerdown', 'keydown', 'scroll'].forEach((ev) => addEventListener(ev, () => { LASTACT = Date.now(); }, { passive: true }));
+setInterval(() => { const w = document.body.dataset.sub; if (document.visibilityState !== 'visible' || Date.now() - LASTACT > 90000 || !w || w === 'start') return;
+  P.tm = P.tm || {}; const T = P.tm[w] = P.tm[w] || {}; T[today()] = (T[today()] || 0) + 0.5; if (Math.random() < 0.34) save(); }, 30000);
+function statsScreen() {
+  const SUBS = [['du', 'Диффуры'], ['tv', 'ТВиМС'], ['mv', 'Матвед'], ['fz', 'Физиология']], days = Array.from({ length: 7 }, (_, i) => addDays(i - 6));
+  const row = ([s, n]) => { const T = (P.tm || {})[s] || {}, tot = Object.values(T).reduce((a, b) => a + b, 0), mx = Math.max(10, ...days.map((d) => T[d] || 0));
+    const errs = s === 'fz' ? Object.keys((P.fz || { wrong: {} }).wrong || {}).length : Object.values(P.err || {}).filter((e) => !e.fixed && (isTv(e.t) === (s === 'tv')) && s !== 'mv').length;
+    const top = s === 'fz' || s === 'mv' ? [] : Object.entries(Object.values(P.err || {}).filter((e) => isTv(e.t) === (s === 'tv')).reduce((a, e) => (a[e.t] = (a[e.t] || 0) + e.n, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return `<div class="stcard"><div class="plh"><b>${n}</b><span>${Math.round(subPct(s))}% пройдено</span></div>
+      <div class="bars">${days.map((d) => `<i style="height:${Math.round((T[d] || 0) / mx * 100)}%" title="${d}"></i>`).join('')}</div>
+      <small>за неделю ${Math.round(days.reduce((a, d) => a + (T[d] || 0), 0))} мин · всего ${Math.round(tot)} мин · ошибок ждут: ${errs}</small>
+      ${top.length ? `<small>Чаще всего ошибки: ${top.map(([t]) => M(TOPICS[t] ? TOPICS[t].t : t)).join(', ')}</small>` : ''}</div>`; };
+  app.innerHTML = `<div class="top"><button class="back" id="bk">← Настройки</button></div>
+    <div><div class="hand">как идут дела</div><h1>Статистика</h1></div>
+    ${SUBS.map(row).join('')}<p class="foot">Время считается, только когда тренажёр открыт и ты им пользуешься. Столбики — последние 7 дней.</p>`;
+  window.scrollTo(0, 0); document.getElementById('bk').onclick = settingsScreen;
+}
+function settingsScreen() {
+  const bakOld = !P.lastBak || (new Date() - new Date(P.lastBak)) / 864e5 > 7;
+  app.innerHTML = `<div class="top"><button class="back" id="bk">← Предметы</button></div>
+    <div><div class="hand">под рукой</div><h1>Настройки</h1></div>
+    ${themeHtml()}
+    <div class="sets"><button class="setrow" id="snd"><span>🔊 Звуки</span><b class="sw ${SET.snd ? 'on' : ''}"></b></button>
+    <button class="setrow" id="vib"><span>📳 Вибрация</span><b class="sw ${SET.vib ? 'on' : ''}"></b></button></div>
+    <div class="sets"><button class="setrow" id="st"><span>📊 Статистика</span><b>→</b></button>
+    <button class="setrow" id="ic"><span>🖼 Иконка приложения</span><b>→</b></button>
+    <button class="setrow ${bakOld ? 'warn' : ''}" id="bk2"><span>💾 Резервная копия${bakOld ? ' · давно не сохраняла' : ''}</span><b>→</b></button></div>
+    <p class="foot">Вибрация на iPhone работает, если в настройках телефона включена «Тактильная отдача системы». Тема действует внутри миров — стартовая всегда сумеречная.</p>`;
+  window.scrollTo(0, 0); themeBind();
+  document.getElementById('bk').onclick = start; document.getElementById('st').onclick = statsScreen; document.getElementById('ic').onclick = iconScreen; document.getElementById('bk2').onclick = backupScreen;
+  document.getElementById('snd').onclick = () => { SET.snd = !SET.snd; setSave(); if (SET.snd) fxOk(); settingsScreen(); };
+  document.getElementById('vib').onclick = () => { SET.vib = !SET.vib; setSave(); if (SET.vib) haptic(1); settingsScreen(); };
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+
 let SCRK = '';
 new MutationObserver(() => { const h = app.querySelector('h1'), q = app.querySelector('.card .eq, .card .ask'); const k = (h ? h.textContent : '') + '|' + (q ? q.textContent.slice(0, 80) : ''); if (k !== SCRK) { SCRK = k; app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); } }).observe(app, { childList: true });
 subInit();
 start();
 sceneSet();
 iconApply();
+autoBackup();
 </script>
 </body>
 </html>
