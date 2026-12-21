@@ -320,7 +320,16 @@ h1 { font-size: 1.5rem; }
 .subtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .subtop span { font-weight: 700; color: var(--pen); font-size: 0.95rem; text-align: right; }
 .subjs { display: grid; gap: 12px; }
 .subj { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 var(--pad2); font: inherit; cursor: pointer; }
-.subj.tv { border-color: #b9b2f0; } .subj.fz { border-color: #f0b6c8; }
+.subj.tv { border-color: #b9b2f0; }
+.gamego { background: linear-gradient(135deg, #e8894a, #d4692c); box-shadow: 0 4px 0 #9c4618; }
+.gm { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .gcol { display: flex; flex-direction: column; gap: 8px; }
+.gc { font: 600 .9rem var(--f-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 10px 8px; min-height: 52px; box-shadow: 0 3px 0 var(--pad2); cursor: pointer; transition: transform .15s, opacity .3s, background .2s; }
+.gc.gl { background: #fff8e8; } .gc.sel { border-color: var(--pen); background: #e3f1ff; transform: translateY(-2px); }
+.gc.ok { background: var(--good-bg); border-color: var(--good); opacity: .55; box-shadow: none; } .gc.no { background: var(--bad-bg); border-color: var(--bad); animation: gshake .4s; }
+@keyframes gshake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.chain { display: flex; flex-direction: column; align-items: center; gap: 2px; } .ch { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; font-weight: 600; text-align: center; } .ch.ok { background: var(--good-bg); border-color: var(--good); } .ch.q { border-style: dashed; color: var(--muted); } .charr { color: var(--muted); font-weight: 700; }
+.cpool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .cpool .gc { min-height: 44px; padding: 8px 12px; }
+.gmhead { padding-bottom: 12px; } .subj.fz { border-color: #f0b6c8; }
 .fzbody p { margin: 8px 0; } .fzh { margin: 18px 0 6px; font-size: 1.05rem; color: var(--pen); } .fzl { margin: 6px 0; padding-left: 22px; } .fzl li { margin: 5px 0; } .fzcap { margin: 10px 0 4px; font-size: .85rem; color: var(--muted); } .fzbody .ztw { overflow-x: auto; margin: 8px 0; } .fzbody .zt { font-size: .8rem; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; } .fzbody .zt td, .fzbody .zt th { padding: 4px 5px; }
 .lvl.fzt { display: grid; grid-template-columns: 62px 1fr; column-gap: 8px; text-align: left; align-items: center; } .lvl.fzt .fzi { grid-row: 1 / span 2; grid-column: 1; display: flex; justify-content: center; } .lvl.fzt > b, .lvl.fzt > small { grid-column: 2; } .lvl.fzt .fzi .ico { max-width: 60px; height: auto; } .orb2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; } .subj:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--pad2); }
 .subj .sj { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .subj b { font-size: 1.05rem; line-height: 1.25; } .subj small { color: var(--muted); font-size: 0.82rem; }
@@ -349,7 +358,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-143140';
+const APP_VERSION = '2026-12-21-143849';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -5792,13 +5801,14 @@ function homeFz() {
     <button class="expgo teachgo" id="fzoral">${ICO.croc(70)}<span class="sj"><b>Беседа с преподавателем</b><small>15 вопросов из всех тем вперемешку · отвечаешь вслух, сверяешь с образцом</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
       <button class="tile hot" id="fztest">${ICO.horn(50)}<b>Тест по всем темам</b><small>20 вопросов с вариантами · лучший ${F.best.all || 0}%</small></button>
+      <button class="tile hot" id="fzgame">${ICO.frogEat(60)}<b>Игры по темам</b><small>найди пару и собери цепочку · сыграно ${FZ.filter((t) => (F.game || {})[t.id]).length} из ${FZ.length}</small></button>
       <button class="tile" id="fzcheat">${ICO.book(40)}<b>Шпаргалка</b><small>главное по каждой системе на одном экране</small></button>
       ${wrong ? `<button class="tile warn" id="fzrep">${ICO.lizard(64)}<b>Повторить ошибки</b><small>ждут исправления: ${wrong}</small></button>` : ''}
     </div>
     <p class="ftop">${ICO.pad(24)} Темы — читай по порядку</p>
     <div class="path">${FZ.map((t, i) => `
       <button class="lvl fzt ${F.read[t.id] ? 'done' : ''}" data-fz="${i}">
-        <span class="fzi">${t.ico()}</span><b>${i + 1}. ${t.n}</b><small>${F.read[t.id] ? 'прочитано ✓' : 'не прочитано'}${F.best[t.id] != null ? ' · тест ' + F.best[t.id] + '%' : ''}</small>
+        <span class="fzi">${t.ico()}</span><b>${i + 1}. ${t.n}</b><small>${F.read[t.id] ? 'прочитано ✓' : 'не прочитано'}${F.best[t.id] != null ? ' · тест ' + F.best[t.id] + '%' : ''}${(F.game || {})[t.id] ? ' · игра ' + '★'.repeat(F.game[t.id]) : ''}</small>
       </button>`).join('')}</div>
     <p class="foot">${FZ_SRC_NOTE}</p>`;
   subBind();
@@ -5806,6 +5816,7 @@ function homeFz() {
   document.getElementById('fzoral').onclick = () => fzOral(shuffle(fzOrals()).slice(0, 15), 'Беседа по всем темам', homeFz);
   document.getElementById('fztest').onclick = () => fzQuiz(shuffle(fzTests()).slice(0, 20), 'Тест по всем темам', 'all', homeFz);
   document.getElementById('fzcheat').onclick = cheatOpen;
+  document.getElementById('fzgame').onclick = fzGames;
   const rp = document.getElementById('fzrep'); if (rp) rp.onclick = () => fzQuiz(shuffle(fzTests().filter((x) => F.wrong[x.k])), 'Повтор ошибок', null, homeFz);
 }
 
@@ -5817,6 +5828,7 @@ function fzTopic(i) {
     <div><div class="hand">тема ${i + 1} из ${FZ.length}</div><h1>${t.n}</h1></div>
     <section class="blk fzbody">${t.s.map(fzBlock).join('')}</section>
     <button class="go" id="rd">${F.read[t.id] ? 'Прочитано ✓' : 'Прочитала'}</button>
+    <button class="expgo gamego" id="tg">${ICO.frogEat(64)}<span class="sj"><b>Игра: запомни тему</b><small>найди пары и собери цепочки · ${(F.game || {})[t.id] ? 'лучший результат ' + '★'.repeat(F.game[t.id]) : 'ещё не играла'}</small></span><span class="sjgo">→</span></button>
     <div class="orb2">
       <button class="ghost" id="to">Беседа по теме (${t.q.length})</button>
       <button class="ghost" id="tt">Тест по теме (${t.test.length})</button>
@@ -5827,8 +5839,21 @@ function fzTopic(i) {
   document.getElementById('bk').onclick = homeFz;
   document.getElementById('rd').onclick = () => { if (!F.read[t.id]) { F.read[t.id] = 1; P.xp += 5; markDay(); save(); } document.getElementById('rd').textContent = 'Прочитано ✓'; };
   document.getElementById('to').onclick = () => fzOral(shuffle(fzOrals([t.id])), t.n, back);
+  document.getElementById('tg').onclick = () => fzGame(i, back);
   document.getElementById('tt').onclick = () => fzQuiz(shuffle(fzTests([t.id])), t.n, t.id, back);
   const nx = document.getElementById('nx'); if (nx) nx.onclick = () => fzTopic(i + 1);
+}
+
+function fzGames() {
+  const F = fzP(); F.game = F.game || {};
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Физиология</button></div>
+    <div class="hero">${ICO.frogEat(90)}<div class="bubble">В каждой игре два раунда: соедини слово с его значением, потом расставь шаги процесса по порядку. Порядок каждый раз новый.</div></div>
+    <div><div class="hand">запоминаем играючи</div><h1>Игры по темам</h1></div>
+    <div class="path">${FZ.map((t, i) => `
+      <button class="lvl fzt ${F.game[t.id] ? 'done' : ''}" data-g="${i}"><span class="fzi">${t.ico()}</span><b>${i + 1}. ${t.n}</b><small>${F.game[t.id] ? '★'.repeat(F.game[t.id]) + '☆'.repeat(3 - F.game[t.id]) : 'ещё не играла'} · ${FZG[t.id].c.length} ${numW(FZG[t.id].c.length, 'цепочка', 'цепочки', 'цепочек')}</small></button>`).join('')}</div>`;
+  window.scrollTo(0, 0); document.getElementById('bk').onclick = homeFz;
+  app.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => fzGame(+b.dataset.g, fzGames));
 }
 
 function fzOral(list, name, back) {
@@ -5900,6 +5925,84 @@ Object.assign(ALGO, {
   fz_home: ['Гомеостаз и кровь', [`Гомеостаз — постоянство среды; отрицательная обратная связь: рецептор → центр → исполнитель.`, `pH 7,35–7,45; глюкоза 3,9–5,5; температура 36,1–37,2 °C.`, `Осмотическое ≈ 7,6 атм (натрий, хлор), изотонический 0,9 % NaCl; онкотическое ≈ 25 мм рт. ст. (белки) — держит воду в сосудах.`, `Гематокрит у женщин 36–46 %; Пуазейль: сопротивление ~ вязкость, ~ 1/r⁴.`, `Эритроциты 120 дней, без ядра; лейкоциты с ядром; тромбоциты 7–10 дней. Эритропоэтин — от почек.`]]
 });
 const FZ_CHEAT = ['fz_ccs', 'fz_dig', 'fz_ods', 'fz_resp', 'fz_excr', 'fz_nerv', 'fz_endo', 'fz_home'];
+
+// ---------- игры по темам физиологии: «Найди пару» и «Собери цепочку» ----------
+const FZG = {
+  ccs: { p: [['Миокард', 'мышечный слой сердца'], ['Эндокард', 'внутренний слой сердца'], ['Перикард', 'околосердечная сумка'], ['Левый желудочек', 'начинает большой круг'], ['Правый желудочек', 'начинает малый круг'], ['Створчатые клапаны', 'между предсердиями и желудочками'], ['Полулунные клапаны', 'на выходе в аорту и лёгочный ствол'], ['Зубец P', 'возбуждение предсердий'], ['Комплекс QRS', 'возбуждение желудочков'], ['Зубец T', 'восстановление желудочков'], ['Пейсмекер', 'водитель ритма'], ['20/7 мм рт. ст.', 'давление в малом круге']],
+    c: [['Большой круг', ['левый желудочек', 'аорта', 'артерии', 'капилляры', 'вены', 'полые вены', 'правое предсердие']], ['Малый круг', ['правый желудочек', 'лёгочный ствол', 'лёгкие', 'лёгочные вены', 'левое предсердие']], ['Сердечный цикл', ['напряжение', 'изгнание', 'расслабление', 'наполнение']], ['Стенка сердца снаружи внутрь', ['перикард', 'эпикард', 'миокард', 'эндокард']]] },
+  dig: { p: [['Углеводы', 'всасываются как моносахариды'], ['Белки', 'всасываются как аминокислоты'], ['Жиры', 'моноглицериды и жирные кислоты'], ['Хиломикроны', 'уходят в лимфу'], ['Перистальтика', 'проталкивает пищу вперёд'], ['Сегментация', 'делит кишку на отрезки'], ['Секретин', 'больше бикарбонатов'], ['Холецистокинин', 'сокращает желчный пузырь'], ['Фактор Касла', 'нужен для витамина B12'], ['Желчь', 'эмульгирует жиры'], ['Na⁺/K⁺-насос', '3 Na⁺ наружу, 2 K⁺ внутрь'], ['7–8 л', 'соков за сутки']],
+    c: [['Путь пищи', ['ротовая полость', 'глотка', 'пищевод', 'желудок', 'двенадцатиперстная', 'тощая', 'подвздошная', 'толстая кишка']], ['Как всасывается жир', ['желчь эмульгирует', 'липаза расщепляет', 'мицеллы', 'энтероцит', 'хиломикроны', 'лимфа']], ['Б : Ж : У по массе', ['белки — 1 часть', 'жиры — 1 часть', 'углеводы — 4 части']]] },
+  ods: { p: [['Остеобласт', 'строит кость'], ['Остеокласт', 'разрушает кость'], ['Остеоцит', 'зрелая клетка, чувствует нагрузку'], ['Остеон', 'единица компактного вещества'], ['Коллаген', 'гибкость и упругость'], ['Соли кальция', 'твёрдость'], ['Диафиз', 'тело кости, жёлтый мозг'], ['Эпифиз', 'конец кости, красный мозг'], ['Надкостница', 'рост в толщину'], ['Пластинка роста', 'рост в длину'], ['Надколенник', 'сесамовидная кость'], ['Плечевой сустав', 'шаровидный']],
+    c: [['Позвоночник сверху вниз', ['шейный — 7', 'грудной — 12', 'поясничный — 5', 'крестцовый — 5', 'копчиковый — 3–5']], ['Сокращение мышцы', ['импульс по нерву', 'выходит Ca²⁺', 'актин скользит по миозину', 'мышца укорачивается']], ['Кость снаружи внутрь', ['надкостница', 'компактное вещество', 'губчатое вещество', 'костный мозг']]] },
+  resp: { p: [['Альвеолы', 'здесь газообмен'], ['Диафрагма', 'главная мышца вдоха'], ['Сурфактант', 'не даёт альвеолам слипаться'], ['ЖЕЛ', 'около 3,5–4,5 л'], ['Дыхательный объём', 'около 0,5 л'], ['Карбоангидраза', 'превращает CO₂ в бикарбонат'], ['Гемоглобин', 'переносит кислород'], ['Продолговатый мозг', 'дыхательный центр'], ['Рост CO₂', 'главный стимул дыхания'], ['Надгортанник', 'закрывает гортань при глотании']],
+    c: [['Путь воздуха', ['нос', 'носоглотка', 'гортань', 'трахея', 'бронхи', 'бронхиолы', 'альвеолы']], ['Вдох', ['сокращается диафрагма', 'грудная клетка расширяется', 'давление в лёгких падает', 'воздух входит']], ['Регуляция дыхания', ['CO₂ в крови растёт', 'хеморецепторы', 'дыхательный центр', 'дыхание чаще и глубже', 'CO₂ снижается']]] },
+  excr: { p: [['Нефрон', 'единица почки'], ['Клубочек', 'здесь фильтрация'], ['Первичная моча', '150–180 л в сутки'], ['Вторичная моча', 'около 1,5 л в сутки'], ['Реабсорбция', 'возврат в кровь'], ['Секреция', 'канальцы добавляют в мочу'], ['АДГ', 'возвращает воду, мочи меньше'], ['Альдостерон', 'задерживает натрий и воду'], ['Эритропоэтин', 'гормон почек для эритроцитов'], ['Глюкоза в моче', 'признак сахарного диабета']],
+    c: [['Путь мочи', ['почка', 'мочеточник', 'мочевой пузырь', 'мочеиспускательный канал']], ['Нефрон', ['клубочек в капсуле', 'проксимальный каналец', 'петля Генле', 'дистальный каналец', 'собирательная трубочка']], ['Образование мочи', ['фильтрация', 'реабсорбция', 'секреция']]] },
+  nerv: { p: [['Дендрит', 'ведёт сигнал к телу'], ['Аксон', 'ведёт сигнал от тела'], ['Миелин', 'ускоряет проведение'], ['−70 мВ', 'потенциал покоя'], ['Глутамат', 'главный возбуждающий'], ['ГАМК', 'главный тормозный'], ['Дофамин', 'мотивация и движения'], ['Мозжечок', 'равновесие'], ['Продолговатый мозг', 'дыхание и сердцебиение'], ['Затылочная доля', 'зрение'], ['Блуждающий нерв', 'X пара'], ['Симпатический отдел', 'стресс, зрачки шире']],
+    c: [['Рефлекторная дуга', ['рецептор', 'чувствительный нейрон', 'вставочный нейрон', 'двигательный нейрон', 'рабочий орган']], ['Работа синапса', ['импульс в окончании аксона', 'Ca²⁺ входит', 'медиатор в щель', 'медиатор на рецепторах', 'клетка возбуждается']], ['Нервный импульс', ['покой −70 мВ', 'Na⁺ входит', '+30 мВ', 'K⁺ выходит', 'снова покой']]] },
+  endo: { p: [['Гипоталамус', 'командир: либерины и статины'], ['Инсулин', 'снижает глюкозу'], ['Глюкагон', 'повышает глюкозу'], ['Мелатонин', 'сон'], ['Т3 и Т4', 'обмен веществ, нужен йод'], ['Паратгормон', 'кальций вверх'], ['Кальцитонин', 'кальций вниз'], ['Адреналин', '«бей или беги»'], ['Кортизол', 'долгий стресс'], ['Альдостерон', 'натрий и вода'], ['Нет йода', 'эндемический зоб'], ['Много СТГ у взрослого', 'акромегалия']],
+    c: [['Кто кем командует', ['гипоталамус: тиролиберин', 'гипофиз: ТТГ', 'щитовидная: Т3 и Т4', 'избыток Т3, Т4 тормозит гипоталамус']], ['Надпочечник снаружи внутрь', ['клубочковая зона — альдостерон', 'пучковая зона — кортизол', 'сетчатая зона — андрогены', 'мозговое вещество — адреналин']]] },
+  home: { p: [['Гомеостаз', 'постоянство внутренней среды'], ['pH крови', '7,35–7,45'], ['Глюкоза натощак', '3,9–5,5 ммоль/л'], ['0,9 % NaCl', 'изотонический раствор'], ['Онкотическое давление', 'белки держат воду в сосудах'], ['Гематокрит', 'доля объёма эритроцитов'], ['Альбумин', 'главный белок онкотического давления'], ['Фибриноген', 'свёртывание крови'], ['Гемолиз', 'эритроциты лопаются'], ['Отёк', 'мало белков плазмы']],
+    c: [['Отрицательная обратная связь', ['рецептор измеряет', 'центр сравнивает с нормой', 'исполнитель исправляет', 'показатель в норме']], ['Стало жарко', ['температура растёт', 'гипоталамус', 'сосуды кожи расширяются, пот', 'температура падает']]] },
+  cells: { p: [['Эритроцит', 'кислород, живёт 120 дней'], ['Лейкоцит', 'иммунитет, есть ядро'], ['Тромбоцит', 'свёртывание, 7–10 дней'], ['Нейтрофилы', 'переваривают бактерии'], ['Лимфоциты', 'антитела'], ['Моноциты', 'становятся макрофагами'], ['Эозинофилы', 'паразиты и аллергия'], ['Базофилы', 'гистамин и гепарин'], ['Ретикулоцит', 'молодой эритроцит'], ['С-реактивный белок', 'вместо СОЭ на орбите']],
+    c: [['Эритропоэз', ['стволовая клетка', 'проэритробласт', 'базофильный эритробласт', 'полихроматофильный эритробласт', 'ортохроматофильный эритробласт', 'ретикулоцит', 'эритроцит']], ['Регуляция эритроцитов', ['мало O₂ в почках', 'эритропоэтин', 'костный мозг ускоряется', 'больше эритроцитов', 'кислорода хватает']]] },
+  life: { p: [['Fт = Fарх', 'гидроневесомость'], ['Энтропия', 'мера беспорядка'], ['Формула Шеннона', 'количество информации'], ['2 бита', 'одна буква ДНК'], ['64', 'вариантов из трёх нуклеотидов'], ['Закон Клайбера', 'обмен ~ масса в степени 0,75'], ['dx/dt = −k(x − x₀)', 'саморегуляция к норме'], ['dN/dt = rN(1 − N/K)', 'рост численности с пределом']],
+    c: [['Рост численности живого', ['мало особей', 'рост по экспоненте', 'рост замедляется', 'предел K']]] }
+};
+
+function fzGame(i, back) {
+  const t = FZ[i], G = FZG[t.id], F = fzP(); F.game = F.game || {};
+  let miss = 0, xp = 0;
+  const top = (k, n, what) => `<div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${k / n * 100}%"></i><span class="hop go2" style="left:${k / n * 100}%">${ICO.axolotl(30)}</span></div></div>
+    <div class="card gmhead"><span class="critter">${t.ico()}</span><p class="tlabel">Игра · <b>${t.n}</b></p><p class="ask" style="margin:4px 0 0">${what}</p></div>`;
+  const chains = shuffle(G.c), steps = 1 + chains.length;
+  // раунд 1: «Найди пару»
+  const pairs = shuffle(G.p).slice(0, 6);
+  const pairRound = () => {
+    const L = shuffle(pairs.map((_, j) => j)), Rr = shuffle(pairs.map((_, j) => j)); let sel = null, left = pairs.length;
+    app.innerHTML = top(0, steps, 'Найди пару: нажми слово слева, потом его значение справа.') + `
+      <div class="gm"><div class="gcol">${L.map((j) => `<button class="gc gl" data-l="${j}">${pairs[j][0]}</button>`).join('')}</div>
+      <div class="gcol">${Rr.map((j) => `<button class="gc gr" data-r="${j}">${pairs[j][1]}</button>`).join('')}</div></div><div id="ghint"></div>`;
+    window.scrollTo(0, 0); document.getElementById('bk').onclick = back;
+    app.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { app.querySelectorAll('.gl').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.l; });
+    app.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => {
+      if (sel == null) { document.getElementById('ghint').innerHTML = '<p class="bsum">Сначала выбери слово в левом столбце.</p>'; return; }
+      const lb = app.querySelector(`[data-l="${sel}"]`);
+      if (+b.dataset.r === sel) {
+        lb.classList.remove('sel'); lb.classList.add('ok'); b.classList.add('ok'); lb.disabled = b.disabled = true; xp += 2;
+        document.getElementById('ghint').innerHTML = `<div class="fb ok"><p class="why" style="margin:0"><b>${pairs[sel][0]}</b> — ${pairs[sel][1]}.</p></div>`;
+        sel = null; if (--left === 0) setTimeout(() => chainRound(0), 700);
+      } else {
+        miss++; b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 500);
+        document.getElementById('ghint').innerHTML = `<div class="fb no"><p class="why" style="margin:0">Не пара. <b>${pairs[sel][0]}</b> — это «${pairs[sel][1]}». Найди это значение справа.</p></div>`;
+      }
+    });
+  };
+  // раунды 2…: «Собери цепочку»
+  const chainRound = (ci) => {
+    if (ci >= chains.length) return fin();
+    const [name, seq] = chains[ci], pool = shuffle(seq.map((_, j) => j)); let k = 0;
+    const draw = () => {
+      app.innerHTML = top(1 + ci, steps, `Собери цепочку: <b>${name}</b>. Нажимай по порядку.`) + `
+        <div class="chain">${seq.slice(0, k).map((x, j) => `<span class="ch ok">${j + 1}. ${x}</span>`).join('<span class="charr">↓</span>')}${k < seq.length ? `${k ? '<span class="charr">↓</span>' : ''}<span class="ch q">${k + 1}. ?</span>` : ''}</div>
+        <div class="cpool">${pool.filter((j) => j >= k).map((j) => `<button class="gc" data-c="${j}">${seq[j]}</button>`).join('')}</div><div id="ghint"></div>`;
+      document.getElementById('bk').onclick = back;
+      app.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
+        if (+b.dataset.c === k) { k++; xp += 2; if (k === seq.length) { draw(); document.getElementById('ghint').innerHTML = `<div class="fb ok"><p class="why" style="margin:0"><b>Готово!</b> ${seq.join(' → ')}</p></div><button class="go" id="nx">Дальше</button>`; document.getElementById('nx').onclick = () => chainRound(ci + 1); } else draw(); }
+        else { miss++; b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 500); document.getElementById('ghint').innerHTML = `<div class="fb no"><p class="why" style="margin:0">Не сейчас. ${k ? `После «${seq[k - 1]}» идёт другое.` : 'Это не начало цепочки.'} Подсказка: следующее начинается на «${seq[k].slice(0, 3)}…».</p></div>`; }
+      });
+    };
+    window.scrollTo(0, 0); draw();
+  };
+  const fin = () => {
+    const st = miss === 0 ? 3 : miss <= 3 ? 2 : 1; F.game[t.id] = Math.max(F.game[t.id] || 0, st); P.xp += xp; for (let j = 0; j < 3; j++) bump(); markDay(); save();
+    app.innerHTML = `<div class="res">${st === 3 ? ICO.frogEat(110) : ICO.axolotl(110)}<div class="hand">${t.n}</div><h1>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</h1><h2>${miss ? 'ошибок: ' + miss : 'без единой ошибки!'} · +${xp} очков</h2>
+      <p class="bsum">${st === 3 ? 'Отлично запомнила!' : 'Сыграй ещё раз — пары и цепочки каждый раз в другом порядке, так запоминается лучше.'}</p>
+      <button class="go" id="again">Ещё раз</button><button class="ghost" id="bk" style="width:100%">Готово</button></div>`;
+    document.getElementById('again').onclick = () => fzGame(i, back); document.getElementById('bk').onclick = back;
+  };
+  pairRound();
+}
 
 function start() {
   CUR = null; FAM = null;
