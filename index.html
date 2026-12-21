@@ -272,7 +272,7 @@ h1 { font-size: 1.5rem; }
 .meth p { margin: 6px 0; } .meth summary { color: #7d4fc4; }
 .methov { position: fixed; inset: 0; z-index: 60; background: rgba(10,20,40,.4); display: flex; justify-content: center; align-items: flex-start; padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px 16px; overflow-y: auto; }
 .methbox { background: var(--paper); border-radius: 18px; padding: 14px; max-width: 640px; width: 100%; }
-.teachgo { background: linear-gradient(135deg, #2f9a55, #227a43); box-shadow: 0 4px 0 #17532e; margin-bottom: 10px; }
+.expgo.teachgo { background: linear-gradient(135deg, #2f9a55, #227a43); box-shadow: 0 4px 0 #17532e; margin-bottom: 10px; }
 .bd .bdh { margin: 12px 0 4px; font-weight: 700; color: var(--pen); font-size: .82em; text-transform: uppercase; letter-spacing: .03em; } .bd ul, .bd ol { margin: 4px 0; padding-left: 22px; } .bd li { margin: 5px 0; } .bdt { margin-top: 8px; } .bdt > summary { font-size: .95em; }
 .teach summary { display: flex; align-items: center; gap: 8px; } .teach .ti { flex: none; width: 58px; display: inline-flex; justify-content: center; align-items: center; } .teach .ti .ico { max-width: 58px; height: auto; } .teach p { margin: 8px 0; }
 /* террариум */
@@ -345,7 +345,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-075217';
+const APP_VERSION = '2026-12-21-075736';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -4738,7 +4738,7 @@ const TEACH = [
     R`**Пример.** В урне 10 белых и 5 чёрных шаров, берут 3. Вероятность, что белых ровно 2: $\frac{C_{10}^2\cdot C_5^1}{C_{15}^3} = \frac{45\cdot5}{455} \approx 0{,}495$.`,
     R`**«Хотя бы один»** — через противоположное: $1 - $ вероятность, что нужных нет совсем ($k = 0$). **«Все годные»** — $k = n$: $\frac{C_{\text{годных}}^n}{C_N^n}$.`],
     q: [['Что такое схема урн?', R`Выбор нескольких предметов без возвращения; $P = \frac{C_K^k C_{N - K}^{n - k}}{C_N^n}$.`], ['Почему в числителе умножение?', R`Нужно выбрать нужных **и** остальных одновременно — числа способов перемножаются.`]] },
-  { n: 'Нормальное распределение и функция Лапласа: различия и свойства', ico: () => ICO.turtle(50), s: [
+  { n: 'Нормальное распределение и функция Лапласа: различия и свойства', ico: () => ICO.newt(56), s: [
     R`Здесь **три разные функции**, их часто путают.`,
     R`**1. Плотность нормального закона** $\varphi(x) = \frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x - a)^2}{2\sigma^2}}$ — это сам «колокол». Свойства: $> 0$; симметрична относительно $x = a$; максимум в $x = a$, равный $\frac1{\sigma\sqrt{2\pi}}$; площадь под ней $= 1$; чем больше $\sigma$, тем колокол ниже и шире.`,
     R`**2. Функция распределения нормального закона** $F(x) = P(X < x) = \frac12 + \Phi_0\left(\frac{x - a}\sigma\right)$ — плавная «S»-образная кривая от $0$ до $1$; $F(a) = 0{,}5$.`,
@@ -4746,7 +4746,7 @@ const TEACH = [
     R`**Главное различие:** $F(x)$ — от $-\infty$ до $x$, значения от $0$ до $1$, зависит от $a$ и $\sigma$. $\Phi_0(x)$ — от $0$ до $x$, значения от $-0{,}5$ до $0{,}5$, одна для всех (стандартная). Связь: $F(x) = 0{,}5 + \Phi_0\left(\frac{x - a}\sigma\right)$.`,
     R`**Как пользоваться:** $P(c < X < d) = \Phi_0\left(\frac{d - a}\sigma\right) - \Phi_0\left(\frac{c - a}\sigma\right)$; $P(|X - a| < \delta) = 2\Phi_0\left(\frac\delta\sigma\right)$; правило трёх сигм: $2\Phi_0(3) = 0{,}9973$.`],
     q: [['Чем функция Лапласа отличается от функции распределения?', R`$\Phi_0$ — площадь от $0$ до $x$ под стандартным колоколом, от $-0{,}5$ до $0{,}5$, нечётная; $F$ — от $-\infty$, от $0$ до $1$; $F = 0{,}5 + \Phi_0\left(\frac{x - a}\sigma\right)$.`], ['Назови свойства функции Лапласа', R`Нечётная, $\Phi_0(0) = 0$, возрастает, стремится к $0{,}5$.`]] },
-  { n: 'Плотность нормального закона из задачи', ico: () => ICO.frog(44, '#7d74e0', '#e3dfff'), s: [
+  { n: 'Плотность нормального закона из задачи', ico: () => ICO.snake(56), s: [
     R`**Однокурсницу спросили про плотность из её задачи** — будь готова объяснить, что значат числа.`,
     R`**Плотность** $f(x)$ — функция, площадь под которой на отрезке равна вероятности попасть в этот отрезок. $f \ge 0$, вся площадь $= 1$, $f = F'$.`,
     R`**Нормальная плотность:** $\varphi(x) = \frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x - a)^2}{2\sigma^2}}$. В формуле задачи: число **перед** $\sqrt{2\pi}$ — это $\sigma$; число **в скобке** $(x - a)$ — это $a = M$; в знаменателе степени $2\sigma^2$.`,
@@ -5270,15 +5270,15 @@ function homeTv() {
     <button class="expgo teachgo" id="teach">${ICO.turtle(54)}<span class="sj"><b>Что спросит преподаватель</b><small>8 тем к беседе: квантиль, наивероятнейшее число, ковариационная матрица, F(x), схема урн, Лаплас</small></span><span class="sjgo">→</span></button>
     <button class="expgo" id="express">${ICO.frog(54, '#a7b0b5', '#eef1f2')}<span class="sj"><b>Экспресс к зачёту</b><small>10 шагов: беседа с преподавателем + задачи · пройдено ${EXPRESS.filter((_, i) => stepOk(i)).length} из ${EXPRESS.length}</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
-      <button class="tile hot" data-kr="bilet">${ICO.book(40)}<b>Билет как на зачёте</b><small>6 задач как в билетах 1, 2, 5 и 6 · 45 минут · лучший ${P.biletBest || 0}%</small></button>
+      <button class="tile hot" data-kr="bilet">${ICO.horn(50)}<b>Билет как на зачёте</b><small>6 задач как в билетах 1, 2, 5 и 6 · 45 минут · лучший ${P.biletBest || 0}%</small></button>
       <button class="tile hot" data-kr="zach">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробный зачёт</b><small>12 вопросов · 35 минут · лучший ${P.zachBest || 0}%</small></button>
-      <button class="tile hot" id="bd">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Билеты: подробный разбор</b><small>билеты 1, 2, 5, 6 — тема, теория, каждая буква и число, особенности</small></button>
-      <button class="tile" id="vars">${ICO.book(40)}<b>Разбор контрольных</b><small>билеты зачёта 1, 2, 5, 6, варианты 41, 43, 81 по шагам, описки в конспекте</small></button>
+      <button class="tile hot" id="bd">${ICO.newt(62)}<b>Билеты: подробный разбор</b><small>билеты 1, 2, 5, 6 — тема, теория, каждая буква и число, особенности</small></button>
+      <button class="tile" id="vars">${ICO.turtleSnap(60)}<b>Разбор контрольных</b><small>билеты зачёта 1, 2, 5, 6, варианты 41, 43, 81 по шагам, описки в конспекте</small></button>
       <button class="tile" data-kr="kr1">${ICO.croc(66)}<b>Пробная КР 1</b><small>билет, кости, лекции, стрелки, поликлиника · лучший ${P.kr1Best || 0}%</small></button>
       <button class="tile" data-kr="kr2">${ICO.snake(60)}<b>Пробная КР 2</b><small>равномерный, дисперсия, поток, таблица, плотность · лучший ${P.kr2Best || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на формулы</b><small>90 секунд узнавать, чем решать · рекорд ${P.bestTv || 0}</small></button>
       <button class="tile" id="th">${ICO.chameleon(56)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
-      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
+      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.lizard(64)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
       <button class="tile" id="zoo">${ICO.turtleRed(50)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
     </div>
     <p class="ftop">${ICO.pad(24)} Уровни — прыгай по кувшинкам</p>
