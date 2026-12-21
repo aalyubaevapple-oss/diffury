@@ -384,6 +384,39 @@ body[data-sub="mv"] .lvl.done::before { background: var(--acc2); }
 body[data-sub="fz"] .lvl::before { background: var(--acc); border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%; }
 body[data-sub="fz"] .lvl.done::before { background: var(--acc2); }
 body[data-sub="tv"] .bar, body[data-sub="mv"] .bar, body[data-sub="fz"] .bar { background-image: none; }
+/* загадочный мир на стартовой */
+body[data-sub="start"] { background-image: radial-gradient(ellipse 70% 40% at 15% 8%, rgba(255, 255, 255, .7), transparent), radial-gradient(ellipse 60% 35% at 90% 50%, rgba(255, 255, 255, .5), transparent), radial-gradient(ellipse 80% 40% at 25% 96%, rgba(255, 255, 255, .5), transparent); background-attachment: fixed; background-size: 100% 100%; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-sub="start"] { background-image: radial-gradient(ellipse 70% 40% at 15% 8%, rgba(150, 200, 175, .10), transparent), radial-gradient(ellipse 60% 35% at 90% 50%, rgba(150, 200, 175, .08), transparent), radial-gradient(ellipse 80% 40% at 25% 96%, rgba(150, 200, 175, .08), transparent); } }
+.subj.hid { border-color: var(--line) !important; box-shadow: 0 4px 0 var(--line) !important; } .subj.hid .sjgo { color: var(--muted) !important; } .subj.hid .sjw { letter-spacing: .14em; }
+.sji.hid { position: relative; overflow: hidden; background: rgba(110, 125, 118, .16) !important; }
+.sji.hid .sil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; filter: brightness(0); opacity: .16; transform: scale(1.15); }
+.sji.hid > .ico { position: relative; animation: drift 4.5s ease-in-out infinite; }
+@keyframes drift { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+.blink { animation: blink 4.6s infinite; transform-origin: 40px 28px; transform-box: view-box; }
+@keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+/* открытие мира */
+.reveal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; color: #fff; text-align: center; overflow: hidden; animation: rvIn .3s ease both; }
+.reveal .rv-in { position: relative; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: rise .7s .45s cubic-bezier(.2, .7, .3, 1) both; }
+.reveal h1 { font-size: 2rem; color: #fff; } .reveal .hand { color: rgba(255, 255, 255, .88); } .reveal p { margin: 0; font-size: 1rem; line-height: 1.5; }
+.reveal .go { background: #fff; color: #16241c; margin-top: 10px; padding: 14px 30px; box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
+.reveal .rv-ico { background: rgba(255, 255, 255, .92); border-radius: 50%; width: 156px; height: 156px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(255, 255, 255, .18), 0 0 70px rgba(255, 255, 255, .55); animation: pop .7s .3s cubic-bezier(.2, 1.4, .4, 1) both; }
+.reveal .rv-ico .ico { max-width: 120px; height: auto; }
+.reveal.quick .rv-ico { width: 124px; height: 124px; } .reveal.quick .rv-in { animation-delay: .1s; } .reveal.quick .rv-ico { animation-delay: .05s; }
+.rv-fog { position: absolute; inset: 0; pointer-events: none; }
+.rv-fog i { position: absolute; left: -20%; width: 140%; height: 55%; background: radial-gradient(ellipse at center, rgba(236, 242, 239, .97), rgba(236, 242, 239, 0) 70%); animation: fogR 1.5s ease forwards; }
+.rv-fog i:nth-child(1) { top: -12%; } .rv-fog i:nth-child(2) { top: 24%; animation-name: fogL; animation-delay: .1s; } .rv-fog i:nth-child(3) { top: 58%; animation-delay: .2s; }
+.reveal.quick .rv-fog i { animation-duration: .7s; }
+@keyframes fogR { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(35%) scale(1.4); } }
+@keyframes fogL { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(-35%) scale(1.4); } }
+@keyframes rvIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.reveal.out { animation: rvOut .45s ease forwards; } @keyframes rvOut { to { opacity: 0; transform: scale(1.06); } }
+/* тайны */
+.secs { display: flex; flex-direction: column; gap: 10px; }
+.sec { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; background: var(--card); border: 1.5px dashed var(--line); border-radius: 18px; padding: 10px 14px; color: var(--muted); }
+.sec p { margin: 0; } .sec.open { border-style: solid; border-color: var(--acc); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
+.sec .sn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--water); font: 700 1rem var(--f-display); color: var(--pen); }
+@media (prefers-reduced-motion: reduce) { .reveal, .reveal *, .sji.hid > .ico, .blink { animation: none !important; } }
 /* переходы: экран мягко появляется, кнопки нажимаются */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 #app.enter > * { animation: rise .32s cubic-bezier(.2, .7, .3, 1) both; }
@@ -414,7 +447,7 @@ body { transition: background-color .3s; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-193044';
+const APP_VERSION = '2026-12-21-193642';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -2799,6 +2832,76 @@ const WI = {
 ICO.flyRaw = ICO.fly; ICO.lilyRaw = ICO.lily; ICO.padRaw = ICO.pad;
 ICO.fly = (w) => WI[WORLD()].pts(w); ICO.lily = (w, on = true) => WI[WORLD()].lvl(w, on); ICO.pad = (w) => WI[WORLD()].day(w);
 
+// ---------- змеи и крокодилы разных миров, туман загадки (2026-12-21, ночь) ----------
+const _SNAKE_PATH = 'M7 46 C 18 30, 32 58, 46 42 S 66 22, 75 22';
+Object.assign(ICO, {
+  // змея: kind — grass (полоз), uzh (уж), water (водяной уж), sea (морская), coral (коралловый аспид), emerald (изумрудный удав)
+  snake: (w = 64, kind = 'grass') => {
+    const V = { grass: ['#8fa83a', '#f2d06a', ''], uzh: ['#2e3330', '#f3c23a', ''], water: ['#7f8a52', '#4e5a30', '3 5'], sea: ['#3f7fc0', '#14213d', '5 5'], coral: ['#e0453a', '#1a1a1a', '4 8'], emerald: ['#3db36a', '#f4fbf2', '1.4 7'] }[kind] || ['#8fa83a', '#f2d06a', ''];
+    const [c, c2, dash] = V, P_ = _SNAKE_PATH;
+    let pat = '';
+    if (kind === 'grass') pat = `<path d="M12 41 l3 3 M22 38 l3 4 M33 44 l3 -3 M43 44 l3 -4 M54 33 l3 -3 M64 26 l3 -2" stroke="${c2}" stroke-width="2.6" stroke-linecap="round"/>`;
+    else if (kind === 'coral') pat = `<path d="${P_}" stroke="${c2}" stroke-width="10.4" stroke-dasharray="${dash}" fill="none"/><path d="${P_}" stroke="#f6d34a" stroke-width="10.4" stroke-dasharray="1.6 10.4" stroke-dashoffset="-4.6" fill="none"/>`;
+    else if (kind === 'emerald') pat = `<path d="${P_}" stroke="${c2}" stroke-width="3.2" stroke-dasharray="${dash}" stroke-linecap="round" fill="none"/>`;
+    else if (dash) pat = `<path d="${P_}" stroke="${c2}" stroke-width="${kind === 'water' ? 6 : 10.4}" stroke-dasharray="${dash}" fill="none"/>`;
+    return svg(w, '0 0 96 56',
+      (kind === 'sea' ? `<ellipse cx="6" cy="46" rx="4.4" ry="7.4" fill="${c}" transform="rotate(-20 6 46)"/>` : '') +
+      `<path d="${P_}" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>` + pat +
+      `<ellipse cx="80" cy="20" rx="10.4" ry="7.6" fill="${c}"/>` + (kind === 'uzh' ? `<path d="M71.6 14.6 Q75.6 19.4 72.4 25.6 Q69.4 20.4 71.6 14.6 Z" fill="${c2}"/>` : '') + (kind === 'coral' ? '<path d="M84 13 Q90 15 90 20 Q86 18 82 18 Z" fill="#1a1a1a"/>' : '') +
+      `<path d="M89.6 22 l6 -3 M89.6 22 l6 3 M89.6 22 h-3" stroke="#e05561" stroke-width="1.8" stroke-linecap="round"/>` +
+      _eye(82.6, 17.4, 3.2) + `<path d="M81 24.4 q3.6 1.8 7 -.4" stroke="#14241a" stroke-width="1.3" fill="none" stroke-linecap="round"/>` + _blush(77, 23, 1.8));
+  },
+  // гавиал: тонкая длинная морда с шишкой на конце
+  gharial: (w = 76, c = '#7b8a5c', c2 = '#5d6b42') => svg(w, '0 0 116 56',
+    `<path d="M3 40 Q14 30 32 32 L32 42 Q16 46 3 40 Z" fill="${c}"/><path d="M10 34 l3 -4 l3 3 l3 -4 l3 3 l3 -4 l3 3" fill="${c2}"/>` +
+    `<ellipse cx="40" cy="45" rx="4" ry="6" fill="${c2}"/><ellipse cx="62" cy="45" rx="4" ry="6" fill="${c2}"/>` +
+    `<ellipse cx="48" cy="37" rx="23" ry="10" fill="${c}"/><ellipse cx="50" cy="42.5" rx="16" ry="3.8" fill="#dfe8c4"/>` +
+    `<g fill="${c2}"><circle cx="34" cy="28.6" r="2.4"/><circle cx="41" cy="27.4" r="2.6"/><circle cx="48" cy="27" r="2.6"/><circle cx="55" cy="27.4" r="2.4"/></g>` +
+    `<path d="M62 30 Q70 26 76 29 L108 32.4 Q112 34 108 36.4 L76 39 Q64 40 62 30 Z" fill="${c}"/><ellipse cx="109" cy="34.4" rx="4.6" ry="3.6" fill="${c}"/>` +
+    `<path d="M78 36.2 L106 35" stroke="${c2}" stroke-width="1.2" stroke-linecap="round"/><path d="M84 36 l1 1.8 l1 -1.8 M92 35.6 l1 1.8 l1 -1.8 M100 35.3 l1 1.7 l1 -1.7" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>` +
+    `<circle cx="71" cy="27" r="6" fill="${c}"/><circle cx="71.6" cy="26.4" r="3.8" fill="#fff"/><circle cx="72.4" cy="26.6" r="2.2" fill="#14241a"/><circle cx="73.2" cy="25.6" r=".7" fill="#fff"/>` + _blush(78, 34, 2) +
+    `<ellipse cx="44" cy="47" rx="4.2" ry="5.6" fill="${c}"/>${_toes(44, 52.4, c, 1.7, 2.8)}<ellipse cx="66" cy="47" rx="4.2" ry="5.6" fill="${c}"/>${_toes(66, 52.4, c, 1.7, 2.8)}`),
+  // туман с вопросом — для неоткрытых миров
+  fog: (w = 60) => svg(w, '0 0 60 60', '<g fill="var(--muted)" opacity=".22"><ellipse cx="18" cy="38" rx="14" ry="8"/><ellipse cx="40" cy="40" rx="16" ry="9"/><ellipse cx="30" cy="30" rx="13" ry="9"/></g><text x="30" y="40" text-anchor="middle" font-family="Unbounded, Arial Black, sans-serif" font-weight="700" font-size="30" fill="var(--muted)">?</text>'),
+  eyesDark: (w = 64) => svg(w, '0 0 80 56', '<ellipse cx="40" cy="30" rx="34" ry="22" fill="#16241c"/><g fill="#4f9a5f"><ellipse cx="8" cy="40" rx="9" ry="5" transform="rotate(-30 8 40)"/><ellipse cx="72" cy="40" rx="9" ry="5" transform="rotate(30 72 40)"/><ellipse cx="14" cy="14" rx="9" ry="4.4" transform="rotate(35 14 14)"/><ellipse cx="66" cy="13" rx="9" ry="4.4" transform="rotate(-35 66 13)"/><ellipse cx="40" cy="52" rx="12" ry="4"/></g><g fill="#3a7d48"><ellipse cx="24" cy="50" rx="8" ry="3.6" transform="rotate(-15 24 50)"/><ellipse cx="56" cy="50" rx="8" ry="3.6" transform="rotate(15 56 50)"/></g><g class="blink"><ellipse cx="28" cy="28" rx="7" ry="8" fill="#f6e27a"/><ellipse cx="52" cy="28" rx="7" ry="8" fill="#f6e27a"/><ellipse cx="29.4" cy="29" rx="2.4" ry="5" fill="#16241c"/><ellipse cx="53.4" cy="29" rx="2.4" ry="5" fill="#16241c"/></g><g fill="#cfe9ff" opacity=".5"><circle cx="10" cy="10" r="1.4"/><circle cx="70" cy="8" r="1.2"/><circle cx="66" cy="50" r="1"/></g>')
+});
+// миры: название, описание, жители, тайны (открываются по проценту прохождения)
+const WORLDS = {
+  du: { n: 'Болото', g: 'linear-gradient(160deg, #1f4d33, #4f9a5f 60%, #a9d69a)', d: 'Тихая тёмная вода, кувшинки и туман над камышом.', who: 'лягушки, жабы, тритоны, черепахи, уж и крокодил',
+    sec: ['Лягушки не пьют ртом: они впитывают воду всей кожей, как губка.', 'Зимой травяная лягушка зарывается в ил на дне и почти не дышит до самой весны.', 'Тритон умеет заново отрастить лапу, хвост и даже часть глаза.', 'Головастик дышит жабрами, как рыба, а взрослая лягушка — лёгкими и кожей.', 'Болотная черепаха может дожить до ста лет.', 'Крокодил глотает камни: они перетирают пищу в желудке и помогают нырять.'] },
+  tv: { n: 'Море', g: 'linear-gradient(160deg, #0b2f55, #2f7fc0 60%, #9fd0f0)', d: 'Солёная глубина, коралловые рифы и стаи рыб.', who: 'осьминог, рыбы, скат, акула, морская змея, гребнистый крокодил',
+    sec: ['У осьминога три сердца и голубая кровь.', 'У морских коньков детёнышей вынашивает папа.', 'Рыба-клоун прячется в жгучих щупальцах актинии — её защищает слизь на коже.', 'Медузы почти целиком состоят из воды и живут на Земле дольше динозавров.', 'Морская черепаха возвращается откладывать яйца на тот самый пляж, где вылупилась.', 'Акула чувствует слабое электричество от мышц добычи, даже когда её не видно.'] },
+  mv: { n: 'Тропический лес', g: 'linear-gradient(160deg, #3a2208, #a8570f 55%, #f0c36a)', d: 'Жаркий влажный лес, лианы и цветы на каждой ветке.', who: 'древолазы, рогатки, квакши, хамелеоны, игуана, удав, кайман',
+    sec: ['Яд древолазы получают из еды — муравьёв и клещей. В неволе они не ядовиты.', 'Папа-древолаз носит головастиков на спине к лужицам воды в листьях бромелий.', 'Глаза хамелеона вращаются отдельно: одним он смотрит вперёд, другим назад.', 'Рогатка может проглотить добычу почти размером с себя.', 'Изумрудный удав спит, свернувшись кольцами на ветке.', 'У игуаны на макушке есть «третий глаз» — он отличает свет от тени.'] },
+  fz: { n: 'Река', g: 'linear-gradient(160deg, #4a1630, #bf4573 55%, #f3c2d4)', d: 'Быстрая пресная вода, коряги, ирисы у берега.', who: 'аксолотль, рыбы, рак, электрический угорь, водяной уж, гавиал',
+    sec: ['Аксолотль всю жизнь остаётся «личинкой» и умеет отращивать даже части сердца и мозга.', 'Электрический угорь бьёт током до 600 вольт — и на самом деле это не угорь, а рыба-нож.', 'Сом чувствует вкус всей кожей, а не только ртом.', 'Рак дышит жабрами, спрятанными под панцирем.', 'Гавиал ловит рыбу, резко взмахивая в воде узкой длинной мордой.', 'Карась может пережить зиму во льду почти без кислорода.'] }
+};
+const SEC_AT = [0, 15, 30, 50, 75, 100];
+const subPct = (sub) => { const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length / L.length * 100; return sub === 'du' ? lv(LEVELS) : sub === 'tv' ? lv(TV_LEVELS) : sub === 'fz' ? FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100 : 0; };
+const secOpen = (w) => SEC_AT.filter((x) => subPct(w) >= x).length;
+const secTile = () => { const w = WORLD(), k = secOpen(w), nw = k > ((P.secSeen || {})[w] || 0);
+  return `<button class="tile ${nw ? 'hot' : ''}" id="secr">${ICO.eyesDark(56)}<b>Тайны: ${WORLDS[w].n.toLowerCase()}</b><small>${nw ? 'открылась новая тайна!' : 'открыто ' + k + ' из 6'}</small></button>`; };
+function secretsScreen() {
+  const w = WORLD(), W = WORLDS[w], k = secOpen(w); P.secSeen = P.secSeen || {}; P.secSeen[w] = k; save();
+  app.innerHTML = `
+    <div class="top"><button class="back" id="bk">← Назад</button></div>
+    <div class="hero">${MASCOT(70)}<div class="bubble">${W.n} хранит шесть тайн. Они открываются, когда ты проходишь тренажёр: первая — сразу, последняя — на 100%.</div></div>
+    <div><div class="hand">тайны мира</div><h1>${W.n} · ${k} из 6</h1></div>
+    <div class="secs">${W.sec.map((t, i) => i < k ? `<div class="sec open"><span class="sn">${i + 1}</span><p>${t}</p></div>` : `<div class="sec"><span class="sn">${ICO.fog(34)}</span><p>Тайна скрыта в тумане. Откроется, когда пройдёшь ${SEC_AT[i]}% тренажёра.</p></div>`).join('')}</div>
+    <p class="foot">Сейчас пройдено ${Math.round(subPct(w))}%.</p>`;
+  window.scrollTo(0, 0); document.getElementById('bk').onclick = home;
+}
+const secBind = () => { const b = document.getElementById('secr'); if (b) b.onclick = secretsScreen; };
+// вход в мир: первый раз — туман рассеивается и мир представляется, потом — короткая заставка
+function enterWorld(sub) {
+  subSwitch(sub); const W = WORLDS[sub], first = !(P.worldSeen || {})[sub]; P.worldSeen = P.worldSeen || {}; P.worldSeen[sub] = 1; save();
+  const ov = document.createElement('div'); ov.className = 'reveal' + (first ? '' : ' quick'); ov.style.background = W.g;
+  ov.innerHTML = `<div class="rv-fog"><i></i><i></i><i></i></div><div class="rv-in"><div class="rv-ico">${MASCOT(first ? 110 : 90)}</div><div class="hand">${first ? 'туман рассеивается… ты попала' : 'возвращаемся'}</div><h1>${first ? 'в ' + ({ du: 'болото', tv: 'море', mv: 'тропический лес', fz: 'реку' })[sub] : W.n}</h1>${first ? `<p>${W.d}</p><p>Здесь живут ${W.who}. У мира шесть тайн — они откроются, пока ты учишься.</p><button class="go" id="rvgo">Войти в мир</button>` : ''}</div>`;
+  document.body.appendChild(ov); home(); window.scrollTo(0, 0);
+  const close = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 450); };
+  if (first) { ov.querySelector('#rvgo').onclick = close; } else { ov.onclick = close; setTimeout(close, 900); }
+}
+
 const HOPI = () => MASCOT(30);
 // житель-хозяин мира, радость, огорчение и «учитель» — у каждого мира свои
 const MASCOT = (w) => ({ tv: () => ICO.octopus(w), mv: () => ICO.dart(w, 'azureus'), fz: () => ICO.axolotl(w * 1.2), du: () => ICO.frog(w) })[WORLD()]();
@@ -2806,17 +2909,17 @@ const GOOD = (w) => ({ tv: () => pick([ICO.octopus(w), ICO.fish(w * 1.1, '#f5823
 const BAD = (w) => ({ tv: () => pick([ICO.puffer(w * 0.8), ICO.seaTurtle(w)]), mv: () => pick([ICO.horn(w * 0.8, 'brown'), ICO.chameleon(w)]), fz: () => pick([ICO.catfish(w), ICO.turtle(w)]), du: () => pick([ICO.turtleHide(w), ICO.turtleBog(w), ICO.turtleRed(w)]) })[WORLD()]();
 const TEACHER = (w) => ({ tv: () => ICO.seaTurtle(w * 1.1), mv: () => ICO.chameleon(w * 1.1), fz: () => ICO.turtle(w), du: () => ICO.turtle(w) })[WORLD()]();
 const CRITTER = (q) => {
-  if (q.kind === 'bug') return WORLD() === 'tv' ? ICO.shark(58) : ICO.snake(58);
+  if (q.kind === 'bug') return WORLD() === 'tv' ? ICO.snake(58, 'sea') : ICO.snake(58, 'uzh');
   if (q.ask === 'Какой это вид?' || q.vid) return ICO.newt(56, '#2b2b2b', '#f2c230');
   return ANIMAL(q.topic);
 };
 const TV_ANIMAL_OLD = { tv_ev: () => ICO.dart(44, 'azureus'), tv_comb: () => ICO.dart(44, 'leucomelas'), tv_klass: () => ICO.dart(44, 'auratus'), tv_geom: () => ICO.dart(44, 'vittata'), tv_usl: () => ICO.dart(44, 'pumilio'), tv_bern: () => ICO.dart(44, 'ranitomeya'), tv_bayes: () => ICO.horn(50), tv_dsv: () => ICO.tree(48), tv_zak: () => ICO.tree(48, '#7a3b45', '#f0e6e6', '#9fd8c4'), tv_nsv: () => ICO.iguana(62), tv_rav: () => ICO.dart(44, 'purple'), tv_norm: () => ICO.snake(58), tv_cpt: () => ICO.horn(50, 'albino'), tv_vec: () => ICO.horn(50, 'brown'), tv_cov: () => ICO.chameleon(56), tv_och: () => ICO.dart(44, 'tinctorius'), tv_int: () => ICO.dart(44, 'galacto') };
-const TV_ANIMAL = { tv_ev: () => ICO.octopus(46), tv_comb: () => ICO.starfish(42), tv_klass: () => ICO.fish(52, '#f5823a', '#2a1a10', 'clown'), tv_geom: () => ICO.jelly(40), tv_usl: () => ICO.seahorse(36), tv_bern: () => ICO.puffer(44), tv_bayes: () => ICO.ray(50), tv_dsv: () => ICO.tang(52), tv_zak: () => ICO.shrimp(50), tv_nsv: () => ICO.starfish(42, '#b58ae0', '#8e62c4'), tv_rav: () => ICO.jelly(40, '#f5a3c7', '#e07aa8'), tv_norm: () => ICO.shark(58), tv_cpt: () => ICO.seaTurtle(56), tv_vec: () => ICO.seahorse(36, '#f0866a', '#d0603f'), tv_cov: () => ICO.octopus(46, '#f39a6a', '#d6764a'), tv_och: () => ICO.butterfly(50), tv_int: () => ICO.fish(52, '#e8594a', '#c43c30') };
+const TV_ANIMAL = { tv_ev: () => ICO.octopus(46), tv_comb: () => ICO.starfish(42), tv_klass: () => ICO.fish(52, '#f5823a', '#2a1a10', 'clown'), tv_geom: () => ICO.jelly(40), tv_usl: () => ICO.seahorse(36), tv_bern: () => ICO.puffer(44), tv_bayes: () => ICO.ray(50), tv_dsv: () => ICO.tang(52), tv_zak: () => ICO.shrimp(50), tv_nsv: () => ICO.starfish(42, '#b58ae0', '#8e62c4'), tv_rav: () => ICO.jelly(40, '#f5a3c7', '#e07aa8'), tv_norm: () => ICO.shark(58), tv_cpt: () => ICO.seaTurtle(56), tv_vec: () => ICO.snake(58, 'sea'), tv_cov: () => ICO.octopus(46, '#f39a6a', '#d6764a'), tv_och: () => ICO.butterfly(50), tv_int: () => ICO.croc(66, '#8f9a62', '#6f7a48') };
 const ANIMAL = (tp) => {
   if (TV_ANIMAL[tp]) return TV_ANIMAL[tp]();
   if (!tp) return ICO.frog(40);
   if (tp === 'ii_parts') return ICO.turtleSnap(56);
-  if (['lag', 'dd_r'].includes(tp)) return ICO.snake(58);
+  if (['lag', 'dd_r'].includes(tp)) return ICO.snake(58, 'uzh');
   if (tp === 'sysn') return ICO.croc(64);
   if (['ber', 'hb', 'linx', 'rhom'].includes(tp)) return ICO.lizard(56, '#8fbf4a');
   if (tp === 'hom') return ICO.frog(40, '#a8845a', '#efe0c4');
@@ -2848,7 +2951,7 @@ const ZOO = [
   { id: 'axo', w: 'fz', name: 'Аксолотль', how: 'поймать 15 мух в «Охоте на мух»', ico: () => ICO.axolotl(60), ok: () => (P.best || 0) >= 15 },
   { id: 'cham', w: 'mv', name: 'Хамелеон', how: 'пройти все 10 уровней по ДУ', ico: () => ICO.chameleon(80), ok: () => LEVELS.every((l) => P.stars[l.n]) },
   { id: 'iguana', w: 'mv', name: 'Игуана', how: 'три лилии на уровне «Бернулли или однородное»', ico: () => ICO.iguana(90), ok: () => (P.stars[8] || 0) >= 3 },
-  { id: 'snake', w: 'du', name: 'Полоз', how: 'пройти «Большую тренировку» — самое сложное', ico: () => ICO.snake(84), ok: () => (P.stars[10] || 0) > 0 },
+  { id: 'snake', w: 'du', name: 'Обыкновенный уж', how: 'пройти «Большую тренировку» — самое сложное', ico: () => ICO.snake(84, 'uzh'), ok: () => (P.stars[10] || 0) > 0 },
   { id: 'croc', w: 'du', name: 'Нильский крокодил', how: 'пробная защита на 100%', ico: () => ICO.croc(96), ok: () => (P.examBest || 0) >= 100 },
   { id: 'horn', w: 'mv', name: 'Рогатка Крэнвелла', how: '100 верных ответов', ico: () => ICO.horn(62), ok: () => (P.correct || 0) >= 100 },
   { id: 'water', w: 'mv', name: 'Лягушка-водонос', how: 'выполнить цель «Болота дня»', ico: () => ICO.water(60), ok: () => (P.goalDays || 0) >= 1 || (P.daily && P.daily.n >= 20) },
@@ -2875,6 +2978,13 @@ const ZOO = [
   { id: 'hornor', w: 'mv', name: 'Оранжевая рогатка', how: '500 верных ответов', ico: () => ICO.horn(62, 'orange'), ok: () => (P.correct || 0) >= 500 },
   { id: 'hornf', w: 'mv', name: 'Рогатка-фантазия', how: 'заниматься 10 дней подряд', ico: () => ICO.horn(62, 'fantasy'), ok: () => streak() >= 10 },
   { id: 'cham2', w: 'mv', name: 'Пантерный хамелеон', how: 'пройти оба интенсива на три лилии', ico: () => ICO.chameleon(80, '#6cc4e0', '#3a8fb0', '#f28a5a', '#f6d36a'), ok: () => ['I1', 'I2', 'I3', 'D1', 'D2', 'D3'].every((k) => (P.stars[k] || 0) >= 3) },
+  { id: 'seasnake', w: 'tv', name: 'Морская змея', how: 'узнать 25 формул в «Охоте на формулы»', ico: () => ICO.snake(84, 'sea'), ok: () => (P.bestTv || 0) >= 25 },
+  { id: 'seacroc', w: 'tv', name: 'Гребнистый крокодил', how: 'билет как на зачёте на 100%', ico: () => ICO.croc(96, '#8f9a62', '#6f7a48'), ok: () => (P.biletBest || 0) >= 100 },
+  { id: 'boa', w: 'mv', name: 'Изумрудный удав', how: 'заниматься 14 дней подряд', ico: () => ICO.snake(84, 'emerald'), ok: () => streak() >= 14 },
+  { id: 'coral', w: 'mv', name: 'Коралловый аспид', how: '1000 верных ответов', ico: () => ICO.snake(84, 'coral'), ok: () => (P.correct || 0) >= 1000 },
+  { id: 'caiman', w: 'mv', name: 'Кайман', how: 'все 10 уровней по ДУ на три цветка', ico: () => ICO.croc(96, '#5d6b45', '#454f33'), ok: () => LEVELS.every((l) => (P.stars[l.n] || 0) >= 3) },
+  { id: 'wsnake', w: 'fz', name: 'Водяной уж', how: 'ответить на 10 вопросов беседы по физиологии', ico: () => ICO.snake(84, 'water'), ok: () => P.fz && Object.keys(P.fz.oral || {}).length >= 10 },
+  { id: 'gharial', w: 'fz', name: 'Гавиал', how: 'тест по всем темам физиологии на 100%', ico: () => ICO.gharial(100), ok: () => P.fz && ((P.fz.best || {}).all || 0) >= 100 },
   { id: 'fzcat', w: 'fz', name: 'Сом', how: 'прочитать 5 тем по физиологии', ico: () => ICO.catfish(72), ok: () => P.fz && Object.keys(P.fz.read || {}).length >= 5 },
   { id: 'fzeel', w: 'fz', name: 'Электрический угорь', how: 'прочитать все темы по физиологии', ico: () => ICO.eel(72), ok: () => P.fz && FZ.every((t) => (P.fz.read || {})[t.id]) },
   { id: 'fzcray', w: 'fz', name: 'Речной рак', how: 'тест по всем темам физиологии на 80% и выше', ico: () => ICO.crayfish(72), ok: () => P.fz && ((P.fz.best || {}).all || 0) >= 80 },
@@ -6167,10 +6277,11 @@ function homeFz() {
     <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Цель дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
     <button class="expgo teachgo" id="fzoral">${ICO.frog(58, '#7fb56a', '#e6f2d6')}<span class="sj"><b>Беседа с преподавателем</b><small>15 вопросов из всех тем вперемешку · отвечаешь вслух, сверяешь с образцом</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
-      <button class="tile hot" id="fztest">${ICO.fish(56, '#8fae5a', '#6d8c3e')}<b>Тест по всем темам</b><small>20 вопросов с вариантами · лучший ${F.best.all || 0}%</small></button>
+      <button class="tile hot" id="fztest">${ICO.snake(60, 'water')}<b>Тест по всем темам</b><small>20 вопросов с вариантами · лучший ${F.best.all || 0}%</small></button>
       <button class="tile hot" id="fzgame">${ICO.crayfish(58)}<b>Игры по темам</b><small>найди пару и собери цепочку · сыграно ${FZ.filter((t) => (F.game || {})[t.id]).length} из ${FZ.length}</small></button>
       <button class="tile" id="fzcheat">${ICO.turtle(54)}<b>Шпаргалка</b><small>главное по каждой системе на одном экране</small></button>
-      ${wrong ? `<button class="tile warn" id="fzrep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${wrong}</small></button>` : ''}
+      ${secTile()}
+      <button class="tile ${wrong ? 'warn' : ''}" id="fzrep">${ICO.gharial(70)}<b>Повторить ошибки</b><small>${wrong ? 'ждут исправления: ' + wrong : 'ошибок нет — гавиал сыт'}</small></button>
     </div>
     <p class="ftop">${ICO.pad(24)} Темы — плыви по течению</p>
     <div class="path">${FZ.map((t, i) => `
@@ -6178,13 +6289,13 @@ function homeFz() {
         <span class="fzi">${t.ico()}</span><b>${i + 1}. ${t.n}</b><small>${F.read[t.id] ? 'прочитано ✓' : 'не прочитано'}${F.best[t.id] != null ? ' · тест ' + F.best[t.id] + '%' : ''}${(F.game || {})[t.id] ? ' · игра ' + '★'.repeat(F.game[t.id]) : ''}</small>
       </button>`).join('')}</div>
     <p class="foot">${FZ_SRC_NOTE}</p>`;
-  subBind();
+  subBind(); secBind();
   app.querySelectorAll('[data-fz]').forEach((b) => b.onclick = () => fzTopic(+b.dataset.fz));
   document.getElementById('fzoral').onclick = () => fzOral(shuffle(fzOrals()).slice(0, 15), 'Беседа по всем темам', homeFz);
   document.getElementById('fztest').onclick = () => fzQuiz(shuffle(fzTests()).slice(0, 20), 'Тест по всем темам', 'all', homeFz);
   document.getElementById('fzcheat').onclick = cheatOpen;
   document.getElementById('fzgame').onclick = fzGames;
-  const rp = document.getElementById('fzrep'); if (rp) rp.onclick = () => fzQuiz(shuffle(fzTests().filter((x) => F.wrong[x.k])), 'Повтор ошибок', null, homeFz);
+  const rp = document.getElementById('fzrep'); if (rp && wrong) rp.onclick = () => fzQuiz(shuffle(fzTests().filter((x) => F.wrong[x.k])), 'Повтор ошибок', null, homeFz);
 }
 
 function fzTopic(i) {
@@ -6383,18 +6494,20 @@ function homeMv() {
       <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
     <div class="rule"><p><b>Что будет здесь.</b> Теория по темам из твоих файлов, вопросы преподавателя с образцами ответов, тест с разбором ошибок, игры «Найди пару» и «Собери цепочку», шпаргалка сбоку.</p></div>
+    <div class="tiles">${secTile()}<button class="tile" id="mvzoo">${ICO.snake(64, 'emerald')}<b>Жители леса</b><small>древолазы, рогатки, хамелеоны, удав, кайман</small></button></div>
     <p class="foot">Пришли файлы или фото лекций, вопросов к зачёту и заданий — по ним соберу тренажёр.</p>`;
-  window.scrollTo(0, 0); subBind();
+  window.scrollTo(0, 0); subBind(); secBind(); document.getElementById('mvzoo').onclick = zooScreen;
 }
 
 function start() {
   CUR = null; FAM = null; document.body.dataset.sub = 'start';
   const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length / L.length * 100;
   const pct = (sub) => sub === 'du' ? lv(LEVELS) : sub === 'tv' ? lv(TV_LEVELS) : sub === 'fz' ? FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100 : 0;
-  const card = (sub, ico, name, type, when, world) => `<button class="subj ${sub}" data-s="${sub}"><span class="sji">${ico}</span><span class="sj"><span class="sjw">${world}</span><b>${name}</b><span class="when"><span class="wt ${type === 'курсовая' ? 'k' : type === 'экзамен' ? 'e' : 'z'}">${type}</span>${when}</span><span class="sjbar"><i style="width:${pct(sub)}%"></i></span></span><span class="sjgo">→</span></button>`;
+  const seen = (sub) => (P.worldSeen || {})[sub];
+  const card = (sub, ico, name, type, when, world) => `<button class="subj ${sub} ${seen(sub) ? '' : 'hid'}" data-s="${sub}">${seen(sub) ? `<span class="sji">${ico}</span>` : `<span class="sji hid">${ICO.fog(58)}</span>`}<span class="sj"><span class="sjw">${seen(sub) ? world : 'неизведанный мир'}</span><b>${name}</b><span class="when"><span class="wt ${type === 'курсовая' ? 'k' : type === 'экзамен' ? 'e' : 'z'}">${type}</span>${when}</span><span class="sjbar"><i style="width:${pct(sub)}%"></i></span></span><span class="sjgo">→</span></button>`;
   app.innerHTML = `
-    <div class="hero">${ICO.frog(64)}<div class="bubble">Ква! У каждого предмета свой мир и свои жители: болото, море, тропический лес и река. Куда сегодня?</div></div>
-    <div><div class="hand">зимняя сессия</div><h1>Подготовка к сессии</h1></div>
+    <div class="hero">${ICO.eyesDark(78)}<div class="bubble">Тсс… За каждым предметом прячется свой мир со своими жителями и тайнами. Выбери предмет — и узнаешь, куда ведёт тропа.</div></div>
+    <div><div class="hand">загадочный мир · зимняя сессия</div><h1>Подготовка к сессии</h1></div>
     ${resumeHtml()}
     <div class="subjs">
       ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'курсовая', 'дату защиты уточним', 'болото')}
@@ -6403,9 +6516,9 @@ function start() {
       ${card('fz', ICO.axolotl(60), 'Физиология', 'зачёт', 'пт 25.12, 13:00', 'река')}
     </div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
-    <p class="foot">Полоса на карточке — сколько пройдено. Очки, уровни и ошибки — внутри предмета. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
+    <p class="foot">${['du', 'tv', 'mv', 'fz'].every(seen) ? 'Все миры открыты. ' : 'Миры в тумане ещё не открыты. '}Полоса на карточке — сколько пройдено. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
   window.scrollTo(0, 0);
-  app.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { subSwitch(b.dataset.s); home(); window.scrollTo(0, 0); });
+  app.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => enterWorld(b.dataset.s));
   resumeBind(start); document.getElementById('bkp').onclick = backupScreen;
 }
 
@@ -6440,20 +6553,21 @@ function homeTv() {
       <button class="tile" data-kr="kr2">${ICO.tang(58)}<b>Пробная КР 2</b><small>равномерный, дисперсия, поток, таблица, плотность · лучший ${P.kr2Best || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.octopus(50)}<b>Охота на формулы</b><small>90 секунд узнавать, чем решать · рекорд ${P.bestTv || 0}</small></button>
       <button class="tile" id="th">${ICO.butterfly(54)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
-      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.shark(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
+      <button class="tile ${openErr.length ? 'warn' : ''}" id="rep">${ICO.shark(66)}<b>Повторить ошибки</b><small>${openErr.length ? 'ждут исправления: ' + openErr.length : 'ошибок нет — акула сыта'}</small></button>
       <button class="tile" id="zoo">${ICO.shrimp(52)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
+      ${secTile()}
     </div>
     <p class="ftop">${ICO.pad(24)} Уровни — плыви от звезды к звезде</p>
     <div class="path">${TV_LEVELS.map((l, i) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${i + 1}" data-tl="${i}">
-        ${next === l ? `<span class="sitter">${[ICO.octopus(34), ICO.fish(38, '#f5823a', '#2a1a10', 'clown'), ICO.starfish(32), ICO.seahorse(28), ICO.tang(38), ICO.jelly(30), ICO.puffer(34), ICO.butterfly(36), ICO.ray(36)][i % 9]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
+        ${next === l ? `<span class="sitter">${[ICO.octopus(34), ICO.fish(38, '#f5823a', '#2a1a10', 'clown'), ICO.starfish(32), ICO.seahorse(28), ICO.tang(38), ICO.jelly(30), ICO.puffer(34), ICO.butterfly(36), ICO.ray(36), ICO.snake(42, 'sea')][i % 10]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
     <button class="ghost" id="bkp">${ICO.seaTurtle(34)} Резервная копия прогресса</button>
     <p class="foot">Задачи с числами каждый раз новые. Ответ можно вводить десятичной дробью до тысячных или обычной, например 3/8. Таблица Лапласа — в шпаргалке сбоку.</p>`;
-  subBind(); resumeBind();
+  subBind(); resumeBind(); secBind();
   app.querySelectorAll('[data-tl]').forEach((b) => b.onclick = () => introTv(+b.dataset.tl)); app.querySelectorAll('[data-kr]').forEach((b) => b.onclick = () => krIntro(b.dataset.kr));
   document.getElementById('vars').onclick = krScreen; document.getElementById('bd').onclick = biletScreen; document.getElementById('express').onclick = expressScreen; document.getElementById('teach').onclick = teachScreen; document.getElementById('bolt').onclick = bolt; document.getElementById('th').onclick = topics; document.getElementById('zoo').onclick = zooScreen; document.getElementById('bkp').onclick = backupScreen;
-  const rp = document.getElementById('rep'); if (rp) rp.onclick = () => retry(openErr, 'Повтор ошибок');
+  const rp = document.getElementById('rep'); if (rp && openErr.length) rp.onclick = () => retry(openErr, 'Повтор ошибок');
 }
 
 // ---------- главный экран ----------
@@ -6486,9 +6600,10 @@ function home() {
     <div class="tiles">
       <button class="tile hot" id="exam">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробная защита</b><small>12 заданий · 20 минут · без подсказок · лучший ${P.examBest || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на мух</b><small>60 секунд узнавать вид · рекорд ${P.best}</small></button>
-      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
+      <button class="tile ${openErr.length ? 'warn' : ''}" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>${openErr.length ? 'ждут исправления: ' + openErr.length : 'ошибок нет — крокодил сыт'}</small></button>
       <button class="tile" id="th">${ICO.newt(58)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
       <button class="tile" id="zoo">${ICO.turtle(54)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
+      ${secTile()}
       <button class="tile" id="faq">${ICO.frog(44, '#a8845a', '#efe0c4')}<b>Мои вопросы</b><small>разборы по темам</small></button>
     </div>
     <p class="ftop">${ICO.turtleBog(30)} Интенсивы</p>
@@ -6499,7 +6614,7 @@ function home() {
     <p class="ftop">${ICO.pad(24)} Дифференциальные уравнения — прыгай по кувшинкам</p>
     <div class="path">${LEVELS.map((l) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
-        ${next === l ? `<span class="sitter">${[ICO.frog(34), ICO.frog(34, '#a8845a', '#efe0c4'), ICO.newt(44), ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), ICO.tadpole(36)][l.n % 5]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
+        ${next === l ? `<span class="sitter">${[ICO.frog(34), ICO.frog(34, '#a8845a', '#efe0c4'), ICO.newt(44), ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), ICO.tadpole(36), ICO.snake(44, 'uzh')][l.n % 6]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
     <p class="foot">Раунд — 8–15 вопросов в разных форматах. Вопросы не повторяются, пока не пройдены остальные; задания с числами каждый раз новые. За достижения в террариуме появляются новые жители.</p>`;
@@ -6510,8 +6625,8 @@ function home() {
   document.getElementById('zoo').onclick = zooScreen;
   document.getElementById('bkp').onclick = backupScreen;
   document.getElementById('exam').onclick = examIntro;
-  resumeBind(); subBind();
-  const rp = document.getElementById('rep'); if (rp) rp.onclick = () => retry(openErr, 'Повтор ошибок');
+  resumeBind(); subBind(); secBind();
+  const rp = document.getElementById('rep'); if (rp && openErr.length) rp.onclick = () => retry(openErr, 'Повтор ошибок');
   document.getElementById('iint').onclick = () => intens('int');
   document.getElementById('ider').onclick = () => intens('der');
 }
@@ -6558,7 +6673,7 @@ function zooScreen() {
     <div class="top"><button class="back" id="bk">← Назад</button></div>
     <div class="hero">${ICO.turtle(70)}<div class="bubble">Каждый житель открывается за достижение. Живут они там, где и в природе: в болоте, в море, в тропическом лесу и в реке.</div></div>
     <div><div class="hand">мой террариум</div><h1>Жители · ${have.length} из ${ZOO.length}</h1></div>
-    ${[['du', 'Болото', 'лягушки, жабы, тритоны, черепахи, ящерицы, крокодил'], ['tv', 'Море', 'осьминог, рыбы, скат, акула, медуза, морская черепаха'], ['mv', 'Тропический лес', 'древолазы, рогатки, квакши, хамелеоны, игуана'], ['fz', 'Река', 'аксолотль, рыбы, рак, угорь']].map(([w, n, d]) => `<h2 class="zh">${n} <small>${d}</small></h2>
+    ${[['du', 'Болото', 'лягушки, жабы, тритоны, черепахи, ящерицы, уж, крокодил'], ['tv', 'Море', 'осьминог, рыбы, скат, акула, медуза, морская змея, гребнистый крокодил'], ['mv', 'Тропический лес', 'древолазы, рогатки, квакши, хамелеоны, игуана, удав, аспид, кайман'], ['fz', 'Река', 'аксолотль, рыбы, рак, угорь, водяной уж, гавиал']].map(([w, n, d]) => `<h2 class="zh">${n} <small>${d}</small></h2>
     <div class="zoo">${ZOO.filter((z) => z.w === w).map((z) => `<div class="zc ${have.includes(z.id) ? '' : 'lock'}">${z.ico()}<b>${have.includes(z.id) ? z.name : 'Пока прячется'}</b><small>${z.how}</small></div>`).join('')}</div>`).join('')}`;
   document.getElementById('bk').onclick = home;
 }
@@ -6580,7 +6695,7 @@ function examIntro() {
 function intro(L) {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${[null, ICO.frog(64, '#a8845a', '#efe0c4'), ICO.frog(64), ICO.tadpole(64), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.snake(76), ICO.newt(78), ICO.lizard(80, '#8fbf4a'), ICO.croc(86), ICO.snake(80)][L.n] || ICO.frog(64)}<div class="bubble">${L.n >= 9 ? 'Здесь самое сложное — змеи и крокодилы не дремлют. Соберись!' : L.n === 6 ? 'Метод Лагранжа — змеиная тропа: шаг за шагом, без спешки.' : 'Прочитай правило уровня — и прыгаем!'}</div></div>
+    <div class="hero">${[null, ICO.frog(64, '#a8845a', '#efe0c4'), ICO.frog(64), ICO.tadpole(64), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.snake(76, 'uzh'), ICO.newt(78), ICO.lizard(80, '#8fbf4a'), ICO.croc(86), ICO.snake(80)][L.n] || ICO.frog(64)}<div class="bubble">${L.n >= 9 ? 'Здесь самое сложное — змеи и крокодилы не дремлют. Соберись!' : L.n === 6 ? 'Метод Лагранжа — змеиная тропа: шаг за шагом, без спешки.' : 'Прочитай правило уровня — и прыгаем!'}</div></div>
     <div><div class="hand">уровень ${L.n}</div><h1>${M(L.name)}</h1></div>
     <div class="rule"><p><b>Правило уровня</b></p>${L.rule.map((r) => `<p>${M(r)}</p>`).join('')}</div>
     ${P.round && P.round.id.t === 'lvl' && P.round.id.n === L.n && P.round.queue.length ? `<button class="go" id="cont">Продолжить начатый раунд (${P.round.solved} из ${P.round.total})</button><button class="ghost" id="go">Начать заново</button>` : `<button class="go" id="go">Начать</button>`}`;
