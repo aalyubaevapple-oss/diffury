@@ -387,6 +387,7 @@ body[data-sub="tv"] .bar, body[data-sub="mv"] .bar, body[data-sub="fz"] .bar { b
 /* загадочный мир на стартовой */
 body[data-sub="start"] { background-image: radial-gradient(ellipse 70% 40% at 15% 8%, rgba(255, 255, 255, .7), transparent), radial-gradient(ellipse 60% 35% at 90% 50%, rgba(255, 255, 255, .5), transparent), radial-gradient(ellipse 80% 40% at 25% 96%, rgba(255, 255, 255, .5), transparent); background-attachment: fixed; background-size: 100% 100%; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-sub="start"] { background-image: radial-gradient(ellipse 70% 40% at 15% 8%, rgba(150, 200, 175, .10), transparent), radial-gradient(ellipse 60% 35% at 90% 50%, rgba(150, 200, 175, .08), transparent), radial-gradient(ellipse 80% 40% at 25% 96%, rgba(150, 200, 175, .08), transparent); } }
+:root[data-theme="dark"] body[data-sub="start"] { background-image: radial-gradient(ellipse 70% 40% at 15% 8%, rgba(150, 200, 175, .10), transparent), radial-gradient(ellipse 60% 35% at 90% 50%, rgba(150, 200, 175, .08), transparent), radial-gradient(ellipse 80% 40% at 25% 96%, rgba(150, 200, 175, .08), transparent); }
 .subj.hid { border-color: var(--line) !important; box-shadow: 0 4px 0 var(--line) !important; } .subj.hid .sjgo { color: var(--muted) !important; } .subj.hid .sjw { letter-spacing: .14em; }
 .sji.hid { position: relative; overflow: hidden; background: rgba(110, 125, 118, .16) !important; }
 .sji.hid .sil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; filter: brightness(0); opacity: .16; transform: scale(1.15); }
@@ -435,6 +436,9 @@ body[data-sub="du"], body[data-sub="tv"], body[data-sub="mv"], body[data-sub="fz
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #scene { opacity: .45; } } :root[data-theme="dark"] #scene { opacity: .45; }
 @media (prefers-reduced-motion: reduce) { #scene * { animation: none !important; } #scene .bub { opacity: 0; } #scene .blink2 { opacity: .8; } }
 .icgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .icv { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 12px 8px; color: var(--ink); } .icv img { border-radius: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.18); } .icv small { color: var(--muted); font-size: .78rem; line-height: 1.3; } .icv.on { border-color: var(--pen); box-shadow: 0 0 0 2px var(--pen) inset; }
+.thsw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px; }
+.thsw button { border: 0; background: none; border-radius: 999px; padding: 8px 4px; font: 600 .82rem var(--f-body); color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; line-height: 1.15; }
+.thsw button span { font-size: 1.05rem; } .thsw button.on { background: var(--pen); color: var(--pen-ink); }
 /* переходы: экран мягко появляется, кнопки нажимаются */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 #app.enter > * { animation: rise .32s cubic-bezier(.2, .7, .3, 1) both; }
@@ -465,7 +469,7 @@ body { transition: background-color .3s; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-194819';
+const APP_VERSION = '2026-12-21-195032';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -6533,11 +6537,12 @@ function start() {
       ${card('mv', ICO.dart(52, 'azureus'), 'Материаловедение', 'зачёт', 'чт 24.12, 11:00', 'тропический лес')}
       ${card('fz', ICO.axolotl(60), 'Физиология', 'зачёт', 'пт 25.12, 13:00', 'река')}
     </div>
+    ${themeHtml()}
     <div class="orb2"><button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия</button><button class="ghost" id="icb">${ICO.eyesDark(30)} Иконка</button></div>
     <p class="foot">${['du', 'tv', 'mv', 'fz'].every(seen) ? 'Все миры открыты. ' : 'Миры в тумане ещё не открыты. '}Полоса на карточке — сколько пройдено. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
   window.scrollTo(0, 0);
   app.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => enterWorld(b.dataset.s));
-  resumeBind(start); document.getElementById('bkp').onclick = backupScreen; document.getElementById('icb').onclick = iconScreen;
+  resumeBind(start); document.getElementById('bkp').onclick = backupScreen; document.getElementById('icb').onclick = iconScreen; themeBind();
 }
 
 // ---------- главный экран теории вероятностей ----------
@@ -7078,6 +7083,14 @@ function iconScreen() {
   window.scrollTo(0, 0); document.getElementById('bk').onclick = start;
   app.querySelectorAll('[data-ic]').forEach((b) => b.onclick = () => { try { localStorage.setItem('du-igra-icon', b.dataset.ic); } catch (e) {} iconApply(); iconScreen(); });
 }
+
+
+// ---------- тема: как на телефоне, светлая или тёмная ----------
+const themeGet = () => { try { return localStorage.getItem('du-igra-theme') || 'auto'; } catch (e) { return 'auto'; } };
+function themeApply() { const t = themeGet(); if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; }
+const themeHtml = () => `<div class="thsw" role="group" aria-label="Тема">${[['light', '☀', 'Светлая'], ['auto', '◐', 'Как на телефоне'], ['dark', '☾', 'Тёмная']].map(([k, i, n]) => `<button class="${themeGet() === k ? 'on' : ''}" data-th="${k}"><span>${i}</span>${n}</button>`).join('')}</div>`;
+const themeBind = () => app.querySelectorAll('[data-th]').forEach((b) => b.onclick = () => { try { localStorage.setItem('du-igra-theme', b.dataset.th); } catch (e) {} themeApply(); app.querySelectorAll('[data-th]').forEach((x) => x.classList.toggle('on', x === b)); });
+themeApply();
 
 let SCRK = '';
 new MutationObserver(() => { const h = app.querySelector('h1'), q = app.querySelector('.card .eq, .card .ask'); const k = (h ? h.textContent : '') + '|' + (q ? q.textContent.slice(0, 80) : ''); if (k !== SCRK) { SCRK = k; app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); } }).observe(app, { childList: true });
