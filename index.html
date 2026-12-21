@@ -7,14 +7,14 @@
 <link rel="icon" type="image/png" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Сессия">
 <meta name="theme-color" content="#2b8a4a">
-<title>Тренажёр: диффуры и теория вероятностей</title>
+<title>Подготовка к сессии</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=Caveat:wght@600&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <style>
 /* Болото: вода пруда, кувшинки, лягушачья зелень; ночью — тёмное болото со светлячками. Одна колонка под телефон. */
 :root {
-  --paper: #e8f2e1; --water: #c9e4dc; --grid: rgba(44, 120, 88, .10); --ink: #16301f; --muted: #52705f; --pen: #2b8a4a; --pen-ink: #ffffff;
+  --acc: #4fae5f; --acc2: #3a8b4a; --paper: #e8f2e1; --water: #c9e4dc; --grid: rgba(44, 120, 88, .10); --ink: #16301f; --muted: #52705f; --pen: #2b8a4a; --pen-ink: #ffffff;
   --margin: #e07a3f; --good: #2a9a56; --good-bg: #dcf2e0; --bad: #c4553a; --bad-bg: #fbe5db;
   --card: #fbfdf6; --line: #c2dbc4; --gold: #e3b23c; --lily: #ee9fbe; --pad: #4fae5f; --pad2: #3a8b4a; --belly: #d6f0c4;
   --shell: #8f6c37; --shell2: #c49a56; --skin: #94c977; --lizard: #6fbf5b; --newt: #e8763c; --tadpole: #3d5948; --toad: #a48651; --toadbelly: #eadcbd;
@@ -24,12 +24,12 @@
   --f-hand: 'Caveat', 'Comic Sans MS', cursive;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #0c1c16; --water: #12302a; --grid: rgba(120, 220, 170, .07); --ink: #e1f0e4; --muted: #92b2a0; --pen: #6fd28e; --pen-ink: #0c1c16;
+  --acc: #3f9a52; --acc2: #2d7a3f; --paper: #0c1c16; --water: #12302a; --grid: rgba(120, 220, 170, .07); --ink: #e1f0e4; --muted: #92b2a0; --pen: #6fd28e; --pen-ink: #0c1c16;
   --margin: #f0a062; --good: #7fe0a4; --good-bg: #163a27; --bad: #ff8d6e; --bad-bg: #3c2118;
   --card: #13271e; --line: #2b4939; --gold: #f2d06a; --lily: #e58bb0; --pad: #3f9a52; --pad2: #2d7a3f; --belly: #b5dea0;
   --shell: #a6834a; --shell2: #d2ad6c; --skin: #8cc06e; --lizard: #6fc75b; --newt: #f08a4e; --tadpole: #9cc4ac; --toad: #b9985f; --toadbelly: #eadcbd; --cham: #4fc8b9; --cham2: #f5c460; --iguana: #86c766; --iguana2: #5a9b45; --snake: #a6c04a; --snake2: #f2d06a; --croc: #6e9b5d; --croc2: #557f48; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --paper: #0c1c16; --water: #12302a; --grid: rgba(120, 220, 170, .07); --ink: #e1f0e4; --muted: #92b2a0; --pen: #6fd28e; --pen-ink: #0c1c16;
+  --acc: #3f9a52; --acc2: #2d7a3f; --paper: #0c1c16; --water: #12302a; --grid: rgba(120, 220, 170, .07); --ink: #e1f0e4; --muted: #92b2a0; --pen: #6fd28e; --pen-ink: #0c1c16;
   --margin: #f0a062; --good: #7fe0a4; --good-bg: #163a27; --bad: #ff8d6e; --bad-bg: #3c2118;
   --card: #13271e; --line: #2b4939; --gold: #f2d06a; --lily: #e58bb0; --pad: #3f9a52; --pad2: #2d7a3f; --belly: #b5dea0;
   --shell: #a6834a; --shell2: #d2ad6c; --skin: #8cc06e; --lizard: #6fc75b; --newt: #f08a4e; --tadpole: #9cc4ac; --toad: #b9985f; --toadbelly: #eadcbd; --cham: #4fc8b9; --cham2: #f5c460; --iguana: #86c766; --iguana2: #5a9b45; --snake: #a6c04a; --snake2: #f2d06a; --croc: #6e9b5d; --croc2: #557f48; color-scheme: dark }
@@ -148,18 +148,18 @@ math { font-size: 1.12em; }
 .ol { margin: 6px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
 .alg li:has(.zt) { list-style: none; margin-left: -20px; }
 .ztw { overflow-x: auto; margin: 8px 0 0; }
-.pin { background: var(--card); border: 2px solid var(--pad); border-radius: 18px; padding: 8px 12px; }
+.pin { background: var(--card); border: 2px solid var(--acc); border-radius: 18px; padding: 8px 12px; }
 .pin .zt { margin: 6px 0; }
 .zt { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin: 4px 0; }
 .zt td, .zt th { border: 1px solid var(--line); padding: 5px 6px; vertical-align: top; text-align: left; }
 .zt th { background: var(--paper); color: var(--pen); }
-.more { background: var(--card); border: 1.5px dashed var(--pad); border-radius: 18px; padding: 10px 12px; }
+.more { background: var(--card); border: 1.5px dashed var(--acc); border-radius: 18px; padding: 10px 12px; }
 .more summary { cursor: pointer; font-weight: 600; color: var(--pen); display: flex; align-items: center; gap: 6px; }
 .stp { border-top: 1px dashed var(--line); padding: 6px 0; display: flex; flex-direction: column; gap: 4px; }
 .stl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.92rem; }
 .ghost.sm { padding: 4px 12px; font-size: 0.82rem; flex: none; }
 .ans { overflow-x: auto; background: var(--good-bg); border-radius: 12px; padding: 6px 10px; }
-.resume { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; background: var(--card); border: 2px solid var(--pen); border-radius: 20px; padding: 10px 12px; box-shadow: 0 3px 0 var(--pad2); }
+.resume { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; background: var(--card); border: 2px solid var(--pen); border-radius: 20px; padding: 10px 12px; box-shadow: 0 3px 0 var(--acc2); }
 .resume .rs { display: flex; flex-direction: column; min-width: 0; } .resume .rs small { color: var(--muted); font-size: 0.82rem; }
 .resume .go { grid-column: 1 / -1; padding: 10px; } .resume .ghost.sm { grid-column: 1 / -1; }
 .bta { width: 100%; font: 0.8rem/1.3 ui-monospace, monospace; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; background: var(--paper); color: var(--ink); word-break: break-all; margin-bottom: 8px; }
@@ -200,13 +200,13 @@ h1 { font-size: 1.5rem; }
 .opt:hover:not(:disabled) { transform: translateY(-1px); }
 .opt.ok { background: var(--good-bg); border-color: var(--good); box-shadow: 0 2px 0 var(--good); }
 .opt.no { background: var(--bad-bg); border-color: var(--bad); box-shadow: 0 2px 0 var(--bad); }
-.go { background: var(--pen); color: var(--pen-ink); border-radius: 999px; box-shadow: 0 3px 0 var(--pad2); }
+.go { background: var(--pen); color: var(--pen-ink); border-radius: 999px; box-shadow: 0 3px 0 var(--acc2); }
 .ghost { border-radius: 999px; }
 .back { border-radius: 999px; }
 /* полоска прогресса — канал с прыгающей лягушкой */
 .bar { position: relative; overflow: visible; height: 12px; border-radius: 999px; background: var(--water); border: 0;
-  background-image: radial-gradient(circle, var(--pad) 0 3px, transparent 4px); background-size: 22px 12px; background-position: 6px 0; }
-.bar i { border-radius: 999px; background: linear-gradient(90deg, var(--pad2), var(--pad)); }
+  background-image: radial-gradient(circle, var(--acc) 0 3px, transparent 4px); background-size: 22px 12px; background-position: 6px 0; }
+.bar i { border-radius: 999px; background: linear-gradient(90deg, var(--acc2), var(--acc)); }
 .hop { position: absolute; top: -18px; transform: translateX(-50%); transition: left .4s; }
 .combo { display: flex; align-items: center; gap: 2px; color: var(--margin); }
 /* уровни — кувшинки на воде */
@@ -214,8 +214,8 @@ h1 { font-size: 1.5rem; }
 .path::before { left: 17px; border-left: 6px dotted var(--water); }
 .lvl { border-radius: 20px; border-width: 1.5px; box-shadow: 0 2px 0 var(--line); }
 .lvl::before { left: -40px; width: 34px; height: 34px; border: 0; color: #fff; font: 700 0.8rem/34px var(--f-display);
-  background: conic-gradient(from 150deg, transparent 0 34deg, var(--pad) 34deg 360deg); border-radius: 50%; text-shadow: 0 1px 0 var(--pad2); }
-.lvl.done::before { background: conic-gradient(from 150deg, transparent 0 34deg, var(--pad2) 34deg 360deg); color: var(--gold); }
+  background: conic-gradient(from 150deg, transparent 0 34deg, var(--acc) 34deg 360deg); border-radius: 50%; text-shadow: 0 1px 0 var(--acc2); }
+.lvl.done::before { background: conic-gradient(from 150deg, transparent 0 34deg, var(--acc2) 34deg 360deg); color: var(--gold); }
 .lvl.next { border-color: var(--pen); box-shadow: 0 0 0 2px var(--pen) inset, 0 2px 0 var(--pen); }
 .sitter { position: absolute; left: -46px; top: -22px; pointer-events: none; }
 .stars { display: flex; gap: 1px; letter-spacing: 0; }
@@ -228,17 +228,17 @@ h1 { font-size: 1.5rem; }
 .stat b { display: flex; align-items: center; gap: 6px; }
 .daily { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 0 var(--line); }
 .daily .dbar { height: 14px; border-radius: 999px; background: var(--water); overflow: hidden; }
-.daily .dbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--pad2), var(--pad)); border-radius: 999px; }
+.daily .dbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--acc2), var(--acc)); border-radius: 999px; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--card); border: 1.5px solid var(--line);
   border-radius: 20px; padding: 10px 12px 12px; min-width: 0; box-shadow: 0 2px 0 var(--line); }
 .tile b { font-family: var(--f-display); font-size: 0.86rem; line-height: 1.25; }
 .tile small { color: var(--muted); font-size: 0.8rem; line-height: 1.3; }
-.tile.hot { background: var(--pen); color: var(--pen-ink); border-color: var(--pad2); box-shadow: 0 3px 0 var(--pad2); }
+.tile.hot { background: var(--pen); color: var(--pen-ink); border-color: var(--acc2); box-shadow: 0 3px 0 var(--acc2); }
 .tile.hot small { color: var(--pen-ink); opacity: .85; }
 .tile.warn { border-color: var(--margin); box-shadow: 0 2px 0 var(--margin); }
 .ftop { display: flex; align-items: center; gap: 8px; }
-.bolt { border-radius: 22px; box-shadow: 0 3px 0 var(--pad2); }
+.bolt { border-radius: 22px; box-shadow: 0 3px 0 var(--acc2); }
 /* ответы */
 .fb { border-radius: 22px; position: relative; padding-top: 18px; }
 .fb .critter2 { position: absolute; right: 10px; top: -26px; }
@@ -304,26 +304,26 @@ h1 { font-size: 1.5rem; }
 .zs, .zst { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; line-height: 1.55; }
 .zst li::marker, .zs li::marker { color: var(--pen); font-weight: 600; }
 .zf { overflow-x: auto; background: var(--good-bg); border-radius: 12px; padding: 8px 10px; margin-top: 4px; }
-.zq { background: var(--card); border: 1.5px dashed var(--pad); border-radius: 14px; padding: 10px 12px; }
+.zq { background: var(--card); border: 1.5px dashed var(--acc); border-radius: 14px; padding: 10px 12px; }
 .zz, .warn2 { margin: 0; background: var(--card); border: 1.5px solid var(--margin); border-radius: 14px; padding: 10px 12px; }
 .fb.sol { margin-top: 12px; }
 .th .zero { margin-top: 10px; } .th .zst { margin-top: 10px; }
 .expgo { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: linear-gradient(135deg, #7d74e0, #5b52c4); color: #fff; border: 0; border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 #3f389a; font: inherit; cursor: pointer; }
 .expgo b { font-size: 1.15rem; } .expgo small { color: #e9e6ff; font-size: 0.84rem; } .expgo .sj { display: flex; flex-direction: column; gap: 3px; } .expgo .sjgo { color: #fff; font-size: 1.4rem; }
 .exps { display: grid; gap: 10px; }
-.exp { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--pad2); }
+.exp { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--acc2); }
 .exp.next { border-color: #7d74e0; } .exp.done { opacity: .78; } .exp .xi { display: flex; justify-content: center; } .exp .xt { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .exp .xt small { color: var(--muted); font-size: 0.8rem; } .exp b { line-height: 1.25; }
-.lad { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 12px 14px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--pad2); }
+.lad { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 12px 14px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--acc2); }
 .lad b { font-size: 1.05rem; } .lad small { grid-column: 1; color: var(--muted); font-size: 0.82rem; } .lad span { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--pen); font-size: 1.3rem; font-weight: 700; }
 .lad.hard { border-color: #7d74e0; background: linear-gradient(135deg, var(--card), #efedff); }
 .orb { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .orb button { padding: 12px 4px; }
 .subtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .subtop span { font-weight: 700; color: var(--pen); font-size: 0.95rem; text-align: right; }
 .subjs { display: grid; gap: 12px; }
-.subj { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 var(--pad2); font: inherit; cursor: pointer; }
+.subj { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 var(--acc2); font: inherit; cursor: pointer; }
 .subj.tv { border-color: #b9b2f0; }
 .gamego { background: linear-gradient(135deg, #e8894a, #d4692c); box-shadow: 0 4px 0 #9c4618; }
 .gm { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .gcol { display: flex; flex-direction: column; gap: 8px; }
-.gc { font: 600 .9rem var(--f-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 10px 8px; min-height: 52px; box-shadow: 0 3px 0 var(--pad2); cursor: pointer; transition: transform .15s, opacity .3s, background .2s; }
+.gc { font: 600 .9rem var(--f-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 10px 8px; min-height: 52px; box-shadow: 0 3px 0 var(--acc2); cursor: pointer; transition: transform .15s, opacity .3s, background .2s; }
 .gc.gl { background: #fff8e8; } .gc.sel { border-color: var(--pen); background: #e3f1ff; transform: translateY(-2px); }
 .gc.ok { background: var(--good-bg); border-color: var(--good); opacity: .55; box-shadow: none; } .gc.no { background: var(--bad-bg); border-color: var(--bad); animation: gshake .4s; }
 @keyframes gshake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
@@ -331,7 +331,7 @@ h1 { font-size: 1.5rem; }
 .cpool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .cpool .gc { min-height: 44px; padding: 8px 12px; }
 .gmhead { padding-bottom: 12px; } .subj.fz { border-color: #f0b6c8; } .subj.mv { border-color: #c9b98a; }
 .fzbody p { margin: 8px 0; } .fzh { margin: 18px 0 6px; font-size: 1.05rem; color: var(--pen); } .fzl { margin: 6px 0; padding-left: 22px; } .fzl li { margin: 5px 0; } .fzcap { margin: 10px 0 4px; font-size: .85rem; color: var(--muted); } .fzbody .ztw { overflow-x: auto; margin: 8px 0; } .fzbody .zt { font-size: .8rem; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; } .fzbody .zt td, .fzbody .zt th { padding: 4px 5px; }
-.lvl.fzt { display: grid; grid-template-columns: 62px 1fr; column-gap: 8px; text-align: left; align-items: center; } .lvl.fzt .fzi { grid-row: 1 / span 2; grid-column: 1; display: flex; justify-content: center; } .lvl.fzt > b, .lvl.fzt > small { grid-column: 2; } .lvl.fzt .fzi .ico { max-width: 60px; height: auto; } .orb2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; } .subj:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--pad2); }
+.lvl.fzt { display: grid; grid-template-columns: 62px 1fr; column-gap: 8px; text-align: left; align-items: center; } .lvl.fzt .fzi { grid-row: 1 / span 2; grid-column: 1; display: flex; justify-content: center; } .lvl.fzt > b, .lvl.fzt > small { grid-column: 2; } .lvl.fzt .fzi .ico { max-width: 60px; height: auto; } .orb2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; } .subj:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--acc2); }
 .subj .sj { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .subj b { font-size: 1.05rem; line-height: 1.25; } .subj small { color: var(--muted); font-size: 0.82rem; }
 .sjbar { display: block; height: 7px; border-radius: 9px; background: var(--water); overflow: hidden; margin: 4px 0 1px; } .sjbar i { display: block; height: 100%; background: var(--pen); border-radius: 9px; }
 .subj.tv .sjbar i { background: #7d74e0; } .sjgo { font-size: 1.4rem; color: var(--pen); }
@@ -344,6 +344,54 @@ h1 { font-size: 1.5rem; }
 .zt.dt, .eq .zt.dt, .zq .zt.dt { width: 100%; table-layout: fixed; font-size: 0.92rem; } .zt.dt td, .zt.dt th, .eq .zt.dt td, .eq .zt.dt th { padding: 6px 1px; text-align: center; overflow-wrap: anywhere; }
 .hint .ztw { margin-inline: -8px; } .hint .zt { font-size: 0.8rem; } .hint .zt td, .hint .zt th { padding: 4px; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .plain-eq { font-size: 1.05rem; }
+/* миры предметов: болото (ДУ), тропический лес (ТВиМС), река (физиология), море (матвед) */
+body[data-sub="tv"] { --pen: #5f55c9; --paper: #eceaf7; --water: #dcd8f4; --line: #cdc7ee; --grid: rgba(95, 85, 201, .09); --acc: #8a82e6; --acc2: #5148b8; }
+body[data-sub="fz"] { --pen: #bf4573; --paper: #f8ecf0; --water: #f3d6e0; --line: #ecc6d4; --grid: rgba(191, 69, 115, .08); --acc: #e48aab; --acc2: #a8385f; }
+body[data-sub="mv"] { --pen: #1c7f8e; --paper: #e4f1f2; --water: #c6e6e9; --line: #b3d8dc; --grid: rgba(28, 127, 142, .09); --acc: #3fb0bf; --acc2: #176b77; }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) body[data-sub="tv"] { --pen: #a9a1f7; --pen-ink: #12112a; --paper: #12112a; --water: #221e48; --line: #34305e; --card: #1a1834; --grid: rgba(169, 161, 247, .07); --acc: #6f66d6; --acc2: #4a42a8; }
+:root:not([data-theme="light"]) body[data-sub="fz"] { --pen: #f394b8; --pen-ink: #210e17; --paper: #210e17; --water: #3a1a28; --line: #4e2738; --card: #2a1420; --grid: rgba(243, 148, 184, .06); --acc: #c45c84; --acc2: #8e3557; }
+:root:not([data-theme="light"]) body[data-sub="mv"] { --pen: #6fd3dc; --pen-ink: #091c1f; --paper: #091c1f; --water: #12343a; --line: #23484d; --card: #0f282c; --grid: rgba(111, 211, 220, .06); --acc: #2f9aa8; --acc2: #1d6c76; }
+}
+:root[data-theme="dark"] body[data-sub="tv"] { --pen: #a9a1f7; --pen-ink: #12112a; --paper: #12112a; --water: #221e48; --line: #34305e; --card: #1a1834; --grid: rgba(169, 161, 247, .07); --acc: #6f66d6; --acc2: #4a42a8; }
+:root[data-theme="dark"] body[data-sub="fz"] { --pen: #f394b8; --pen-ink: #210e17; --paper: #210e17; --water: #3a1a28; --line: #4e2738; --card: #2a1420; --grid: rgba(243, 148, 184, .06); --acc: #c45c84; --acc2: #8e3557; }
+:root[data-theme="dark"] body[data-sub="mv"] { --pen: #6fd3dc; --pen-ink: #091c1f; --paper: #091c1f; --water: #12343a; --line: #23484d; --card: #0f282c; --grid: rgba(111, 211, 220, .06); --acc: #2f9aa8; --acc2: #1d6c76; }
+/* боковые вкладки: на стартовой их нет, калькулятор — только в ДУ и ТВиМС */
+body[data-sub="start"] .cheat-tab { display: none; }
+body[data-sub="fz"] .calc-tab, body[data-sub="mv"] .calc-tab { display: none; }
+body[data-sub="fz"] .note-tab, body[data-sub="mv"] .note-tab { top: calc(42% + 128px); }
+@media (max-width: 600px) { body[data-sub="start"] { padding-right: 16px; } }
+@media (max-width: 640px) { body[data-sub="start"] .wrap { padding-right: 0; } }
+.calc-tab { background: var(--acc2) !important; }
+/* карточки предметов */
+.subj { box-shadow: 0 4px 0 var(--line); }
+.subj.du { border-color: #a9d3a6; box-shadow: 0 4px 0 #a9d3a6; } .subj.tv { border-color: #b9b2f0; box-shadow: 0 4px 0 #b9b2f0; }
+.subj.fz { border-color: #f0b6c8; box-shadow: 0 4px 0 #f0b6c8; } .subj.mv { border-color: #9fd3d9; box-shadow: 0 4px 0 #9fd3d9; }
+.subj .sji { width: 74px; height: 74px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: rgba(79, 174, 95, .15); }
+.subj.tv .sji { background: rgba(125, 116, 224, .16); } .subj.fz .sji { background: rgba(217, 106, 147, .16); } .subj.mv .sji { background: rgba(42, 154, 168, .16); }
+.subj .sji .ico { max-width: 64px; height: auto; }
+.subj .sjw { font: 600 0.7rem var(--f-body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.subj .when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.86rem; color: var(--muted); }
+.subj .wt { font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 9px; border-radius: 999px; }
+.subj .wt.k { background: rgba(224, 138, 60, .18); color: #c86f22; } .subj .wt.z { background: rgba(63, 127, 208, .16); color: #2f6fc0; } .subj .wt.e { background: rgba(208, 80, 60, .16); color: #c4553a; }
+.subj.du .sjbar i { background: #4fae5f; } .subj.tv .sjbar i { background: #7d74e0; } .subj.fz .sjbar i { background: #d96a93; } .subj.mv .sjbar i { background: #2a9aa8; }
+.subj.du .sjgo { color: #3a8b4a; } .subj.tv .sjgo { color: #6157cc; } .subj.fz .sjgo { color: #bf4573; } .subj.mv .sjgo { color: #1c7f8e; }
+/* переходы: экран мягко появляется, кнопки нажимаются */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+#app.enter > * { animation: rise .32s cubic-bezier(.2, .7, .3, 1) both; }
+#app.enter > *:nth-child(2) { animation-delay: .04s; } #app.enter > *:nth-child(3) { animation-delay: .08s; } #app.enter > *:nth-child(4) { animation-delay: .12s; } #app.enter > *:nth-child(n+5) { animation-delay: .16s; }
+.tile, .subj, .expgo, .lvl, .go, .ghost, .resume { transition: transform .12s ease, box-shadow .12s ease; }
+.tile:active, .subj:active, .expgo:active, .lvl:active, .go:active { transform: translateY(2px) scale(.99); }
+@media (hover: hover) { .tile:hover, .subj:hover, .expgo:hover { transform: translateY(-2px); } }
+.expgo.teachgo { background: linear-gradient(135deg, var(--acc), var(--acc2)); box-shadow: 0 4px 0 color-mix(in srgb, var(--acc2) 70%, #000); }
+body { transition: background-color .3s; }
+/* калькулятор ДУ */
+.kch .kh { margin: 8px 0 4px; font-size: 0.88rem; }
+.kin { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 8px; }
+.kin label { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.kin input { width: 100%; min-width: 0; font: 1.05rem var(--f-body); padding: 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.kres { background: var(--good-bg); border-radius: 12px; padding: 4px 10px; overflow-x: auto; font-size: 0.9rem; } .kres p { margin: 6px 0; }
+@media (prefers-reduced-motion: reduce) { #app.enter > * { animation: none; } .tile, .subj, .expgo, .lvl, .go, .ghost { transition: none; } }
 </style>
 </head>
 <body>
@@ -358,7 +406,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-144333';
+const APP_VERSION = '2026-12-21-190323';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1079,6 +1127,7 @@ function cheatOpen() {
   const pinned = '';
   sh.innerHTML = `<div class="shh"><b>Шпаргалка</b><button class="back" id="shx">Закрыть ✕</button></div>${pinned}
     ${order.map((k, i) => `<details class="alg" ${i === 0 && cur ? 'open' : ''}><summary>${i === 0 && cur ? '<span class="chip">к этому вопросу</span> ' : ''}${M(ALGO[k][0])}</summary>${ALGO[k][1].filter((x) => x.startsWith('<table')).map((x) => `<div class="ztw">${M(x)}</div>`).join('')}<${k === 'ych' ? 'ul class="plain"' : 'ol'}>${ALGO[k][1].filter((x) => !x.startsWith('<table')).map((x) => `<li>${M(md(x))}</li>`).join('')}</${k === 'ych' ? 'ul' : 'ol'}></details>`).join('')}`;
+  if (!order.length) sh.insertAdjacentHTML('beforeend', '<p class="foot">Шпаргалка появится вместе с материалами к зачёту.</p>');
   sh.classList.add('open'); document.getElementById('shade').hidden = false; sh.scrollTop = 0;
   document.getElementById('shx').onclick = cheatClose;
 }
@@ -1768,7 +1817,7 @@ function play(L, st) {
   function head(q) {
     const tl = L.kr ? 'задание ' + (solved + 1) + ' из ' + total : q.tvw || (q.tv && /формул|Чем решать|чем решать/.test(q.ask) && q.kind !== 'num') ? 'какую формулу выбрать' : q.ask === 'Какой это вид?' || q.vid ? 'как узнать вид уравнения' : M(TOPICS[q.topic].t);
     const h = L.exam ? '' : hintFor(q); const pc = solved / total * 100;
-    return `<div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${pc}%"></i><span class="hop go2" style="left:${pc}%">${ICO.frog(26)}</span></div>${L.exam ? `<div class="timer2" id="tmx">${fmtT(examLeft)}</div>` : `<div class="combo">${combo >= 2 ? ICO.fly(16) + '×' + Math.min(combo, 3) : ''}</div>`}</div>
+    return `<div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${pc}%"></i><span class="hop go2" style="left:${pc}%">${HOPI()}</span></div>${L.exam ? `<div class="timer2" id="tmx">${fmtT(examLeft)}</div>` : `<div class="combo">${combo >= 2 ? ICO.fly(16) + '×' + Math.min(combo, 3) : ''}</div>`}</div>
       <div class="card"><span class="critter">${CRITTER(q)}</span><p class="tlabel">${L.kr ? '' : 'Тема: '}<b>${tl}</b></p><p class="ask">${M(md(q.ask))}${q.tries ? ' · повтор' : q.skipped ? ' · вернулось из пропущенных' : ''}</p>${q.eq ? `<div class="eq ${q.plain ? 'plain-eq' : ''}">${q.plain ? M(md(q.eq)) : M(W$(q.eq))}</div>` : ''}${h ? `<details class="hint"><summary>Не понимаю, что здесь нужно сделать</summary><p>${M(md(h))}</p>${q.ask !== 'Какой это вид?' && !q.vid && TOPICS[q.topic] ? theoryHtml(q.topic, false, 'Открыть тему «' + TOPICS[q.topic].t + '»') : ''}</details>` : ''}</div>`;
   }
   function show() {
@@ -2456,12 +2505,247 @@ const ICO = {
     '<path d="M10 40 Q12 9 38 8 Q64 9 66 40 Z" fill="#5a5a3a"/><path d="M18 33 l4 -6 l4 6 l4 -7 l4 7 l4 -8 l4 8 l4 -7 l4 7 l4 -6 l4 6" fill="none" stroke="#8a8a5a" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 20 l4 -5 l4 5 l4 -6 l4 6 l4 -5 l4 5" fill="none" stroke="#8a8a5a" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 40 H67" stroke="#3e3e28" stroke-width="3.4" stroke-linecap="round"/>'),
   book: (w = 28) => svg(w, '0 0 32 28', '<path d="M2 4 Q9 1 16 5 Q23 1 30 4 V25 Q23 22 16 26 Q9 22 2 25 Z" fill="var(--card)" stroke="var(--pen)" stroke-width="2"/><path d="M16 5 V26" stroke="var(--pen)" stroke-width="2"/>')
 };
+// ---------- жители: перерисованные и новые (2026-12-21) ----------
+const _uid = () => 'u' + Math.random().toString(36).slice(2, 9);
+const _eye = (x, y, r, pupil = '#14241a') => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${+(x + r * 0.18).toFixed(2)}" cy="${+(y + r * 0.1).toFixed(2)}" r="${+(r * 0.58).toFixed(2)}" fill="${pupil}"/><circle cx="${+(x + r * 0.42).toFixed(2)}" cy="${+(y - r * 0.22).toFixed(2)}" r="${+(r * 0.22).toFixed(2)}" fill="#fff"/>`;
+const _toes = (x, y, c, r = 1.7, d = 2.7) => `<circle cx="${x - d}" cy="${y - 0.6}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y + 0.5}" r="${r}" fill="${c}"/><circle cx="${x + d}" cy="${y - 0.6}" r="${r}" fill="${c}"/>`;
+const _blush = (x, y, r = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f08f8f" opacity=".5"/>`;
+const _dk = (el) => el + el.replace(/fill="[^"]*"/, 'fill="#14241a" opacity=".16"');
+Object.assign(ICO, {
+  // черепаха: шея выходит из-под панциря одним куском с головой
+  turtle: (w = 56, shell = 'var(--shell)', skin = 'var(--skin)', mark = '', shell2 = '') => {
+    const line = shell2 || (mark === 'dots' ? '#56664c' : mark === 'red' ? '#8fbf5a' : 'var(--shell2)');
+    return svg(w, '0 0 84 56',
+      `<path d="M12 41 L2 44.5 L13 46 Z" fill="${skin}"/>` +
+      _dk(`<ellipse cx="25" cy="47" rx="5.4" ry="5.6" fill="${skin}"/>`) + _dk(`<ellipse cx="55" cy="47" rx="5.4" ry="5.6" fill="${skin}"/>`) +
+      `<path d="M55 40 C57 31 61 25.5 68 23.4 C76 21 83.5 24.5 82.6 30.6 C81.8 35.6 76 37.4 70.6 36.6 C67 36.2 64.6 38.6 63.6 42.6 Z" fill="${skin}"/>` +
+      (mark === 'red' ? `<path d="M65.6 27.8 Q69 25.2 73 26.4" stroke="#e0453a" stroke-width="2.6" stroke-linecap="round" fill="none"/>` : '') +
+      `<path d="M8 42 C9 21 22 9.5 37 9.5 C52 9.5 65 21 66 42 Z" fill="${shell}"/>` +
+      `<path d="M28.5 41 L30.5 27 L37 21.5 L43.5 27 L45.5 41 M30.5 27 L15.5 31 M43.5 27 L58.5 31 M37 21.5 L37 10.5 M24 15.5 L30.5 27 M50 15.5 L43.5 27" stroke="${line}" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<path d="M7 42.4 H67" stroke="${line}" stroke-width="4.6" stroke-linecap="round"/>` +
+      (mark === 'dots' ? '<g fill="#f2d06a"><circle cx="22" cy="32" r="1.7"/><circle cx="33" cy="16" r="1.5"/><circle cx="41" cy="34" r="1.7"/><circle cx="52" cy="23" r="1.5"/><circle cx="37" cy="27" r="1.4"/><circle cx="57" cy="35" r="1.5"/><circle cx="17" cy="38" r="1.3"/><circle cx="72" cy="31" r="1"/><circle cx="68" cy="28" r=".9"/></g>' : '') +
+      `<ellipse cx="18" cy="48" rx="5.2" ry="5.4" fill="${skin}"/>${_toes(18, 53.2, skin, 1.6, 2.6)}<ellipse cx="60" cy="48" rx="5.2" ry="5.4" fill="${skin}"/>${_toes(60, 53.2, skin, 1.6, 2.6)}` +
+      _eye(75.6, 27.4, 2.9) + `<path d="M74.6 32.6 q3.6 2.2 7.2 -.6" stroke="#14241a" stroke-width="1.5" fill="none" stroke-linecap="round"/>` + _blush(71.6, 31.4, 2));
+  },
+  turtleRed: (w = 56) => ICO.turtle(w, '#5f8f3c', '#9fc76a', 'red'),
+  turtleBog: (w = 56) => ICO.turtle(w, '#33402f', '#6d7d5e', 'dots'),
+  // каймановая черепаха: три гребня на панцире, крупная голова с клювом, хвост с шипами
+  turtleSnap: (w = 64) => svg(w, '0 0 92 56',
+    '<path d="M14 40 C8 40 3 43 1 48 C6 45.5 10 45 15 45.4 Z" fill="#7f7a4c"/><path d="M3.6 45 l1.4 -3 l1.8 2.4 l1.6 -3.2 l1.8 2.6 l1.6 -3 l1.6 2.6" fill="#625e38"/>' +
+    _dk('<ellipse cx="27" cy="47" rx="5.6" ry="5.6" fill="#8a8456"/>') + _dk('<ellipse cx="58" cy="47" rx="5.6" ry="5.6" fill="#8a8456"/>') +
+    '<path d="M57 41 C59 31 64 25 72 22.6 C81.6 20 90.6 23.6 90.6 30.4 C90.6 33.4 89 35.4 86.8 36 L88.4 39.4 L82 37.8 C77 39.6 70.6 39.4 66.4 43.6 Z" fill="#8a8456"/>' +
+    '<path d="M77.6 34.4 Q83.4 36.4 88.4 35.4" stroke="#14241a" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+    '<path d="M10 42 C10 21 24 10 40 10 C56 10 69 21 69 42 Z" fill="#5d5b38"/>' +
+    '<path d="M24 19 l3.4 -5.6 l3.4 5 l3.6 -6.4 l3.6 6 l3.6 -6.8 l3.6 6.4 l3.6 -6.2 l3.4 5.6 l3.4 -5 l3 4.4" fill="#86834f" stroke="#86834f" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M16 33 l3 -4.4 l3 4 l3 -4.8 l3 4.4 M54 33 l3 -4.4 l3 4 l3 -4.6 l2.6 4" fill="#86834f" stroke="#86834f" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M30 41 L32 28 L40 22 L48 28 L50 41 M32 28 L18 31 M48 28 L62 31" stroke="#7a774a" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<path d="M9 42.4 H70" stroke="#45432a" stroke-width="4.6" stroke-linecap="round"/>' +
+    '<ellipse cx="20" cy="48" rx="5.4" ry="5.4" fill="#8a8456"/>' + _toes(20, 53.2, '#8a8456', 1.6, 2.6) + '<ellipse cx="63" cy="48" rx="5.4" ry="5.4" fill="#8a8456"/>' + _toes(63, 53.2, '#8a8456', 1.6, 2.6) +
+    '<circle cx="79.6" cy="27.6" r="3.6" fill="#f2d06a"/><circle cx="80.2" cy="27.8" r="2" fill="#14241a"/><circle cx="81" cy="26.8" r=".7" fill="#fff"/>' + _blush(75, 32, 2)),
+  // морская черепаха: плывёт, ласты
+  seaTurtle: (w = 64, shell = '#4f8f6a', line = '#86c69c', skin = '#a3d6b8') => svg(w, '0 0 92 58',
+    _dk(`<path d="M24 38 Q11 43 4 53 Q18 52 30 43 Z" fill="${skin}"/>`) + _dk(`<path d="M50 24 Q58 11 75 4 Q68 17 59 28 Z" fill="${skin}"/>`) +
+    `<path d="M60 31 C64 25 71 22.6 78 23.6 C86 24.6 89.6 30.4 86.4 35 C83.6 38.6 75 38.6 68 37.6 Z" fill="${skin}"/>` +
+    `<ellipse cx="40" cy="33" rx="27" ry="15" fill="${shell}"/>` +
+    `<path d="M24 33 L31 24 L45 23 L54 31 L46 41 L30 41 Z M31 24 L27 19 M45 23 L48 18.6 M54 31 L65 32 M46 41 L48 46.6 M30 41 L27 46 M24 33 L14 33" stroke="${line}" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<ellipse cx="40" cy="33" rx="27" ry="15" fill="none" stroke="${line}" stroke-width="2.4"/>` +
+    `<path d="M48 41 Q62 48 80 50 Q67 55.6 51 49 Q44 46 48 41 Z" fill="${skin}"/>` +
+    _eye(79, 28.6, 3) + `<path d="M78.6 34.2 q3.4 1.8 6.6 -.6" stroke="#14241a" stroke-width="1.5" fill="none" stroke-linecap="round"/>` + _blush(74.4, 32.6, 2)),
+
+  // хамелеон на ветке: шлем, глаз-башенка, хвост завитком, полоски как на фото
+  chameleon: (w = 64, c = '#56c08c', c2 = '#2f8f6b', s1 = '#f2a65a', s2 = '#7cc6ea') => svg(w, '0 0 100 70',
+    '<path d="M3 62 Q40 55 97 60" stroke="#94653a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M86 59 q6 -9 12 -8 q-2 8 -12 8 Z" fill="#7cbf5a"/><path d="M12 61 q-6 -8 -11 -7 q2 7 11 7 Z" fill="#7cbf5a"/>' +
+    `<path d="M27 42 C15 42 9 51 14 57 C18 62 26 59 25 53.4 C24.4 50 20 50.4 20.8 53.6" stroke="${c}" stroke-width="5.6" fill="none" stroke-linecap="round"/>` +
+    _dk(`<path d="M35 44 L31 52 L35 58" stroke="${c}" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`) +
+    `<path d="M24 43 C21 27 35 16.6 53 16.6 C64 16.6 71 21 73 28 C74.6 36 69 43.6 57 45.8 C45 48 32 48.6 24 43 Z" fill="${c}"/>` +
+    `<g fill="${c2}"><circle cx="31" cy="24" r="2"/><circle cx="37" cy="20" r="2.2"/><circle cx="43.6" cy="17.6" r="2.2"/><circle cx="50.4" cy="16.8" r="2.2"/><circle cx="57" cy="17.4" r="2"/><circle cx="63" cy="19.2" r="1.8"/></g>` +
+    `<path d="M29 36 C38 30 50 29.6 64 33" stroke="${s1}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M32 42.4 C42 38 54 37.6 63 40" stroke="${s2}" stroke-width="2.6" fill="none" stroke-linecap="round"/>` +
+    `<g fill="${s2}"><circle cx="40" cy="25.6" r="1.6"/><circle cx="48" cy="24" r="1.6"/><circle cx="56" cy="25" r="1.4"/></g>` +
+    `<path d="M63 21 C67 9 79 6.6 86 15 C90.6 20.6 93 27 92 32 C91 37.6 85 40 77 39.8 C70.6 39.6 66 37 64.6 33 Z" fill="${c}"/>` +
+    `<path d="M64 22 C66 12 72 7.6 79 9.6 C73 11.6 69 16 67.6 23.4 Z" fill="${c2}" opacity=".55"/>` +
+    `<path d="M73 35.6 Q83 37.4 91.4 32.4" stroke="#14241a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M76 31.6 C80 30.4 84 31 88 29.4" stroke="${s1}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>` +
+    `<circle cx="79" cy="23.4" r="7.4" fill="${c}"/><circle cx="79" cy="23.4" r="7.4" fill="none" stroke="${c2}" stroke-width="1.2" opacity=".6"/><circle cx="79.8" cy="23" r="4.6" fill="#f6e7b0"/><circle cx="80.8" cy="22.8" r="2.4" fill="#14241a"/><circle cx="81.6" cy="21.8" r=".8" fill="#fff"/>` +
+    _blush(84.4, 33.2, 2) +
+    `<path d="M62 43 L66 51 L61 58" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="58.6" cy="58" r="2.4" fill="${c}"/><circle cx="63.4" cy="58.8" r="2.4" fill="${c}"/>` +
+    `<path d="M38 46 L42 52.6 L38 58.4" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35.6" cy="58.4" r="2.4" fill="${c}"/><circle cx="40.4" cy="59" r="2.4" fill="${c}"/>`),
+
+  // древолаз: тонкие лапки с подушечками, чёрные глаза, рисунок по виду
+  dart: (w = 46, kind = 'azureus') => {
+    const MAP = { '#2e7de8': 'azureus', '#e0524d': 'pumilio', '#e8553e': 'pumilio', '#f2c230': 'leucomelas', '#7d74e0': 'azureus' };
+    const k = MAP[kind] || kind, id = _uid();
+    const V = {
+      azureus: { b: '#3f74e2', l: '#5b8ff0', p: '#13203f' },
+      leucomelas: { b: '#f6c42c', l: '#f6c42c', p: '#1a1a1a' },
+      auratus: { b: '#62d9a8', l: '#62d9a8', p: '#16241f' },
+      vittata: { b: '#1d1d1f', l: '#8ac6d6', p: '#f6cf3a' },
+      pumilio: { b: '#e8473a', l: '#3b5fcf', p: '#7a1d18' },
+      ranitomeya: { b: '#1d1d1f', l: '#6fb3e6', p: '#f2852f' },
+      purple: { b: '#2a1f3a', l: '#d66ad1', p: '#e27ce0' }
+    }[k] || { b: kind, l: kind, p: '#14241a' };
+    const pat = {
+      azureus: '<circle cx="22" cy="30" r="3.2"/><circle cx="34" cy="26" r="2.6"/><circle cx="42" cy="34" r="3"/><circle cx="28" cy="40" r="2.6"/><circle cx="38" cy="44" r="2"/><circle cx="25" cy="22" r="1.8"/><circle cx="44" cy="22" r="1.6"/><circle cx="18" cy="38" r="1.6"/><circle cx="47" cy="41" r="1.6"/><circle cx="32" cy="33" r="1.4"/>',
+      leucomelas: '<path d="M10 33 Q32 28 54 33 L54 37.4 Q32 32.4 10 37.4 Z"/><path d="M12 43 Q32 39 52 43 L52 47 Q32 43 12 47 Z"/><circle cx="20" cy="25" r="1.6"/><circle cx="44" cy="25.6" r="1.4"/><circle cx="31" cy="47" r="1.6"/><circle cx="25" cy="16" r="1.3"/><circle cx="40" cy="15.4" r="1.3"/>',
+      auratus: '<ellipse cx="24" cy="31" rx="5" ry="4"/><ellipse cx="40" cy="29" rx="4.6" ry="5"/><ellipse cx="31" cy="42" rx="6" ry="3.6"/><ellipse cx="32" cy="19" rx="5" ry="2.6"/><ellipse cx="45" cy="41" rx="2.6" ry="3.4"/><ellipse cx="17" cy="40" rx="2.4" ry="3"/>',
+      vittata: '<path d="M22 11 Q19 30 23 49 L26.4 49 Q22.6 30 25.6 11 Z"/><path d="M42 11 Q45 30 41 49 L37.6 49 Q41.4 30 38.4 11 Z"/><path d="M30.6 18 Q32 32 30.6 46 L33.4 46 Q32 32 33.4 18 Z" opacity=".75"/>',
+      pumilio: '<circle cx="24" cy="30" r="1.3"/><circle cx="36" cy="27" r="1.2"/><circle cx="41" cy="36" r="1.3"/><circle cx="29" cy="39" r="1.2"/><circle cx="35" cy="44" r="1.1"/><circle cx="21" cy="38" r="1"/><circle cx="45" cy="28" r="1"/>',
+      ranitomeya: '<path d="M14 26 Q32 17 50 26 L50 29.4 Q32 21 14 29.4 Z"/><path d="M15 37 Q32 30 49 37 L49 40 Q32 33.6 15 40 Z"/><path d="M22 46 Q32 43 42 46 L42 48.6 Q32 45.6 22 48.6 Z"/>',
+      purple: '<path d="M18 26 q6 -4 10 1 t10 -1 t10 2 M16 36 q8 -5 14 0 t16 -1 M22 45 q6 -3 10 0 t10 0 M26 16 q6 3 12 0" stroke="#e27ce0" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    }[k] || '';
+    const legPat = k === 'azureus' ? `<g fill="${V.p}"><circle cx="10" cy="44" r="1.6"/><circle cx="54" cy="44" r="1.6"/><circle cx="14" cy="49" r="1.2"/><circle cx="50" cy="49" r="1.2"/></g>` :
+      k === 'leucomelas' || k === 'auratus' ? `<g fill="${V.p}"><ellipse cx="11" cy="44" rx="2.6" ry="1.8"/><ellipse cx="53" cy="44" rx="2.6" ry="1.8"/></g>` :
+      k === 'ranitomeya' || k === 'vittata' ? `<g fill="#1d1d1f"><circle cx="10" cy="44" r="1.4"/><circle cx="54" cy="44" r="1.4"/><circle cx="13.4" cy="48" r="1.1"/><circle cx="50.6" cy="48" r="1.1"/></g>` : '';
+    const L = V.l;
+    return svg(w, '0 0 64 58',
+      `<defs><clipPath id="${id}"><ellipse cx="32" cy="35" rx="19" ry="14.6"/><ellipse cx="32" cy="22" rx="15.4" ry="11"/></clipPath></defs>` +
+      // задние лапы: бедро, голень назад, длинные пальцы с дисками
+      `<ellipse cx="13" cy="43" rx="7" ry="6.4" fill="${L}"/><ellipse cx="51" cy="43" rx="7" ry="6.4" fill="${L}"/>` + legPat +
+      `<path d="M9 48 L3.6 53.6 M9 48 L7.6 55.8 M9 48 L12.4 55.4 M55 48 L60.4 53.6 M55 48 L56.4 55.8 M55 48 L51.6 55.4" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<g fill="${L}"><circle cx="3.2" cy="54" r="1.9"/><circle cx="7.4" cy="56.2" r="1.9"/><circle cx="12.6" cy="55.8" r="1.9"/><circle cx="60.8" cy="54" r="1.9"/><circle cx="56.6" cy="56.2" r="1.9"/><circle cx="51.4" cy="55.8" r="1.9"/></g>` +
+      `<ellipse cx="32" cy="35" rx="19" ry="14.6" fill="${V.b}"/><ellipse cx="32" cy="22" rx="15.4" ry="11" fill="${V.b}"/>` +
+      `<g clip-path="url(#${id})" fill="${V.p}">${pat}</g>` +
+      // передние лапки
+      `<path d="M23 44 L21 51.4 M41 44 L43 51.4" stroke="${L}" stroke-width="3.4" stroke-linecap="round"/>` +
+      `<g fill="${L}"><circle cx="18" cy="53" r="1.7"/><circle cx="21" cy="54.4" r="1.7"/><circle cx="24" cy="53.4" r="1.7"/><circle cx="40" cy="53.4" r="1.7"/><circle cx="43" cy="54.4" r="1.7"/><circle cx="46" cy="53" r="1.7"/></g>` +
+      // глаза-бусины
+      `<circle cx="20" cy="17.6" r="5.6" fill="${V.b}"/><circle cx="44" cy="17.6" r="5.6" fill="${V.b}"/><circle cx="20" cy="17.6" r="4.4" fill="#0e1412"/><circle cx="44" cy="17.6" r="4.4" fill="#0e1412"/><circle cx="21.6" cy="16" r="1.5" fill="#fff"/><circle cx="45.6" cy="16" r="1.5" fill="#fff"/>` +
+      `<path d="M25.4 27.6 Q32 31.4 38.6 27.6" stroke="${k === 'vittata' || k === 'ranitomeya' || k === 'purple' ? '#f3ead0' : '#14241a'}" stroke-width="1.8" fill="none" stroke-linecap="round"/>` + _blush(17.4, 27, 2) + _blush(46.6, 27, 2));
+  },
+
+  // квакша: пухлая, глаза с золотой радужкой, большие диски на пальцах; spots — пятнистая (молочная)
+  tree: (w = 56, c = '#86cdd0', belly = '#eef6e6', spots = '') => {
+    const id = _uid(), d = '#5ea7ab';
+    return svg(w, '0 0 68 58',
+      `<defs><clipPath id="${id}"><ellipse cx="34" cy="36" rx="26" ry="17"/><circle cx="21.6" cy="19" r="9.4"/><circle cx="46.4" cy="19" r="9.4"/></clipPath></defs>` +
+      `<ellipse cx="11" cy="45" rx="8.6" ry="7" fill="${c}"/><ellipse cx="57" cy="45" rx="8.6" ry="7" fill="${c}"/>` +
+      `<ellipse cx="6" cy="52.6" rx="5.8" ry="2.6" fill="${c}" transform="rotate(-14 6 52.6)"/><ellipse cx="62" cy="52.6" rx="5.8" ry="2.6" fill="${c}" transform="rotate(14 62 52.6)"/>` +
+      `<g fill="${c}"><circle cx="1.6" cy="51.6" r="2.4"/><circle cx="2.8" cy="55.4" r="2.4"/><circle cx="7" cy="56.4" r="2.4"/><circle cx="66.4" cy="51.6" r="2.4"/><circle cx="65.2" cy="55.4" r="2.4"/><circle cx="61" cy="56.4" r="2.4"/></g>` +
+      `<ellipse cx="34" cy="36" rx="26" ry="17" fill="${c}"/><circle cx="21.6" cy="19" r="9.4" fill="${c}"/><circle cx="46.4" cy="19" r="9.4" fill="${c}"/>` +
+      (spots ? `<g clip-path="url(#${id})" fill="${spots}"><circle cx="14" cy="30" r="3.4"/><circle cx="22" cy="27" r="2"/><circle cx="31" cy="25.6" r="2.6"/><circle cx="41" cy="28" r="3"/><circle cx="51" cy="26" r="2.4"/><circle cx="56" cy="34" r="2.8"/><circle cx="11" cy="39" r="2.2"/><circle cx="46" cy="13" r="2"/><circle cx="20" cy="12" r="1.8"/><circle cx="36" cy="32" r="1.6"/></g>` : '') +
+      `<ellipse cx="34" cy="43" rx="16" ry="8.6" fill="${belly}"/>` +
+      `<path d="M12.6 15.4 Q21.6 7.6 30.6 14.6 M37.4 14.6 Q46.4 7.6 55.4 15.4" stroke="${spots ? '#00000033' : d}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
+      `<circle cx="21.6" cy="19.6" r="6.2" fill="#e9c55a"/><circle cx="46.4" cy="19.6" r="6.2" fill="#e9c55a"/><ellipse cx="21.8" cy="19.8" rx="4.2" ry="2.4" fill="#14241a"/><ellipse cx="46.2" cy="19.8" rx="4.2" ry="2.4" fill="#14241a"/><circle cx="23.8" cy="17.6" r="1.3" fill="#fff"/><circle cx="48.2" cy="17.6" r="1.3" fill="#fff"/>` +
+      `<path d="M14 32.6 Q34 43 54 32.6" stroke="#14241a" stroke-width="2.2" fill="none" stroke-linecap="round"/>` + _blush(12.4, 33.4, 2.8) + _blush(55.6, 33.4, 2.8) +
+      `<path d="M23.6 48 V54.4 M44.4 48 V54.4" stroke="${c}" stroke-width="4.6" stroke-linecap="round"/><g fill="${c}"><circle cx="20.6" cy="55.6" r="2.2"/><circle cx="23.6" cy="56.8" r="2.2"/><circle cx="26.6" cy="55.6" r="2.2"/><circle cx="41.4" cy="55.6" r="2.2"/><circle cx="44.4" cy="56.8" r="2.2"/><circle cx="47.4" cy="55.6" r="2.2"/></g>`);
+  },
+
+  // рогатка: огромный рот, рожки над глазами, пятна с каймой
+  horn: (w = 52, kind = 'green') => {
+    const id = _uid();
+    const V = { green: ['#9fd04f', '#eef6c8', '#6b6a2e', '#f08a3a', '#86bd40'], albino: ['#f7d98c', '#fff4d6', '#f0a24e', '#e2683a', '#efc56c'], brown: ['#9a7a4e', '#f1e2c2', '#5a4128', '#d9a55a', '#86683f'] }[kind] || [kind, '#f6efd6', '#55552a', '#f08a3a', kind];
+    const [b, be, bl, ed, hr] = V;
+    return svg(w, '0 0 70 58',
+      `<defs><clipPath id="${id}"><ellipse cx="35" cy="37" rx="31" ry="17.5"/><circle cx="19" cy="20" r="9.6"/><circle cx="51" cy="20" r="9.6"/></clipPath></defs>` +
+      `<ellipse cx="9" cy="46" rx="8" ry="6.6" fill="${b}"/><ellipse cx="61" cy="46" rx="8" ry="6.6" fill="${b}"/>` +
+      `<ellipse cx="6" cy="53" rx="5.6" ry="2.6" fill="${b}" transform="rotate(-12 6 53)"/>${_toes(5, 55.4, b, 1.7, 2.8)}<ellipse cx="64" cy="53" rx="5.6" ry="2.6" fill="${b}" transform="rotate(12 64 53)"/>${_toes(65, 55.4, b, 1.7, 2.8)}` +
+      `<ellipse cx="35" cy="37" rx="31" ry="17.5" fill="${b}"/>` +
+      `<path d="M11.4 15.6 Q12.6 6.6 17 4.6 Q19 9.6 25.4 11.6 Z" fill="${hr}"/><path d="M58.6 15.6 Q57.4 6.6 53 4.6 Q51 9.6 44.6 11.6 Z" fill="${hr}"/>` +
+      `<circle cx="19" cy="20" r="9.6" fill="${b}"/><circle cx="51" cy="20" r="9.6" fill="${b}"/>` +
+      `<g clip-path="url(#${id})" fill="${bl}" stroke="${ed}" stroke-width="1.4"><ellipse cx="15" cy="46" rx="3.6" ry="2.4" transform="rotate(-25 15 46)"/><ellipse cx="55" cy="46" rx="3.6" ry="2.4" transform="rotate(25 55 46)"/><ellipse cx="35" cy="21.4" rx="4" ry="1.8"/><ellipse cx="7" cy="42" rx="3.4" ry="2.6"/><ellipse cx="63" cy="42" rx="3.4" ry="2.6"/><ellipse cx="27" cy="16" rx="2.4" ry="1.8"/><ellipse cx="43" cy="16" rx="2.4" ry="1.8"/></g>` +
+      `<ellipse cx="35" cy="45" rx="19" ry="8.6" fill="${be}"/>` +
+      `<ellipse cx="27" cy="54.6" rx="3.4" ry="2.4" fill="${b}"/>${_toes(27, 56.6, b, 1.4, 2.4)}<ellipse cx="43" cy="54.6" rx="3.4" ry="2.4" fill="${b}"/>${_toes(43, 56.6, b, 1.4, 2.4)}` +
+      `<circle cx="19" cy="19.6" r="6.3" fill="#f6cd52"/><circle cx="51" cy="19.6" r="6.3" fill="#f6cd52"/><circle cx="20" cy="20.4" r="3.6" fill="#14241a"/><circle cx="50" cy="20.4" r="3.6" fill="#14241a"/><circle cx="21.3" cy="18.6" r="1.3" fill="#fff"/><circle cx="51.3" cy="18.6" r="1.3" fill="#fff"/>` +
+      `<path d="M10 35 Q35 49 60 35" stroke="#14241a" stroke-width="2.4" fill="none" stroke-linecap="round"/>` + _blush(9, 39, 3) + _blush(61, 39, 3));
+  },
+
+  // водонос: широкий и плоский, тяжёлые веки, светлое горло
+  water: (w = 50) => {
+    const id = _uid();
+    return svg(w, '0 0 76 54',
+      `<defs><clipPath id="${id}"><ellipse cx="38" cy="31" rx="34" ry="19"/><circle cx="26" cy="15" r="7.4"/><circle cx="50" cy="15" r="7.4"/></clipPath></defs>` +
+      `<ellipse cx="38" cy="31" rx="34" ry="19" fill="#7f8c4c"/><circle cx="26" cy="15" r="7.4" fill="#7f8c4c"/><circle cx="50" cy="15" r="7.4" fill="#7f8c4c"/>` +
+      `<g clip-path="url(#${id})"><path d="M0 34 Q12 44 38 46 Q64 44 76 34 L76 54 L0 54 Z" fill="#d9a653"/><g fill="#5c6a33"><ellipse cx="14" cy="24" rx="5" ry="3"/><ellipse cx="62" cy="24" rx="5" ry="3"/><ellipse cx="38" cy="20" rx="4" ry="2.4"/><ellipse cx="24" cy="31" rx="3" ry="2"/><ellipse cx="52" cy="31" rx="3" ry="2"/><ellipse cx="8" cy="34" rx="2.6" ry="2"/><ellipse cx="68" cy="34" rx="2.6" ry="2"/></g><g fill="#a7b46a"><circle cx="31" cy="24" r="1.4"/><circle cx="45" cy="24" r="1.4"/><circle cx="18" cy="17" r="1.2"/><circle cx="58" cy="17" r="1.2"/></g></g>` +
+      `<ellipse cx="38" cy="39" rx="17" ry="8.4" fill="#f1e6be"/>` +
+      `<circle cx="26" cy="15.6" r="4.4" fill="#d8dccb"/><circle cx="50" cy="15.6" r="4.4" fill="#d8dccb"/><circle cx="26.6" cy="16.2" r="2.4" fill="#14241a"/><circle cx="49.4" cy="16.2" r="2.4" fill="#14241a"/><circle cx="27.4" cy="15.4" r=".8" fill="#fff"/><circle cx="50.2" cy="15.4" r=".8" fill="#fff"/>` +
+      `<path d="M20.6 13.6 Q26 9.6 31.4 13.6 Z M44.6 13.6 Q50 9.6 55.4 13.6 Z" fill="#6c7a3e"/>` +
+      `<path d="M14 30 Q38 37.6 62 30" stroke="#2c2a18" stroke-width="2.2" fill="none" stroke-linecap="round"/>` + _blush(13, 33, 2.8) + _blush(63, 33, 2.8) +
+      `<ellipse cx="22" cy="47" rx="5.4" ry="4.4" fill="#7f8c4c"/>${_toes(22, 51, '#7f8c4c', 1.9, 2.9)}<ellipse cx="54" cy="47" rx="5.4" ry="4.4" fill="#7f8c4c"/>${_toes(54, 51, '#7f8c4c', 1.9, 2.9)}`);
+  },
+
+  // ---------- река (физиология) ----------
+  fish: (w = 56, c = '#f2a83a', fin = '#e58a26', stripe = '') => svg(w, '0 0 76 48',
+    `<path d="M14 24 L2 12 Q6 24 2 36 Z" fill="${fin}"/><path d="M30 12 Q38 2 50 9 Z" fill="${fin}"/><path d="M34 37 Q40 45 46 38 Z" fill="${fin}"/>` +
+    `<ellipse cx="40" cy="24" rx="28" ry="15" fill="${c}"/>` +
+    (stripe ? `<g stroke="#2a1a10" stroke-width="1.4" fill="#fff"><path d="M50 10.4 Q46 24 50 37.6 L56 36 Q52 24 56 12 Z"/><path d="M33 9.4 Q29 24 33 38.6 L39 38.8 Q35 24 39 9.2 Z"/><path d="M15.6 15 Q13 24 15.6 33 L19.4 34.6 Q17 24 19.4 13.4 Z"/></g>` :
+      `<path d="M46 12 Q42 24 46 36" stroke="${fin}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/><g fill="#fff" opacity=".35"><circle cx="34" cy="20" r="2"/><circle cx="28" cy="27" r="2"/><circle cx="36" cy="29" r="1.8"/><circle cx="24" cy="20" r="1.6"/></g>`) +
+    _eye(57, 19.4, 3.8) + `<path d="M62 28 q3 1.4 5 -1" stroke="#14241a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` + _blush(55, 27, 2.2) +
+    `<path d="M40 27 Q44 33 39 34 Z" fill="${fin}"/>`),
+  catfish: (w = 64) => svg(w, '0 0 90 48',
+    '<path d="M16 26 L3 14 Q8 26 3 38 Z" fill="#5d6b6e"/><path d="M38 14 Q46 4 54 13 Z" fill="#5d6b6e"/>' +
+    '<path d="M14 26 C20 14 44 12 62 14 C76 15.6 86 20 86 27 C86 34 76 37 62 37.6 C44 38.6 22 37 14 26 Z" fill="#7d8b8c"/>' +
+    '<path d="M24 31 C40 35.6 60 35.6 80 32" stroke="#c9d3c6" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<g fill="#5d6b6e"><circle cx="34" cy="21" r="1.8"/><circle cx="44" cy="18.6" r="1.6"/><circle cx="52" cy="22" r="1.6"/><circle cx="40" cy="26" r="1.4"/></g>' +
+    '<path d="M78 29 Q86 34 90 44 M76 30 Q80 38 78 46 M80 22 Q88 18 90 10" stroke="#3d4748" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+    _eye(72, 21, 2.8) + '<path d="M73 28.4 Q79 30.6 85 28" stroke="#14241a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' + _blush(70, 27, 2) +
+    '<path d="M54 33 Q60 41 52 41 Z" fill="#5d6b6e"/>'),
+  eel: (w = 64) => svg(w, '0 0 94 46',
+    '<path d="M6 30 C16 14 26 40 38 26 S 58 14 70 22" stroke="#4f5a36" stroke-width="11" fill="none" stroke-linecap="round"/>' +
+    '<path d="M8 33 C16 22 26 44 38 31 S 58 20 70 27" stroke="#e0a84a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>' +
+    '<ellipse cx="76" cy="22" rx="12" ry="8.4" fill="#4f5a36"/>' + _eye(80, 19.6, 2.6) + '<path d="M80 26 q4 1.6 7.4 -.6" stroke="#14241a" stroke-width="1.5" fill="none" stroke-linecap="round"/>' + _blush(76, 26, 2) +
+    '<path d="M83 4 L78 12 L83 12 L78 20" stroke="#f5c834" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 6 l-3 5 h4 l-3 5" stroke="#f5c834" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  crayfish: (w = 64, c = '#e0603f', c2 = '#b8452c') => svg(w, '0 0 94 50',
+    `<path d="M70 20 Q84 6 92 4 M72 22 Q86 14 93 14" stroke="${c2}" stroke-width="1.4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M30 36 l-4 8 M38 37 l-2 9 M46 37 l0 9 M54 36 l2 8" stroke="${c2}" stroke-width="2.4" stroke-linecap="round"/>` +
+    `<path d="M6 26 L2 18 L10 22 L4 30 Z" fill="${c2}"/>` +
+    `<g fill="${c}"><ellipse cx="12" cy="27" rx="6" ry="6.6"/><ellipse cx="21" cy="28" rx="6" ry="8"/><ellipse cx="30" cy="28.4" rx="6" ry="9"/></g><path d="M12 21 V33 M21 20.4 V35.6 M30 20 V37" stroke="${c2}" stroke-width="1.2" opacity=".6"/>` +
+    `<path d="M34 28 C34 16 50 14 62 17 C72 19.6 76 24 74 29 C72 35 60 37.6 48 37.6 C40 37.6 34 34 34 28 Z" fill="${c}"/>` +
+    `<path d="M60 31 Q66 40 76 42 M58 33 Q60 44 68 47" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M76 42 C84 36 92 40 90 46 C87 50 80 49 76 46 L83 44.6 Z" fill="${c}"/><path d="M68 47 C74 44.6 80 48 78 52" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M42 22 Q52 18 62 21" stroke="${c2}" stroke-width="1.4" fill="none" opacity=".6"/>` +
+    _eye(66, 20.6, 3) + `<path d="M68 27.6 q3 1.4 5.4 -.6" stroke="#14241a" stroke-width="1.5" fill="none" stroke-linecap="round"/>` + _blush(64, 26.6, 2)),
+  shrimp: (w = 56) => svg(w, '0 0 76 52',
+    '<path d="M60 18 Q70 4 76 2 M58 16 Q64 2 66 0" stroke="#e07a6a" stroke-width="1.3" fill="none" stroke-linecap="round"/>' +
+    '<path d="M30 40 l-2 7 M38 41 l0 7 M46 40 l2 7" stroke="#e07a6a" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M56 22 C58 34 48 44 32 44 C18 44 8 36 8 28 C14 32 20 33 24 31 C14 28 10 22 12 16 C18 22 26 24 34 22 C42 20 50 16 56 22 Z" fill="#f59a8a"/>' +
+    '<path d="M20 30 Q24 38 32 40 M28 26 Q32 36 40 38 M36 23 Q40 32 47 34" stroke="#e07a6a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+    '<path d="M12 16 L4 10 L8 20 Z M8 28 L1 30 L8 33 Z" fill="#e07a6a"/>' +
+    _eye(55, 22, 3) + '<path d="M56 28.6 q2.6 1.2 4.6 -.6" stroke="#14241a" stroke-width="1.4" fill="none" stroke-linecap="round"/>' + _blush(51, 28, 1.8)),
+
+  // ---------- море (материаловедение) ----------
+  crab: (w = 60, c = '#ec6a4c', c2 = '#c74d33') => svg(w, '0 0 86 62',
+    `<g stroke="${c2}" stroke-width="4" stroke-linecap="round" fill="none"><path d="M24 42 q-10 1 -17 8"/><path d="M26 46 q-8 4 -12 12"/><path d="M24 37 q-12 -1 -19 3"/><path d="M62 42 q10 1 17 8"/><path d="M60 46 q8 4 12 12"/><path d="M62 37 q12 -1 19 3"/></g>` +
+    `<path d="M26 34 Q14 30 12 20 M60 34 Q72 30 74 20" stroke="${c}" stroke-width="5.4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M12 23 C3 22 1 9 9 5 C13 3 17 5 16 9 L11.4 12 L18 13 C20 17.6 18.6 22.6 12 23 Z" fill="${c}"/><path d="M74 23 C83 22 85 9 77 5 C73 3 69 5 70 9 L74.6 12 L68 13 C66 17.6 67.4 22.6 74 23 Z" fill="${c}"/>` +
+    `<ellipse cx="43" cy="39" rx="23" ry="14.6" fill="${c}"/><ellipse cx="43" cy="44" rx="13" ry="6" fill="#f6b39c" opacity=".55"/>` +
+    `<path d="M37 27 L35 17 M49 27 L51 17" stroke="${c}" stroke-width="3" stroke-linecap="round"/>` + _eye(35, 15, 4.2) + _eye(51, 15, 4.2) +
+    `<path d="M36.6 38 Q43 43.6 49.4 38" stroke="#14241a" stroke-width="2" fill="none" stroke-linecap="round"/>` + _blush(30.6, 37, 2.6) + _blush(55.4, 37, 2.6) +
+    `<g fill="${c2}" opacity=".5"><circle cx="30" cy="30" r="1.4"/><circle cx="56" cy="30" r="1.4"/><circle cx="43" cy="28" r="1.2"/></g>`),
+  octopus: (w = 56, c = '#c98ad8', c2 = '#a764ba') => svg(w, '0 0 70 64',
+    `<g stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"><path d="M18 38 C10 44 6 52 12 56 C16 58 18 54 15 52"/><path d="M26 42 C22 50 22 58 28 59 C32 59 32 55 29 54"/><path d="M35 43 C35 52 37 59 42 58 C46 57 44 53 41 53"/><path d="M44 42 C48 50 54 55 58 52 C61 49 57 46 55 48"/><path d="M52 38 C58 42 64 42 65 37 C66 33 62 33 61 36"/></g>` +
+    `<g fill="${c2}" opacity=".55"><circle cx="11" cy="50" r="1.2"/><circle cx="24.6" cy="52" r="1.2"/><circle cx="37" cy="52" r="1.2"/><circle cx="51" cy="51" r="1.2"/><circle cx="59.6" cy="40" r="1.2"/></g>` +
+    `<path d="M14 36 C12 16 24 4 36 4 C48 4 60 14 58 34 C56 42 46 45 36 45 C26 45 15 43 14 36 Z" fill="${c}"/>` +
+    `<g fill="${c2}" opacity=".45"><circle cx="28" cy="13" r="2.4"/><circle cx="42" cy="10.6" r="1.8"/><circle cx="48" cy="17" r="1.4"/></g>` +
+    _eye(28, 28, 4.6) + _eye(44, 28, 4.6) + `<path d="M31.6 37 Q36 40.4 40.4 37" stroke="#14241a" stroke-width="2" fill="none" stroke-linecap="round"/>` + _blush(22, 35, 2.6) + _blush(50, 35, 2.6)),
+  starfish: (w = 48, c = '#f39a4c', c2 = '#e07a2e') => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 11 : 25; pts.push((32 + r * Math.cos(a)).toFixed(1) + ',' + (33 + r * Math.sin(a)).toFixed(1)); }
+    return svg(w, '0 0 64 62', `<polygon points="${pts.join(' ')}" fill="${c}" stroke="${c}" stroke-width="7" stroke-linejoin="round"/>` +
+      `<g fill="${c2}"><circle cx="32" cy="15" r="1.4"/><circle cx="32" cy="20" r="1.2"/><circle cx="14" cy="27" r="1.4"/><circle cx="19" cy="28.4" r="1.2"/><circle cx="50" cy="27" r="1.4"/><circle cx="45" cy="28.4" r="1.2"/><circle cx="20" cy="48" r="1.4"/><circle cx="23" cy="44" r="1.2"/><circle cx="44" cy="48" r="1.4"/><circle cx="41" cy="44" r="1.2"/></g>` +
+      _eye(27.4, 31, 3.2) + _eye(36.6, 31, 3.2) + `<path d="M28.6 37.6 Q32 40.4 35.4 37.6" stroke="#14241a" stroke-width="1.8" fill="none" stroke-linecap="round"/>` + _blush(23.4, 36.4, 2) + _blush(40.6, 36.4, 2)); },
+  jelly: (w = 48, c = '#b9a3f0', c2 = '#9a82e0') => svg(w, '0 0 60 66',
+    `<g stroke="${c2}" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M16 34 q-4 8 0 14 t0 14"/><path d="M25 36 q4 8 0 14 t0 12"/><path d="M35 36 q-4 8 0 14 t0 12"/><path d="M44 34 q4 8 0 14 t0 14"/></g>` +
+    `<path d="M6 32 C6 14 18 4 30 4 C42 4 54 14 54 32 Q48 36 42 32 Q36 37 30 32 Q24 37 18 32 Q12 36 6 32 Z" fill="${c}"/>` +
+    `<path d="M14 14 Q20 8 28 8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".6"/>` +
+    _eye(23, 21, 3.4) + _eye(37, 21, 3.4) + `<path d="M26.6 27 Q30 29.6 33.4 27" stroke="#14241a" stroke-width="1.8" fill="none" stroke-linecap="round"/>` + _blush(17.6, 26, 2.2) + _blush(42.4, 26, 2.2)),
+  seahorse: (w = 44, c = '#f3b33f', c2 = '#e08f2a') => svg(w, '0 0 56 70',
+    `<path d="M30 46 C30 58 22 64 16 60 C11 57 14 50 19 52 C22 53 21 57 18 57" stroke="${c}" stroke-width="5.4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M18 20 C16 30 18 42 30 48 C38 52 42 42 38 34 C35 28 36 22 32 16 Z" fill="${c}"/>` +
+    `<path d="M16 26 L8 23 L10 30 L16 31 Z" fill="${c2}"/>` +
+    `<g stroke="${c2}" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M28 30 q4 1 7 0"/><path d="M28 36 q4 1 8 0"/><path d="M29 42 q3 1 6 0"/></g>` +
+    `<path d="M18 22 C14 10 26 2 34 6 C40 9 40 14 36 17 L46 18.6 Q48 21.4 46 24.2 L34 23 C28 25 22 26 18 22 Z" fill="${c}"/>` +
+    `<path d="M22 6 l2 -5 l3 4 l3 -4 l1 5" fill="${c2}"/>` + _eye(30, 13.4, 3.6) + _blush(30, 20.4, 2)),
+  puffer: (w = 52, c = '#f2d063', c2 = '#c99a3a') => { let sp = ''; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, x1 = 32 + 21 * Math.cos(a), y1 = 30 + 19 * Math.sin(a), x2 = 32 + 26 * Math.cos(a), y2 = 30 + 24 * Math.sin(a); sp += `M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} `; }
+    return svg(w, '0 0 66 60', `<path d="${sp}" stroke="${c2}" stroke-width="2.4" stroke-linecap="round"/><path d="M8 30 L0 22 L2 38 Z" fill="${c2}"/>` +
+      `<ellipse cx="32" cy="30" rx="22" ry="20" fill="${c}"/><ellipse cx="34" cy="38" rx="14" ry="9" fill="#fff6d6"/>` +
+      `<g fill="${c2}" opacity=".7"><circle cx="20" cy="20" r="2"/><circle cx="28" cy="15" r="1.8"/><circle cx="16" cy="30" r="1.8"/><circle cx="24" cy="26" r="1.4"/></g>` +
+      _eye(38, 22, 5) + `<ellipse cx="50" cy="33" rx="3.2" ry="2.6" fill="#e0706a"/>` + _blush(44, 30, 2.6) +
+      `<path d="M30 33 Q36 39 30 42 Z" fill="${c2}"/>`); }
+});
+
+const HOPI = () => P.sub === 'tv' ? ICO.dart(26, 'azureus') : P.sub === 'fz' ? ICO.axolotl(32) : P.sub === 'mv' ? ICO.crab(30) : ICO.frog(26);
 const CRITTER = (q) => {
   if (q.kind === 'bug') return ICO.snake(58);
   if (q.ask === 'Какой это вид?' || q.vid) return ICO.chameleon(56);
   return ANIMAL(q.topic);
 };
-const TV_ANIMAL = { tv_ev: () => ICO.frog(44, '#7d74e0', '#e3dfff'), tv_comb: () => ICO.dart(44, '#7d74e0'), tv_klass: () => ICO.frog(44, '#d9794a', '#ffe9d6'), tv_geom: () => ICO.turtleRed(50), tv_usl: () => ICO.dart(44, '#e0524d'), tv_bern: () => ICO.water(46), tv_bayes: () => ICO.horn(50), tv_dsv: () => ICO.tadpole(44), tv_zak: () => ICO.newt(56, '#3f7fd0', '#cfe6ff'), tv_nsv: () => ICO.lizard(56), tv_rav: () => ICO.turtle(50), tv_norm: () => ICO.iguana(62), tv_cpt: () => ICO.croc(64), tv_vec: () => ICO.newt(56), tv_cov: () => ICO.snake(58), tv_och: () => ICO.turtleBog(50), tv_int: () => ICO.turtleSnap(58) };
+const TV_ANIMAL = { tv_ev: () => ICO.dart(44, 'azureus'), tv_comb: () => ICO.dart(44, 'leucomelas'), tv_klass: () => ICO.dart(44, 'auratus'), tv_geom: () => ICO.dart(44, 'vittata'), tv_usl: () => ICO.dart(44, 'pumilio'), tv_bern: () => ICO.dart(44, 'ranitomeya'), tv_bayes: () => ICO.horn(50), tv_dsv: () => ICO.tree(48), tv_zak: () => ICO.tree(48, '#7a3b45', '#f0e6e6', '#9fd8c4'), tv_nsv: () => ICO.iguana(62), tv_rav: () => ICO.dart(44, 'purple'), tv_norm: () => ICO.snake(58), tv_cpt: () => ICO.horn(50, 'albino'), tv_vec: () => ICO.horn(50, 'brown'), tv_cov: () => ICO.chameleon(56), tv_och: () => ICO.tree(48, '#8fb6ec', '#eef3fb'), tv_int: () => ICO.turtleRed(52) };
 const ANIMAL = (tp) => {
   if (TV_ANIMAL[tp]) return TV_ANIMAL[tp]();
   if (!tp) return ICO.frog(40);
@@ -2484,12 +2768,12 @@ const ANIMAL = (tp) => {
   if (tp === 'sys' || tp === 'sysn') return ICO.newt(54);
   return ICO.frog(40);
 };
-const BLOCK_ICON = { 'Случайные события': () => ICO.frog(34, '#7d74e0', '#e3dfff'), 'Случайные величины': () => ICO.tadpole(36), 'Предельные теоремы и векторы': () => ICO.croc(52), 'Математическая статистика': () => ICO.turtleBog(40), 'Первый порядок': () => ICO.iguana(52), 'Понижение порядка': () => ICO.tadpole(36), 'Линейные с постоянными коэффициентами': () => ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), 'Системы': () => ICO.croc(52), 'Интенсив: интегралы': () => ICO.turtle(40), 'Интенсив: производные': () => ICO.lizard(44) };
+const BLOCK_ICON = { 'Случайные события': () => ICO.dart(34, 'azureus'), 'Случайные величины': () => ICO.tree(38), 'Предельные теоремы и векторы': () => ICO.horn(40, 'albino'), 'Математическая статистика': () => ICO.dart(34, 'leucomelas'), 'Первый порядок': () => ICO.iguana(52), 'Понижение порядка': () => ICO.tadpole(36), 'Линейные с постоянными коэффициентами': () => ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), 'Системы': () => ICO.croc(52), 'Интенсив: интегралы': () => ICO.turtle(40), 'Интенсив: производные': () => ICO.lizard(44) };
 // жители террариума
 const ZOO = [
   { id: 'tad', name: 'Головастик', how: 'первый верный ответ', ico: () => ICO.tadpole(48), ok: () => (P.correct || 0) >= 1 },
   { id: 'frog', name: 'Лягушка-травянка', how: '50 верных ответов', ico: () => ICO.frog(48), ok: () => (P.correct || 0) >= 50 },
-  { id: 'tree', name: 'Квакша', how: 'три цветка на любом уровне', ico: () => ICO.frog(48, '#4fcf5a', '#e6ffd9'), ok: () => Object.values(P.stars || {}).some((v) => v >= 3) },
+  { id: 'tree', name: 'Австралийская голубая квакша', how: 'три цветка на любом уровне', ico: () => ICO.tree(56), ok: () => Object.values(P.stars || {}).some((v) => v >= 3) },
   { id: 'toad', name: 'Жаба-мудрец', how: 'пробная защита на 80% и выше', ico: () => ICO.frog(48, 'var(--toad)', 'var(--toadbelly)'), ok: () => (P.examBest || 0) >= 80 },
   { id: 'newt', name: 'Тритон', how: 'исправить 10 ошибок', ico: () => ICO.newt(60), ok: () => Object.values(P.err || {}).filter((e) => e.fixed).length >= 10 },
   { id: 'turtle', name: 'Черепаха', how: 'пройти все блоки интенсива по интегралам', ico: () => ICO.turtle(56), ok: () => ['I1', 'I2', 'I3'].every((k) => P.stars[k]) },
@@ -2500,19 +2784,27 @@ const ZOO = [
   { id: 'iguana', name: 'Игуана', how: 'три лилии на уровне «Бернулли или однородное»', ico: () => ICO.iguana(90), ok: () => (P.stars[8] || 0) >= 3 },
   { id: 'snake', name: 'Полоз', how: 'пройти «Большую тренировку» — самое сложное', ico: () => ICO.snake(84), ok: () => (P.stars[10] || 0) > 0 },
   { id: 'croc', name: 'Нильский крокодил', how: 'пробная защита на 100%', ico: () => ICO.croc(96), ok: () => (P.examBest || 0) >= 100 },
-  { id: 'horn', name: 'Лягушка-рогатка', how: '100 верных ответов', ico: () => ICO.horn(62), ok: () => (P.correct || 0) >= 100 },
+  { id: 'horn', name: 'Рогатка Крэнвелла', how: '100 верных ответов', ico: () => ICO.horn(62), ok: () => (P.correct || 0) >= 100 },
   { id: 'water', name: 'Лягушка-водонос', how: 'выполнить цель «Болота дня»', ico: () => ICO.water(60), ok: () => (P.goalDays || 0) >= 1 || (P.daily && P.daily.n >= 20) },
-  { id: 'dartb', name: 'Синий древолаз', how: 'заниматься 5 дней подряд', ico: () => ICO.dart(56), ok: () => streak() >= 5 },
-  { id: 'darty', name: 'Золотой древолаз', how: 'три лилии на уровне «Метод подбора»', ico: () => ICO.dart(56, '#f2c230'), ok: () => (P.stars[5] || 0) >= 3 },
+  { id: 'dartb', name: 'Синий древолаз', how: 'заниматься 5 дней подряд', ico: () => ICO.dart(56, 'azureus'), ok: () => streak() >= 5 },
+  { id: 'darty', name: 'Золотой древолаз', how: 'три лилии на уровне «Метод подбора»', ico: () => ICO.dart(56, 'leucomelas'), ok: () => (P.stars[5] || 0) >= 3 },
   { id: 'tred', name: 'Красноухая черепаха', how: 'три лилии в блоке «Интегралы: теория»', ico: () => ICO.turtleRed(66), ok: () => (P.stars.I1 || 0) >= 3 },
   { id: 'tbog', name: 'Болотная черепаха', how: 'три лилии в блоке «Интегралы: практика»', ico: () => ICO.turtleBog(66), ok: () => (P.stars.I2 || 0) >= 3 },
   { id: 'tsnap', name: 'Каймановая черепаха', how: 'три лилии в блоке «Интегрирование по частям»', ico: () => ICO.turtleSnap(76), ok: () => (P.stars.I3 || 0) >= 3 },
   { id: 'king', name: 'Царевна-лягушка', how: '200 верных ответов', ico: () => ICO.frog(48, 'var(--pad)', 'var(--belly)', true), ok: () => (P.correct || 0) >= 200 },
   { id: 'oracle', name: 'Лягушка-гадалка', how: 'пройти все 16 уровней по теории вероятностей', ico: () => ICO.frog(48, '#7d74e0', '#e3dfff', true), ok: () => TV_LEVELS.every((l) => P.stars[l.n]) },
   { id: 'bluenewt', name: 'Голубой тритон', how: 'пробная контрольная 1 на 80% и выше', ico: () => ICO.newt(60, '#3f7fd0', '#cfe6ff'), ok: () => (P.kr1Best || 0) >= 80 },
-  { id: 'reddart', name: 'Красный древолаз', how: 'пробная контрольная 2 на 80% и выше', ico: () => ICO.dart(56, '#e0524d'), ok: () => (P.kr2Best || 0) >= 80 },
+  { id: 'reddart', name: 'Красный древолаз', how: 'пробная контрольная 2 на 80% и выше', ico: () => ICO.dart(56, 'pumilio'), ok: () => (P.kr2Best || 0) >= 80 },
   { id: 'rosefrog', name: 'Розовая жаба', how: 'пробный зачёт на 80% и выше', ico: () => ICO.frog(48, '#d97ba6', '#ffe3ef'), ok: () => (P.zachBest || 0) >= 80 },
-  { id: 'formula', name: 'Синяя лягушка', how: 'узнать 15 формул в «Охоте на формулы»', ico: () => ICO.frog(48, '#3f9fd0', '#dbf3ff'), ok: () => (P.bestTv || 0) >= 15 }
+  { id: 'formula', name: 'Синяя лягушка', how: 'узнать 15 формул в «Охоте на формулы»', ico: () => ICO.frog(48, '#3f9fd0', '#dbf3ff'), ok: () => (P.bestTv || 0) >= 15 },
+  { id: 'darta', name: 'Зелёно-чёрный древолаз', how: 'пройти 5 уровней по теории вероятностей', ico: () => ICO.dart(56, 'auratus'), ok: () => TV_LEVELS.filter((l) => P.stars[l.n]).length >= 5 },
+  { id: 'dartv', name: 'Полосатый древолаз', how: 'пройти 10 уровней по теории вероятностей', ico: () => ICO.dart(56, 'vittata'), ok: () => TV_LEVELS.filter((l) => P.stars[l.n]).length >= 10 },
+  { id: 'dartr', name: 'Оранжево-полосатый древолаз', how: 'билет как на зачёте на 60% и выше', ico: () => ICO.dart(56, 'ranitomeya'), ok: () => (P.biletBest || 0) >= 60 },
+  { id: 'dartp', name: 'Фиолетовый древолаз', how: 'билет как на зачёте на 90% и выше', ico: () => ICO.dart(56, 'purple'), ok: () => (P.biletBest || 0) >= 90 },
+  { id: 'milk', name: 'Молочная квакша', how: 'исправить 25 ошибок', ico: () => ICO.tree(56, '#7a3b45', '#f0e6e6', '#9fd8c4'), ok: () => Object.values(P.err || {}).filter((e) => e.fixed).length >= 25 },
+  { id: 'hornal', name: 'Рогатка-альбинос', how: '300 верных ответов', ico: () => ICO.horn(62, 'albino'), ok: () => (P.correct || 0) >= 300 },
+  { id: 'hornbr', name: 'Бурая рогатка', how: 'заниматься 7 дней подряд', ico: () => ICO.horn(62, 'brown'), ok: () => streak() >= 7 },
+  { id: 'cham2', name: 'Пантерный хамелеон', how: 'пройти оба интенсива на три лилии', ico: () => ICO.chameleon(80, '#6cc4e0', '#3a8fb0', '#f28a5a', '#f6d36a'), ok: () => ['I1', 'I2', 'I3', 'D1', 'D2', 'D3'].every((k) => (P.stars[k] || 0) >= 3) }
 ];
 const zooHave = () => ZOO.filter((z) => z.ok()).map((z) => z.id);
 
@@ -5097,6 +5389,7 @@ function subInit() {
   save();
 }
 function subSwitch(to) {
+  document.body.dataset.sub = to;
   subInit(); const cur = ['tv', 'fz', 'mv'].includes(P.sub) ? P.sub : 'du'; if (to === cur) return;
   P.by[cur] = subPick(P); Object.assign(P, subPick(P.by[to] || {})); P.sub = to; save();
 }
@@ -5161,16 +5454,16 @@ const ORAL = [
   ['tv_int', 'Как изменится доверительный интервал, если увеличить объём выборки или надёжность?', R`Больше $n$ — интервал **уже** ($\delta = \frac{t\sigma}{\sqrt n}$ уменьшается). Больше $\gamma$ — интервал **шире** (больше $t$): чтобы быть увереннее, приходится брать запас.`, R`Нужный объём: $n = \left(\frac{t\sigma}\delta\right)^2$, округляем вверх.`]
 ];
 const EXPRESS = [
-  { n: 'События и классическая вероятность', t: ['tv_ev', 'tv_comb', 'tv_klass', 'tv_geom'], min: 35, ico: () => ICO.frog(44, '#7d74e0', '#e3dfff') },
-  { n: 'Условная, полная вероятность, Байес', t: ['tv_usl', 'tv_bayes'], min: 35, ico: () => ICO.horn(50) },
-  { n: 'Схема Бернулли', t: ['tv_bern'], min: 25, ico: () => ICO.water(46) },
-  { n: 'Дискретная величина и её законы', t: ['tv_dsv', 'tv_zak'], min: 35, ico: () => ICO.dart(44, '#e0524d') },
-  { n: 'Непрерывная величина: равномерный, показательный', t: ['tv_nsv', 'tv_rav'], min: 30, ico: () => ICO.lizard(56) },
-  { n: 'Нормальный закон', t: ['tv_norm'], min: 30, ico: () => ICO.turtleRed(50) },
-  { n: 'Предельные теоремы', t: ['tv_cpt'], min: 20, ico: () => ICO.chameleon(54) },
-  { n: 'Случайные векторы и ковариация', t: ['tv_vec', 'tv_cov'], min: 30, ico: () => ICO.iguana(60) },
-  { n: 'Статистика: оценки и доверительный интервал', t: ['tv_och', 'tv_int'], min: 30, ico: () => ICO.snake(56) },
-  { n: 'Финал: пробный зачёт и беседа вперемешку', t: [], fin: 1, min: 45, ico: () => ICO.croc(66) }
+  { n: 'События и классическая вероятность', t: ['tv_ev', 'tv_comb', 'tv_klass', 'tv_geom'], min: 35, ico: () => ICO.dart(44, 'azureus') },
+  { n: 'Условная, полная вероятность, Байес', t: ['tv_usl', 'tv_bayes'], min: 35, ico: () => ICO.dart(44, 'pumilio') },
+  { n: 'Схема Бернулли', t: ['tv_bern'], min: 25, ico: () => ICO.dart(44, 'ranitomeya') },
+  { n: 'Дискретная величина и её законы', t: ['tv_dsv', 'tv_zak'], min: 35, ico: () => ICO.tree(48) },
+  { n: 'Непрерывная величина: равномерный, показательный', t: ['tv_nsv', 'tv_rav'], min: 30, ico: () => ICO.iguana(60) },
+  { n: 'Нормальный закон', t: ['tv_norm'], min: 30, ico: () => ICO.snake(56) },
+  { n: 'Предельные теоремы', t: ['tv_cpt'], min: 20, ico: () => ICO.horn(50, 'albino') },
+  { n: 'Случайные векторы и ковариация', t: ['tv_vec', 'tv_cov'], min: 30, ico: () => ICO.chameleon(54) },
+  { n: 'Статистика: оценки и доверительный интервал', t: ['tv_och', 'tv_int'], min: 30, ico: () => ICO.dart(44, 'leucomelas') },
+  { n: 'Финал: пробный зачёт и беседа вперемешку', t: [], fin: 1, min: 45, ico: () => ICO.horn(52) }
 ];
 const oralKey = (o) => 'or|' + o[1];
 const expDone = (i) => (P.exp || {})[i] || {};
@@ -5181,7 +5474,7 @@ function expressScreen() {
   const weak = ORAL.filter((o) => (P.oral || {})[oralKey(o)] === 'no').length;
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Теория вероятностей</button></div>
-    <div class="hero">${ICO.frog(64, '#7d74e0', '#e3dfff')}${ICO.book(44)}<div class="bubble">Зачёт — это задачи <b>и беседа</b>. В каждом шаге сначала отвечай вслух на вопросы преподавателя, потом реши задачи. Пройдёшь все 10 — потом добивай слабые темы на кувшинках.</div></div>
+    <div class="hero">${ICO.dart(64, 'azureus')}${ICO.book(44)}<div class="bubble">Зачёт — это задачи <b>и беседа</b>. В каждом шаге сначала отвечай вслух на вопросы преподавателя, потом реши задачи. Пройдёшь все 10 — потом добивай слабые темы на кувшинках.</div></div>
     <div><div class="hand">зачёт пн 21.12, 13:00</div><h1>Экспресс к зачёту</h1></div>
     <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Пройдено шагов</b><span>${done} из ${EXPRESS.length}</span></div><div class="dbar"><i style="width:${done / EXPRESS.length * 100}%"></i></div></div>
     <details class="th"><summary>План: когда что проходить</summary>
@@ -5240,7 +5533,7 @@ function oralRound(list, name, back, onDone) {
     if (k >= list.length) return fin();
     const o = list[k];
     app.innerHTML = `
-      <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${k / list.length * 100}%"></i><span class="hop go2" style="left:${k / list.length * 100}%">${ICO.frog(26, '#7d74e0', '#e3dfff')}</span></div></div>
+      <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${k / list.length * 100}%"></i><span class="hop go2" style="left:${k / list.length * 100}%">${ICO.dart(26, 'azureus')}</span></div></div>
       <div class="card"><span class="critter">${ANIMAL(o[0])}</span><p class="tlabel">Беседа · <b>${M(TOPICS[o[0]] ? TOPICS[o[0]].t : '')}</b></p>
         <p class="ask">Преподаватель спрашивает:</p><div class="eq" style="text-align:left">${M(md(o[1]))}</div>
         <p class="bsum" style="margin-top:8px">Ответь вслух или проговори про себя, как на зачёте. Потом открой образец.</p></div>
@@ -5280,7 +5573,7 @@ function oralRound(list, name, back, onDone) {
 // ---------- физиология: теория по системам, беседа, тест ----------
 // разделы: строка — абзац; {h} — подзаголовок; {ul}/{ol} — списки; {t, r, cap} — таблица; {note} — запомнить
 const FZ = [
-  { id: 'ccs', n: 'Сердечно-сосудистая система', ico: () => ICO.dart(46, '#e0524d'), src: 'задание 2 «Сердечно-сосудистая система человека и космический полёт», файл «сердца»', s: [
+  { id: 'ccs', n: 'Сердечно-сосудистая система', ico: () => ICO.crayfish(60), src: 'задание 2 «Сердечно-сосудистая система человека и космический полёт», файл «сердца»', s: [
     `**Сердечно-сосудистая система** — сердце и сосуды. Сердце работает как насос, сосуды разносят кровь ко всем органам и возвращают её обратно.`,
     { h: 'Строение сердца' },
     { ul: [
@@ -5346,7 +5639,7 @@ const FZ = [
       ['Ортостатическая гипотензия после полёта — это:', ['падение давления при вставании', 'рост давления во сне', 'учащение дыхания', 'отёк ног'], 0, 'Объём крови уменьшен, сосуды отвыкли от силы тяжести.'],
       ['Какой желудочек увеличивается у спортсменов?', ['левый', 'правый', 'оба одинаково уменьшаются', 'никакой'], 0, 'Он работает против наибольшего сопротивления — рабочая гипертрофия.']] },
 
-  { id: 'dig', n: 'Пищеварительная система', ico: () => ICO.water(46), src: 'задания 5 и 6 «Физиология пищеварения» (без работы о своём питании)', s: [
+  { id: 'dig', n: 'Пищеварительная система', ico: () => ICO.catfish(60), src: 'задания 5 и 6 «Физиология пищеварения» (без работы о своём питании)', s: [
     `**Пищеварение** — механическая и химическая обработка пищи и расщепление её до простых молекул, которые могут всосаться в кровь и лимфу.`,
     { h: 'Путь пищи' },
     `Ротовая полость → глотка → пищевод → желудок → **тонкая кишка** (двенадцатиперстная → тощая → подвздошная) → толстая кишка. Главное переваривание и почти всё всасывание идут в **тонкой кишке**.`,
@@ -5437,7 +5730,7 @@ const FZ = [
       ['Где больше всего микробиоты?', ['в толстой кишке', 'в желудке', 'в пищеводе', 'во рту'], 0, 'В желудке мало микробов из-за кислой среды.'],
       ['Какой гормон заставляет сокращаться желчный пузырь?', ['холецистокинин', 'секретин', 'инсулин', 'гастрин'], 0, 'Выделяется в ответ на жиры и продукты распада белков.']] },
 
-  { id: 'ods', n: 'Опорно-двигательная система', ico: () => ICO.turtle(50), src: 'файл «Опорно-двигательная система»', s: [
+  { id: 'ods', n: 'Опорно-двигательная система', ico: () => ICO.turtle(54), src: 'файл «Опорно-двигательная система»', s: [
     `**Опорно-двигательная система (аппарат)** — кости, их соединения и мышцы. Кости и соединения — **пассивная** часть, мышцы — **активная**: они двигают кости как рычаги.`,
     { h: 'Функции' },
     { ul: [`**опорная** — опора тела и органов;`, `**двигательная** — перемещение тела и его частей;`, `**защитная** — череп защищает мозг, грудная клетка — сердце и лёгкие;`, `**минеральный обмен** — кости хранят кальций и фосфор;`, `**кроветворная** — в красном костном мозге образуются клетки крови;`, `**рессорная** — изгибы позвоночника, свод стопы и хрящи смягчают толчки.`] },
@@ -5496,7 +5789,7 @@ const FZ = [
       ['Надколенник — это кость:', ['сесамовидная', 'плоская', 'трубчатая', 'пневматическая'], 0, 'Лежит в толще сухожилия.']] }
 ];
 FZ.push(
-  { id: 'resp', n: 'Дыхательная система', ico: () => ICO.axolotl(56), src: 'в файлах отдельной темы нет — по учебнику, вместе с тем, что о дыхании есть в файлах (дыхательный центр, CO₂ в гомеостазе, перенос газов кровью)', s: [
+  { id: 'resp', n: 'Дыхательная система', ico: () => ICO.fish(54), src: 'в файлах отдельной темы нет — по учебнику, вместе с тем, что о дыхании есть в файлах (дыхательный центр, CO₂ в гомеостазе, перенос газов кровью)', s: [
     `**Дыхание** — обмен газами между организмом и средой: организм получает **кислород (O₂)** для окисления питательных веществ и выводит **углекислый газ (CO₂)**.`,
     { h: 'Функции' },
     { ul: [`**газообмен** — O₂ в кровь, CO₂ из крови;`, `**поддержание pH крови** — лёгкие выводят CO₂ (в гомеостазе pH сначала держат буферы, затем лёгкие и почки);`, `**терморегуляция** — с выдыхаемым воздухом теряются тепло и вода;`, `**голосообразование** — в гортани;`, `**защитная** — слизь и реснички очищают воздух, кашель и чихание удаляют частицы.`] },
@@ -5581,7 +5874,7 @@ FZ.push(
       ['Альдостерон:', ['задерживает натрий и воду', 'выводит натрий', 'снижает глюкозу', 'усиливает мочеиспускание'], 0, 'И выводит калий, поддерживает давление.'],
       ['Почему в полёте растёт риск камней в почках?', ['кальций из костей выводится с мочой', 'космонавты много пьют', 'нет витамина C', 'растёт давление'], 0, 'Без нагрузки кости теряют кальций.']] },
 
-  { id: 'nerv', n: 'Нервная система', ico: () => ICO.chameleon(56), src: 'файл «Нервная система»', s: [
+  { id: 'nerv', n: 'Нервная система', ico: () => ICO.eel(60), src: 'файл «Нервная система»', s: [
     `**Нервная система** — совокупность нервных клеток и образованных ими органов. Принимает сигналы из внешней среды и от организма, обрабатывает их и управляет ответом.`,
     { h: 'Нейрон' },
     `**Нейрон** — нервная клетка, структурная и функциональная единица нервной системы. Умеет возбуждаться, проводить импульс и передавать его. В головном мозге около **86 миллиардов** нейронов.`,
@@ -5636,7 +5929,7 @@ FZ.push(
       ['Передние корешки спинного мозга:', ['двигательные', 'чувствительные', 'смешанные', 'вегетативные'], 0, 'Задние — чувствительные.'],
       ['Затылочная доля коры отвечает за:', ['зрение', 'слух', 'речь', 'вкус'], 0, 'Височная — слух и память, лобная — движения и речь.']] },
 
-  { id: 'endo', n: 'Эндокринная система', ico: () => ICO.iguana(58), src: 'файл «Эндокринная система»', s: [
+  { id: 'endo', n: 'Эндокринная система', ico: () => ICO.axolotl(58), src: 'файл «Эндокринная система»', s: [
     `**Эндокринная система** — железы и отдельные клетки, выделяющие **гормоны прямо в кровь**. Гормоны разносятся с кровью и действуют на **органы-мишени**. Система управляет ростом, обменом веществ, температурой, размножением и реакцией на стресс.`,
     `**Гормон** — биологически активное вещество, которое в очень малом количестве меняет работу клеток. Действует только на клетки, у которых есть **рецептор** к нему («ключ к замку»).`,
     { ul: [`**эндокринные** (внутренней секреции) — протоков нет, гормон идёт в кровь: щитовидная, гипофиз, надпочечники;`, `**экзокринные** (внешней секреции) — секрет по протоку: слюнные, потовые;`, `**смешанные** — и то и другое: поджелудочная железа, гонады.`] },
@@ -5675,7 +5968,7 @@ FZ.push(
       ['Нервная регуляция по сравнению с гормональной:', ['быстрее и короче', 'медленнее и дольше', 'действует на все клетки', 'идёт через кровь'], 0, 'Доли секунды и конкретная клетка.']] }
 );
 FZ.push(
-  { id: 'home', n: 'Гомеостаз и физические свойства крови', ico: () => ICO.frog(46, '#4fcf5a', '#e6ffd9'), src: 'задание 3 «Физиология крови», вопросы 1–5', s: [
+  { id: 'home', n: 'Гомеостаз и физические свойства крови', ico: () => ICO.tree(50), src: 'задание 3 «Физиология крови», вопросы 1–5', s: [
     `**Гомеостаз** — поддержание относительного постоянства внутренней среды организма. Регуляция идёт в основном по принципу **отрицательной обратной связи**: отклонившийся показатель возвращается к норме.`,
     `**Регулирующий параметр** — само **отклонение показателя от нормы**. В контуре три звена: **рецепторы** измеряют показатель, **центр** (чаще гипоталамус или продолговатый мозг) сравнивает с нормой, **исполнительные органы** исправляют. Сигнал идёт быстро по нервам и медленнее через гормоны.`,
     { ul: [`температура выросла — сосуды кожи расширяются, выделяется пот; упала — сосуды сужаются, дрожь;`, `глюкоза выросла — инсулин; упала — глюкагон;`, `осмотическое давление плазмы выросло — жажда и антидиуретический гормон, почки задерживают воду;`, `pH сдвинулся — сначала буферные системы крови (гемоглобиновая, бикарбонатная, фосфатная, белковая), затем лёгкие выводят CO₂, а почки — ионы водорода.`] },
@@ -5714,7 +6007,7 @@ FZ.push(
       ['Объём крови взрослого — примерно:', ['6–8 % массы тела', '20 % массы', '1 % массы', '50 % массы'], 0, 'При 55 кг около 3,7 л.'],
       ['В гипотоническом растворе эритроциты:', ['набухают и лопаются', 'сморщиваются', 'не меняются', 'склеиваются'], 0, 'Это гемолиз.']] },
 
-  { id: 'cells', n: 'Клетки крови и анализы в полёте', ico: () => ICO.dart(46), src: 'задание 3 (вопросы 6–7) и задание 4 «Кровь»', s: [
+  { id: 'cells', n: 'Клетки крови и анализы в полёте', ico: () => ICO.shrimp(54), src: 'задание 3 (вопросы 6–7) и задание 4 «Кровь»', s: [
     { t: ['Характеристика', 'Эритроциты', 'Лейкоциты', 'Тромбоциты'], r: [['В 1 мкл крови', 'мужчины 4,0–5,5 млн, женщины 3,8–5,2 млн', '4–9 тыс.', '150–400 тыс.'], ['Размер', '7–8 мкм', '7–20 мкм', '2–4 мкм'], ['Форма', 'двояковогнутый диск', 'округлая, изменчивая', 'небольшие дисковидные пластинки'], ['Ядро', 'нет', 'есть', 'нет'], ['Срок жизни', 'около 120 дней', 'от часов до многих лет', '7–10 дней'], ['Где образуются', 'красный костный мозг', 'красный костный мозг, лимфоциты созревают и в тимусе', 'красный костный мозг, из мегакариоцитов'], ['Функция', 'перенос O₂ и участие в переносе CO₂', 'иммунная защита', 'остановка кровотечения, свёртывание']], cap: 'Форменные элементы крови' },
     `На один лейкоцит приходится примерно 700–800 эритроцитов и 40–50 тромбоцитов.`,
     { t: ['Вид', 'Доля, %', 'Ядро', 'Функция'], r: [['Нейтрофилы', '48–78', 'из 2–5 сегментов, у молодых палочка', 'захватывают и переваривают бактерии'], ['Эозинофилы', '0,5–5', 'чаще из 2 сегментов', 'защита от паразитов, аллергия'], ['Базофилы', '0–1', 'неправильное, закрыто гранулами', 'выделяют гистамин и гепарин'], ['Лимфоциты', '19–37', 'круглое, почти вся клетка', 'антитела, уничтожение заражённых клеток'], ['Моноциты', '3–11', 'бобовидное', 'в тканях становятся макрофагами']], cap: 'Лейкоцитарная формула' },
@@ -5791,19 +6084,19 @@ function homeFz() {
   app.innerHTML = `
     ${subTabs()}
     <div class="hero">${ICO.axolotl(80)}<div class="bubble">${dn >= goal ? 'Цель дня выполнена — так держать!' : 'Привет! Читай тему, потом проверь себя: беседа как с преподавателем и короткий тест.'}</div></div>
-    <div><div class="hand">болото организма · зачёт в пятницу 25.12 в 13:00</div><h1>Физиология</h1></div>
+    <div><div class="hand">зачёт · пятница 25.12 в 13:00</div><h1>Тренажёр по физиологии</h1></div>
     <div class="stats">
       <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
       <div class="stat"><b>${ICO.lily(20)}${read}/${FZ.length}</b><span>темы прочитаны</span></div>
       <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
-    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Болото дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
-    <button class="expgo teachgo" id="fzoral">${ICO.croc(70)}<span class="sj"><b>Беседа с преподавателем</b><small>15 вопросов из всех тем вперемешку · отвечаешь вслух, сверяешь с образцом</small></span><span class="sjgo">→</span></button>
+    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Цель дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
+    <button class="expgo teachgo" id="fzoral">${ICO.water(60)}<span class="sj"><b>Беседа с преподавателем</b><small>15 вопросов из всех тем вперемешку · отвечаешь вслух, сверяешь с образцом</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
       <button class="tile hot" id="fztest">${ICO.horn(50)}<b>Тест по всем темам</b><small>20 вопросов с вариантами · лучший ${F.best.all || 0}%</small></button>
       <button class="tile hot" id="fzgame">${ICO.frogEat(60)}<b>Игры по темам</b><small>найди пару и собери цепочку · сыграно ${FZ.filter((t) => (F.game || {})[t.id]).length} из ${FZ.length}</small></button>
-      <button class="tile" id="fzcheat">${ICO.book(40)}<b>Шпаргалка</b><small>главное по каждой системе на одном экране</small></button>
-      ${wrong ? `<button class="tile warn" id="fzrep">${ICO.lizard(64)}<b>Повторить ошибки</b><small>ждут исправления: ${wrong}</small></button>` : ''}
+      <button class="tile" id="fzcheat">${ICO.turtle(54)}<b>Шпаргалка</b><small>главное по каждой системе на одном экране</small></button>
+      ${wrong ? `<button class="tile warn" id="fzrep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${wrong}</small></button>` : ''}
     </div>
     <p class="ftop">${ICO.pad(24)} Темы — читай по порядку</p>
     <div class="path">${FZ.map((t, i) => `
@@ -6008,8 +6301,8 @@ function fzGame(i, back) {
 function homeMv() {
   app.innerHTML = `
     ${subTabs()}
-    <div class="hero">${ICO.turtleSnap(84)}<div class="bubble">Скоро здесь будет подготовка к зачёту: теория, беседа с преподавателем, тест и игры — как в физиологии. Жду материалы.</div></div>
-    <div><div class="hand">болото материалов · зачёт в четверг 24.12 в 11:00</div><h1>Материаловедение</h1></div>
+    <div class="hero">${ICO.crab(78)}<div class="bubble">Скоро здесь будет подготовка к зачёту: теория, беседа с преподавателем, тест и игры — как в физиологии. Жду материалы.</div></div>
+    <div><div class="hand">зачёт · четверг 24.12 в 11:00</div><h1>Тренажёр по матведу</h1></div>
     <div class="stats">
       <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
       <div class="stat"><b>${ICO.lily(20)}0</b><span>темы</span></div>
@@ -6021,28 +6314,29 @@ function homeMv() {
 }
 
 function start() {
-  CUR = null; FAM = null;
-  const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length, er = (tv) => Object.values(P.err || {}).filter((e) => !e.fixed && isTv(e.t) === tv).length;
-  const card = (sub, ico, name, when, L) => `<button class="subj ${sub}" data-s="${sub}">${ico}<span class="sj"><b>${name}</b><small>${when}</small><span class="sjbar"><i style="width:${lv(L) / L.length * 100}%"></i></span><small>уровни ${lv(L)} из ${L.length} · очки ${subData(sub).xp} · дней подряд ${streakOf(subData(sub).days)}${er(sub === 'tv') ? ' · ошибок ждут: ' + er(sub === 'tv') : ''}</small></span><span class="sjgo">→</span></button>`;
+  CUR = null; FAM = null; document.body.dataset.sub = 'start';
+  const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length / L.length * 100;
+  const pct = (sub) => sub === 'du' ? lv(LEVELS) : sub === 'tv' ? lv(TV_LEVELS) : sub === 'fz' ? FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100 : 0;
+  const card = (sub, ico, name, type, when, world) => `<button class="subj ${sub}" data-s="${sub}"><span class="sji">${ico}</span><span class="sj"><span class="sjw">${world}</span><b>${name}</b><span class="when"><span class="wt ${type === 'курсовая' ? 'k' : type === 'экзамен' ? 'e' : 'z'}">${type}</span>${when}</span><span class="sjbar"><i style="width:${pct(sub)}%"></i></span></span><span class="sjgo">→</span></button>`;
   app.innerHTML = `
-    <div class="hero">${ICO.frog(64)}${ICO.turtleRed(54)}<div class="bubble">Ква! К чему сегодня готовимся? У каждого предмета свои уровни, теория, шпаргалка и ошибки.</div></div>
-    <div><div class="hand">болото знаний · сессия</div><h1>Подготовка к сессии</h1></div>
+    <div class="hero">${ICO.frog(64)}<div class="bubble">Ква! У каждого предмета свой мир и свои жители: болото, тропический лес, море и река. Куда сегодня?</div></div>
+    <div><div class="hand">зимняя сессия</div><h1>Подготовка к сессии</h1></div>
     ${resumeHtml()}
     <div class="subjs">
-      ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'защита курсовой перенесена — дату уточнить', LEVELS)}
-      ${card('tv', ICO.frog(54, '#7d74e0', '#e3dfff'), 'Теория вероятностей и математическая статистика', 'зачёт · пн 21.12, 13:00', TV_LEVELS)}
-      <button class="subj mv" data-s="mv">${ICO.turtleSnap(62)}<span class="sj"><b>Материаловедение</b><small>зачёт · чт 24.12, 11:00</small><span class="sjbar"><i style="width:0%"></i></span><small>материалы скоро появятся · очки ${subData('mv').xp}</small></span><span class="sjgo">→</span></button>
-      <button class="subj fz" data-s="fz">${ICO.axolotl(60)}<span class="sj"><b>Физиология</b><small>зачёт · пт 25.12, 13:00 · 10 тем: системы органов, кровь, гомеостаз</small><span class="sjbar"><i style="width:${FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100}%"></i></span><small>прочитано ${FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length} из ${FZ.length} · очки ${subData('fz').xp} · дней подряд ${streakOf(subData('fz').days)}</small></span><span class="sjgo">→</span></button>
+      ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'курсовая', 'защита перенесена, дату уточним', 'болото')}
+      ${card('tv', ICO.dart(52, 'azureus'), 'Теория вероятностей и математическая статистика', 'зачёт', 'пн 21.12, 13:00', 'тропический лес')}
+      ${card('mv', ICO.crab(58), 'Материаловедение', 'зачёт', 'чт 24.12, 11:00', 'море')}
+      ${card('fz', ICO.axolotl(60), 'Физиология', 'зачёт', 'пт 25.12, 13:00', 'река')}
     </div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
-    <p class="foot">У каждого предмета свои очки, серия дней, цель дня, уровни и ошибки. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
+    <p class="foot">Полоса на карточке — сколько пройдено. Очки, уровни и ошибки — внутри предмета. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
   window.scrollTo(0, 0);
   app.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { subSwitch(b.dataset.s); home(); window.scrollTo(0, 0); });
   resumeBind(start); document.getElementById('bkp').onclick = backupScreen;
 }
 
 // ---------- главный экран теории вероятностей ----------
-const subTabs = () => `<div class="subtop"><button class="back" id="tosubj">← Предметы</button><span>${P.sub === 'tv' ? 'Теория вероятностей' : P.sub === 'fz' ? 'Физиология' : P.sub === 'mv' ? 'Материаловедение' : 'Диффуры'}</span></div><div class="subs" hidden><button class="${['tv', 'fz', 'mv'].includes(P.sub) ? '' : 'on'}" data-sub="du">Диффуры</button><button class="${P.sub === 'tv' ? 'on' : ''}" data-sub="tv">Теория вероятностей</button></div>`;
+const subTabs = () => `<div class="subtop"><button class="back" id="tosubj">← Предметы</button><span>${P.sub === 'tv' ? 'ТВиМС' : P.sub === 'fz' ? 'Физиология' : P.sub === 'mv' ? 'Матвед' : 'Диффуры'}</span></div><div class="subs" hidden><button class="${['tv', 'fz', 'mv'].includes(P.sub) ? '' : 'on'}" data-sub="du">Диффуры</button><button class="${P.sub === 'tv' ? 'on' : ''}" data-sub="tv">Теория вероятностей</button></div>`;
 const subBind = () => (document.getElementById('tosubj').onclick = start, app.querySelectorAll('[data-sub]')).forEach((b) => b.onclick = () => { subSwitch(b.dataset.sub); home(); window.scrollTo(0, 0); });
 const inSub = (t) => isTv(t) === (P.sub === 'tv');
 const blocksNow = () => P.sub === 'tv' ? TV_BLOCKS : BLOCKS.concat(IBLOCKS);
@@ -6052,33 +6346,33 @@ function homeTv() {
   const goal = 20, dn = P.daily && P.daily.d === today() ? P.daily.n : 0, have = zooHave(), w = weakList(), openErr = Object.values(P.err || {}).filter((e) => !e.fixed && inSub(e.t));
   app.innerHTML = `
     ${subTabs()}
-    <div class="hero">${ICO.frog(72, '#7d74e0', '#e3dfff')}<div class="bubble">${dn >= goal ? 'Ква! Цель дня выполнена — болото гордится тобой.' : 'Ква! Какова вероятность, что ты всё сдашь? Чем больше решишь, тем ближе к единице.'}</div></div>
-    <div><div class="hand">болото случайностей · зачёт в понедельник в 13:00</div><h1>Теория вероятностей и статистика</h1></div>
+    <div class="hero">${ICO.dart(72, 'azureus')}<div class="bubble">${dn >= goal ? 'Ква! Цель дня выполнена — болото гордится тобой.' : 'Ква! Какова вероятность, что ты всё сдашь? Чем больше решишь, тем ближе к единице.'}</div></div>
+    <div><div class="hand">зачёт · понедельник 21.12 в 13:00</div><h1>Тренажёр по ТВиМС</h1></div>
     <div class="stats">
       <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
       <div class="stat"><b>${ICO.lily(20)}${done}/${TV_LEVELS.length}</b><span>уровни</span></div>
       <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
-    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Болото дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
+    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Цель дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
     ${resumeHtml()}
-    <button class="expgo teachgo" id="teach">${ICO.turtle(54)}<span class="sj"><b>Что спросит преподаватель</b><small>8 тем к беседе: квантиль, наивероятнейшее число, ковариационная матрица, F(x), схема урн, Лаплас</small></span><span class="sjgo">→</span></button>
-    <button class="expgo" id="express">${ICO.frog(54, '#a7b0b5', '#eef1f2')}<span class="sj"><b>Экспресс к зачёту</b><small>10 шагов: беседа с преподавателем + задачи · пройдено ${EXPRESS.filter((_, i) => stepOk(i)).length} из ${EXPRESS.length}</small></span><span class="sjgo">→</span></button>
+    <button class="expgo teachgo" id="teach">${ICO.water(60)}<span class="sj"><b>Что спросит преподаватель</b><small>8 тем к беседе: квантиль, наивероятнейшее число, ковариационная матрица, F(x), схема урн, Лаплас</small></span><span class="sjgo">→</span></button>
+    <button class="expgo" id="express">${ICO.tree(56)}<span class="sj"><b>Экспресс к зачёту</b><small>10 шагов: беседа с преподавателем + задачи · пройдено ${EXPRESS.filter((_, i) => stepOk(i)).length} из ${EXPRESS.length}</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
       <button class="tile hot" data-kr="bilet">${ICO.horn(50)}<b>Билет как на зачёте</b><small>6 задач как в билетах 1, 2, 5 и 6 · 45 минут · лучший ${P.biletBest || 0}%</small></button>
       <button class="tile hot" data-kr="zach">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробный зачёт</b><small>12 вопросов · 35 минут · лучший ${P.zachBest || 0}%</small></button>
       <button class="tile hot" id="bd">${ICO.newt(62)}<b>Билеты: подробный разбор</b><small>билеты 1, 2, 5, 6 — тема, теория, каждая буква и число, особенности</small></button>
-      <button class="tile" id="vars">${ICO.turtleSnap(60)}<b>Разбор контрольных</b><small>билеты зачёта 1, 2, 5, 6, варианты 41, 43, 81 по шагам, описки в конспекте</small></button>
-      <button class="tile" data-kr="kr1">${ICO.croc(66)}<b>Пробная КР 1</b><small>билет, кости, лекции, стрелки, поликлиника · лучший ${P.kr1Best || 0}%</small></button>
-      <button class="tile" data-kr="kr2">${ICO.snake(60)}<b>Пробная КР 2</b><small>равномерный, дисперсия, поток, таблица, плотность · лучший ${P.kr2Best || 0}%</small></button>
+      <button class="tile" id="vars">${ICO.newt(62, '#2b2b2b', '#f2c230')}<b>Разбор контрольных</b><small>билеты зачёта 1, 2, 5, 6, варианты 41, 43, 81 по шагам, описки в конспекте</small></button>
+      <button class="tile" data-kr="kr1">${ICO.horn(50, 'albino')}<b>Пробная КР 1</b><small>билет, кости, лекции, стрелки, поликлиника · лучший ${P.kr1Best || 0}%</small></button>
+      <button class="tile" data-kr="kr2">${ICO.horn(50, 'brown')}<b>Пробная КР 2</b><small>равномерный, дисперсия, поток, таблица, плотность · лучший ${P.kr2Best || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на формулы</b><small>90 секунд узнавать, чем решать · рекорд ${P.bestTv || 0}</small></button>
       <button class="tile" id="th">${ICO.chameleon(56)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
-      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.lizard(64)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
-      <button class="tile" id="zoo">${ICO.turtleRed(50)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
+      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
+      <button class="tile" id="zoo">${ICO.turtle(54)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
     </div>
     <p class="ftop">${ICO.pad(24)} Уровни — прыгай по кувшинкам</p>
     <div class="path">${TV_LEVELS.map((l, i) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${i + 1}" data-tl="${i}">
-        ${next === l ? `<span class="sitter">${ICO.dart(30, '#7d74e0')}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
+        ${next === l ? `<span class="sitter">${ICO.dart(32, ['azureus', 'leucomelas', 'auratus', 'vittata', 'pumilio', 'ranitomeya', 'purple'][i % 7])}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
     <p class="foot">Задачи с числами каждый раз новые. Ответ можно вводить десятичной дробью до тысячных или обычной, например 3/8. Таблица Лапласа — в шпаргалке сбоку.</p>`;
@@ -6095,7 +6389,7 @@ function resumeBind(back) {
   const rd = document.getElementById('rdrop'); if (rd) rd.onclick = () => { delete P.round; save(); (back || home)(); };
 }
 function home() {
-  CUR = null; FAM = null;
+  CUR = null; FAM = null; document.body.dataset.sub = ['tv', 'fz', 'mv'].includes(P.sub) ? P.sub : 'du';
   if (P.sub === 'tv') return homeTv();
   if (P.sub === 'fz') return homeFz();
   if (P.sub === 'mv') return homeMv();
@@ -6107,20 +6401,20 @@ function home() {
   app.innerHTML = `
     ${subTabs()}
     <div class="hero">${ICO.frog(72)}<div class="bubble">${dn >= goal ? 'Ква! Цель дня выполнена — болото гордится тобой.' : 'Ква! Цель на сегодня — ' + goal + ' верных ответов. Уже ' + dn + '.'}</div></div>
-    <div><div class="hand">болото знаний · защита перенесена</div><h1>Тренажёр по диффурам</h1></div>
+    <div><div class="hand">курсовая · дату защиты уточним</div><h1>Тренажёр по диффурам</h1></div>
     <div class="stats">
       <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
       <div class="stat"><b>${ICO.lily(20)}${done}/${LEVELS.length}</b><span>уровни</span></div>
       <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
-    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Болото дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
+    <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Цель дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
     ${resumeHtml()}
     <div class="tiles">
       <button class="tile hot" id="exam">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробная защита</b><small>12 заданий · 20 минут · без подсказок · лучший ${P.examBest || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на мух</b><small>60 секунд узнавать вид · рекорд ${P.best}</small></button>
       ${openErr.length ? `<button class="tile warn" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
       <button class="tile" id="th">${ICO.chameleon(56)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
-      <button class="tile" id="zoo">${ICO.turtleRed(50)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
+      <button class="tile" id="zoo">${ICO.turtle(54)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
       <button class="tile" id="faq">${ICO.water(40)}<b>Мои вопросы</b><small>разборы по темам</small></button>
     </div>
     <p class="ftop">${ICO.turtleBog(30)} Интенсивы</p>
@@ -6131,7 +6425,7 @@ function home() {
     <p class="ftop">${ICO.pad(24)} Дифференциальные уравнения — прыгай по кувшинкам</p>
     <div class="path">${LEVELS.map((l) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
-        ${next === l ? `<span class="sitter">${[ICO.frog(34), ICO.dart(30), ICO.water(32), ICO.horn(36), ICO.dart(30, '#f2c230')][l.n % 5]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
+        ${next === l ? `<span class="sitter">${[ICO.frog(34), ICO.tree(36), ICO.water(38), ICO.horn(36), ICO.horn(36, 'albino')][l.n % 5]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
     <p class="foot">Раунд — 8–15 вопросов в разных форматах. Вопросы не повторяются, пока не пройдены остальные; задания с числами каждый раз новые. За достижения в террариуме появляются новые жители.</p>`;
@@ -6259,15 +6553,15 @@ function bolt() {
 
 // ---------- калькулятор во вкладке сбоку ----------
 const CALC = { t: [], last: null, hist: [] };
+const CK_TV = [['C(n;k)', 'C('], ['A(n;k)', 'A('], ['n!', '!'], ['Φ₀(x)', 'F('], ['AC', 'AC']], CK_DU = [['sin', 'sin('], ['cos', 'cos('], ['tg', 'tan('], ['arctg', 'atan('], ['AC', 'AC']];
 const CKEYS = [
-  ['C(n;k)', 'C('], ['A(n;k)', 'A('], ['n!', '!'], ['Φ₀(x)', 'F('], ['AC', 'AC'],
   ['√', 'sqrt('], ['xʸ', '^'], ['eˣ', 'exp('], ['ln', 'ln('], ['⌫', 'BS'],
   ['7', '7'], ['8', '8'], ['9', '9'], ['(', '('], [')', ')'],
   ['4', '4'], ['5', '5'], ['6', '6'], ['·', '*'], [':', '/'],
   ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+'], ['−', '-'],
   ['0', '0'], [',', '.'], ['π', 'pi'], [';', ';'], ['=', '=']
 ];
-const CSHOW = { '*': '·', '/': ':', '-': '−', '.': ',', 'sqrt(': '√(', 'F(': 'Φ₀(', 'exp(': 'e^(', 'ln(': 'ln(', 'pi': 'π', 'C(': 'C(', 'A(': 'A(', '^': '^', ';': '; ' };
+const CSHOW = { 'sin(': 'sin(', 'cos(': 'cos(', 'tan(': 'tg(', 'atan(': 'arctg(', '*': '·', '/': ':', '-': '−', '.': ',', 'sqrt(': '√(', 'F(': 'Φ₀(', 'exp(': 'e^(', 'ln(': 'ln(', 'pi': 'π', 'C(': 'C(', 'A(': 'A(', '^': '^', ';': '; ' };
 const calcShow = (t) => t.map((x) => CSHOW[x] || x).join('') || '0';
 const calcFmt = (v) => { if (!isFinite(v)) return 'ошибка'; const r = Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10)); return r.replace('.', ','); };
 function calcEval(tokens) {
@@ -6277,13 +6571,17 @@ function calcEval(tokens) {
   const comb = (n, k) => { if (k < 0 || k > n || n !== Math.floor(n) || k !== Math.floor(k)) throw 0; let r = 1; for (let j = 1; j <= k; j++) r = r * (n - k + j) / j; return Math.round(r); };
   const arr = (n, k) => { if (k < 0 || k > n || n !== Math.floor(n) || k !== Math.floor(k)) throw 0; let r = 1; for (let j = 0; j < k; j++) r *= n - j; return r; };
   function expr() { let v = term(); for (;;) { if (eat('+')) v += term(); else if (eat('-')) v -= term(); else return v; } }
-  function term() { let v = unary(); for (;;) { if (eat('*')) v *= unary(); else if (eat('/')) { const d = unary(); if (d === 0) throw 0; v /= d; } else if (/[\d(.πpsFCAel]/.test(peek() || '') && !/[;)]/.test(peek())) v *= unary(); else return v; } }
+  function term() { let v = unary(); for (;;) { if (eat('*')) v *= unary(); else if (eat('/')) { const d = unary(); if (d === 0) throw 0; v /= d; } else if (/[\d(.πpsFCAelcta]/.test(peek() || '') && !/[;)]/.test(peek())) v *= unary(); else return v; } }
   function unary() { if (eat('-')) return -unary(); if (eat('+')) return unary(); return power(); }
   function power() { const b = post(); if (eat('^')) return b ** unary(); return b; }
   function post() { let v = prim(); while (eat('!')) v = fact(v); return v; }
   function args(n) { const a = [expr()]; while (a.length < n) { if (!eat(';')) throw 0; a.push(expr()); } if (!eat(')')) throw 0; return a; }
   function prim() {
     if (eat('pi')) return Math.PI;
+    if (eat('sin(')) return Math.sin(args(1)[0]);
+    if (eat('cos(')) return Math.cos(args(1)[0]);
+    if (eat('tan(')) return Math.tan(args(1)[0]);
+    if (eat('atan(')) return Math.atan(args(1)[0]);
     if (eat('sqrt(')) { const [x] = args(1); if (x < 0) throw 0; return Math.sqrt(x); }
     if (eat('exp(')) return Math.exp(args(1)[0]);
     if (eat('ln(')) { const [x] = args(1); if (x <= 0) throw 0; return Math.log(x); }
@@ -6295,24 +6593,96 @@ function calcEval(tokens) {
   }
   const v = expr(); if (i !== s.length) throw 0; return v;
 }
+// ---------- калькулятор для ДУ: корни характеристического уравнения и задача Коши ----------
+const KCH = { a: '1', b: '', c: '', x0: '0', y0: '', y1: '', open: true };
+const kNum = (v) => { const t = String(v == null ? '' : v).trim().replace(/,/g, '.').replace(/[−–]/g, '-'); if (t === '') return NaN; const m = /^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/.exec(t); if (m) return +m[1] / +m[2]; return /^-?\d*\.?\d+$/.test(t) ? +t : NaN; };
+const kF = (v) => { if (Math.abs(v) < 1e-10) v = 0; const r = Math.round(v * 1e4) / 1e4; return (r < 0 ? '-' : '') + String(Math.abs(r)).replace('.', '{,}'); };
+const kCo = (v) => { const f = kF(v); return f === '1' ? '' : f === '-1' ? '-' : f; };
+const kExp = (k) => Math.abs(k) < 1e-10 ? '' : `e^{${kCo(k)}x}`;
+const kTrig = (fn, b) => `\\${fn} ${kCo(b)}x`;
+const kPoly = (a, b, c) => { const t = []; const add = (v, s) => { if (Math.abs(v) < 1e-12) return; const f = kF(Math.abs(v)), cf = s && f === '1' ? '' : f; t.push((v < 0 ? (t.length ? ' - ' : '-') : (t.length ? ' + ' : '')) + cf + s); }; add(a, 'k^2'); add(b, 'k'); add(c, ''); return (t.join('') || '0') + ' = 0'; };
+function kRoots() {
+  const a = kNum(KCH.a), b = kNum(KCH.b), c = kNum(KCH.c);
+  if ([a, b, c].some(isNaN)) return { err: 'Впиши три числа: a, b и c. Если какого-то слагаемого нет, пиши 0.' };
+  if (a === 0) { if (b === 0) return { err: 'При a = 0 и b = 0 уравнения нет: проверь числа.' }; const k = -c / b; return { one: true, k, a, b, c }; }
+  const D = b * b - 4 * a * c, e = 1e-10;
+  if (D > e) { const r = Math.sqrt(D); return { t: 'two', a, b, c, D, k1: (-b - r) / (2 * a), k2: (-b + r) / (2 * a) }; }
+  if (Math.abs(D) <= e) return { t: 'dbl', a, b, c, D: 0, k: -b / (2 * a) };
+  return { t: 'cx', a, b, c, D, al: -b / (2 * a), be: Math.abs(Math.sqrt(-D) / (2 * a)) };
+}
+const kGen = (Q) => Q.one ? `y = C\\,${kExp(Q.k) || '1'}` : Q.t === 'two' ? `y = C_1${kExp(Q.k1) ? ' ' + kExp(Q.k1) : ''} + C_2${kExp(Q.k2) ? ' ' + kExp(Q.k2) : ''}` : Q.t === 'dbl' ? `y = (C_1 + C_2 x)${kExp(Q.k) ? '\\,' + kExp(Q.k) : ''}` : `y = ${kExp(Q.al) ? kExp(Q.al) : ''}\\left(C_1 ${kTrig('cos', Q.be)} + C_2 ${kTrig('sin', Q.be)}\\right)`;
+function kHtml() {
+  const Q = kRoots(); if (Q.err) return `<p>${Q.err}</p>`;
+  const L = [];
+  if (Q.one) {
+    L.push(R`Это уравнение первой степени $${kPoly(0, Q.b, Q.c)}$, корень $k = ${kF(Q.k)}$.`);
+  } else {
+    L.push(R`Уравнение: $${kPoly(Q.a, Q.b, Q.c)}$.`);
+    L.push(R`Дискриминант: $D = b^2 - 4ac = ${Q.b < 0 ? '(' + kF(Q.b) + ')' : kF(Q.b)}^2 - 4 \cdot ${kF(Q.a)} \cdot ${Q.c < 0 ? '(' + kF(Q.c) + ')' : kF(Q.c)} = ${kF(Q.D)}$.`);
+    if (Q.t === 'two') {
+      const sq = Math.sqrt(Q.D), nice = Math.abs(sq - Math.round(sq)) < 1e-9;
+      L.push(R`$D > 0$ — два разных действительных корня: $k_{1,2} = \frac{-b \pm \sqrt D}{2a} = \frac{${kF(-Q.b)} \pm ${nice ? kF(sq) : '\\sqrt{' + kF(Q.D) + '}'}}{${kF(2 * Q.a)}}$, то есть $k_1 = ${kF(Q.k1)}$, $k_2 = ${kF(Q.k2)}$${nice ? '' : ' (приближённо)'}.`);
+    } else if (Q.t === 'dbl') {
+      L.push(R`$D = 0$ — один корень, он повторяется (кратность 2): $k = -\frac{b}{2a} = ${kF(Q.k)}$.`);
+    } else {
+      L.push(R`$D < 0$ — корни комплексные: $k_{1,2} = \alpha \pm \beta i$, где $\alpha = -\frac{b}{2a} = ${kF(Q.al)}$, $\beta = \frac{\sqrt{-D}}{2|a|} = ${kF(Q.be)}$.`);
+    }
+  }
+  L.push(R`**Общее решение однородного уравнения:** $${kGen(Q)}$.`);
+  return L.map((x) => `<p>${M(md(x))}</p>`).join('');
+}
+function kCauchy() {
+  const Q = kRoots(); if (Q.err) return '';
+  const x0 = kNum(KCH.x0), y0 = kNum(KCH.y0), y1 = kNum(KCH.y1);
+  if (Q.one) {
+    if (isNaN(x0) || isNaN(y0)) return `<p>${M(R`Впиши $x_0$ и $y(x_0)$.`)}</p>`;
+    const C = y0 / Math.exp(Q.k * x0);
+    return `<p>${M(R`$C = ${kF(C)}$, частное решение: $y = ${kF(C)}${kExp(Q.k) ? '\\,' + kExp(Q.k) : ''}$.`)}</p>`;
+  }
+  if ([x0, y0, y1].some(isNaN)) return `<p>${M(R`Впиши $x_0$, $y(x_0)$ и $y'(x_0)$ — посчитаю $C_1$ и $C_2$.`)}</p>`;
+  let f1, d1, f2, d2; const x = x0;
+  if (Q.t === 'two') { f1 = Math.exp(Q.k1 * x); d1 = Q.k1 * f1; f2 = Math.exp(Q.k2 * x); d2 = Q.k2 * f2; }
+  else if (Q.t === 'dbl') { const E = Math.exp(Q.k * x); f1 = E; d1 = Q.k * E; f2 = x * E; d2 = (1 + Q.k * x) * E; }
+  else { const E = Math.exp(Q.al * x), co = Math.cos(Q.be * x), si = Math.sin(Q.be * x); f1 = E * co; d1 = E * (Q.al * co - Q.be * si); f2 = E * si; d2 = E * (Q.al * si + Q.be * co); }
+  const det = f1 * d2 - f2 * d1; if (Math.abs(det) < 1e-12) return '<p>Не получается найти постоянные — проверь числа.</p>';
+  const C1 = (y0 * d2 - f2 * y1) / det, C2 = (f1 * y1 - d1 * y0) / det;
+  const kSum = (T) => T.filter(([c]) => Math.abs(c) > 1e-10).map(([c, b], i) => { const f = kF(Math.abs(c)), cf = b && f === '1' ? '' : f; return (c < 0 ? (i ? ' - ' : '-') : (i ? ' + ' : '')) + cf + (b ? (cf ? '\\,' : '') + b : ''); }).join('') || '0';
+  const gen = 'y = ' + (Q.t === 'two' ? kSum([[C1, kExp(Q.k1)], [C2, kExp(Q.k2)]]) : Q.t === 'dbl' ? `\\left(${kSum([[C1, ''], [C2, 'x']])}\\right)${kExp(Q.k) ? '\\,' + kExp(Q.k) : ''}` : `${kExp(Q.al)}\\left(${kSum([[C1, kTrig('cos', Q.be)], [C2, kTrig('sin', Q.be)]])}\\right)`);
+  return `<p>${M(R`Подставили $x_0$ в $y$ и в $y'$ и решили систему из двух уравнений: $C_1 = ${kF(C1)}$, $C_2 = ${kF(C2)}$.`)}</p><p>${M(R`Частное решение: $${gen}$.`)}</p><p class="foot" style="text-align:left">Если у уравнения есть правая часть f(x), так считать нельзя: сначала найди частное решение и сложи с общим, а постоянные ищи для полной суммы.</p>`;
+}
+function kRender() { const a = document.getElementById('kout'), b = document.getElementById('kcau'); if (a) a.innerHTML = kHtml(); if (b) b.innerHTML = kCauchy(); }
+const kchHtml = () => `<details class="alg kch" ${KCH.open ? 'open' : ''}><summary>Корни характеристического уравнения</summary>
+  <p class="kh">${M(R`Для $y'' + p\,y' + q\,y = 0$ пиши $a k^2 + b k + c = 0$ с $a = 1$, $b = p$, $c = q$. Можно дробью: 1/2, минус — обычный «-».`)}</p>
+  <div class="kin"><label>a<input data-kk="a" value="${KCH.a}" autocomplete="off"></label><label>b<input data-kk="b" value="${KCH.b}" autocomplete="off"></label><label>c<input data-kk="c" value="${KCH.c}" autocomplete="off"></label></div>
+  <div class="kres" id="kout"></div>
+  <p class="kh"><b>Задача Коши</b> — если в условии даны ${M(R`$y(x_0)$ и $y'(x_0)$`)}:</p>
+  <div class="kin"><label>${M(R`$x_0$`)}<input data-kk="x0" value="${KCH.x0}" autocomplete="off"></label><label>${M(R`$y(x_0)$`)}<input data-kk="y0" value="${KCH.y0}" autocomplete="off"></label><label>${M(R`$y'(x_0)$`)}<input data-kk="y1" value="${KCH.y1}" autocomplete="off"></label></div>
+  <div class="kres" id="kcau"></div></details>`;
+
 function calcHtml() {
   const t = CALC.t;
   return `<div class="shh"><b>Калькулятор</b><button class="back" id="shx">Закрыть ✕</button></div>
     <div class="cdisp"><div class="cexp">${calcShow(t)}</div><div class="cres" id="cres">${CALC.last == null ? '&nbsp;' : '= ' + calcFmt(CALC.last)}</div></div>
-    <div class="ckeys">${CKEYS.map(([l, v]) => `<button class="ck ${/^[\d.]$|^pi$/.test(v) ? 'num' : v === '=' ? 'eq' : /^(AC|BS)$/.test(v) ? 'del' : ''}" data-k="${v}">${l}</button>`).join('')}</div>
+    <div class="ckeys">${(P.sub === 'tv' ? CK_TV : CK_DU).concat(CKEYS).map(([l, v]) => `<button class="ck ${/^[\d.]$|^pi$/.test(v) ? 'num' : v === '=' ? 'eq' : /^(AC|BS)$/.test(v) ? 'del' : ''}" data-k="${v}">${l}</button>`).join('')}</div>
     ${CALC.last != null && document.getElementById('numin') ? `<button class="go" id="cput">Вставить ${calcFmt(+CALC.last.toFixed(4))} в ответ</button>` : ''}
-    <details class="alg"><summary>Как пользоваться</summary><ul class="plain">
+    ${P.sub === 'tv' ? '' : kchHtml()}
+    ${P.sub === 'tv' ? `<details class="alg"><summary>Как пользоваться</summary><ul class="plain">
       <li>${M(R`$C(10; 3)$ — сочетания $C_{10}^3$, $A(10; 3)$ — размещения $A_{10}^3$. Между числами — точка с запятой.`)}</li>
       <li>${M(R`$5!$ — факториал: набери $5$, потом $n!$.`)}</li>
       <li>${M(R`$\Phi_0(1{,}5)$ — функция Лапласа без таблицы. Минус внутри работает: $\Phi_0(-1) = -0{,}3413$.`)}</li>
       <li>${M(R`$x^y$ — степень: $0{,}3$ $x^y$ $5$ даёт $0{,}3^5$. $e^x$ — экспонента, $\ln$ — натуральный логарифм.`)}</li>
-      <li>Ответ в задачах вводи до тысячных: после «=» есть кнопка «Вставить в ответ».</li></ul></details>
+      <li>Ответ в задачах вводи до тысячных: после «=» есть кнопка «Вставить в ответ».</li></ul></details>` : `<details class="alg"><summary>Как пользоваться</summary><ul class="plain">
+      <li>${M(R`sin, cos, tg, arctg — углы в радианах: $\sin(\pi : 2) = 1$.`)}</li>
+      <li>${M(R`$x^y$ — степень, $e^x$ — экспонента, $\ln$ — натуральный логарифм, √ — корень.`)}</li>
+      <li>Корни характеристического уравнения и постоянные для задачи Коши — в блоке выше: впиши числа, ответ появится сразу.</li></ul></details>`}
     ${CALC.hist.length ? `<details class="alg" open><summary>Последние вычисления</summary><ul class="plain">${CALC.hist.slice(-6).reverse().map((h) => `<li><button class="ghost chist" data-h="${h[0]}">${h[1]} = <b>${h[2]}</b></button></li>`).join('')}</ul></details>` : ''}`;
 }
 function calcOpen() {
   const sh = document.getElementById('sheet'); sh.innerHTML = calcHtml(); sh.classList.add('open', 'calc'); document.getElementById('shade').hidden = false;
   document.getElementById('shx').onclick = () => { sh.classList.remove('calc'); cheatClose(); };
   sh.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { calcKey(b.dataset.k); });
+  sh.querySelectorAll('[data-kk]').forEach((el) => el.oninput = () => { KCH[el.dataset.kk] = el.value; kRender(); });
+  const kd = sh.querySelector('.kch'); if (kd) kd.ontoggle = () => { KCH.open = kd.open; }; kRender();
   sh.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => { CALC.t = JSON.parse(b.dataset.h.replace(/'/g, '"')); CALC.last = null; calcOpen(); });
   const cp = document.getElementById('cput'); if (cp) cp.onclick = () => { const inp = document.getElementById('numin'); if (inp) { inp.value = calcFmt(+CALC.last.toFixed(4)); sh.classList.remove('calc'); cheatClose(); inp.focus(); } };
 }
@@ -6400,6 +6770,8 @@ function notesOpen() {
 document.getElementById('calcb').onclick = calcOpen;
 document.getElementById('noteb').onclick = notesOpen;
 document.getElementById('shade').onclick = cheatClose;
+let SCRK = '';
+new MutationObserver(() => { const h = app.querySelector('h1'), q = app.querySelector('.card .eq, .card .ask'); const k = (h ? h.textContent : '') + '|' + (q ? q.textContent.slice(0, 80) : ''); if (k !== SCRK) { SCRK = k; app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); } }).observe(app, { childList: true });
 subInit();
 start();
 </script>
