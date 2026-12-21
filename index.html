@@ -329,7 +329,7 @@ h1 { font-size: 1.5rem; }
 @keyframes gshake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .chain { display: flex; flex-direction: column; align-items: center; gap: 2px; } .ch { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; font-weight: 600; text-align: center; } .ch.ok { background: var(--good-bg); border-color: var(--good); } .ch.q { border-style: dashed; color: var(--muted); } .charr { color: var(--muted); font-weight: 700; }
 .cpool { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .cpool .gc { min-height: 44px; padding: 8px 12px; }
-.gmhead { padding-bottom: 12px; } .subj.fz { border-color: #f0b6c8; }
+.gmhead { padding-bottom: 12px; } .subj.fz { border-color: #f0b6c8; } .subj.mv { border-color: #c9b98a; }
 .fzbody p { margin: 8px 0; } .fzh { margin: 18px 0 6px; font-size: 1.05rem; color: var(--pen); } .fzl { margin: 6px 0; padding-left: 22px; } .fzl li { margin: 5px 0; } .fzcap { margin: 10px 0 4px; font-size: .85rem; color: var(--muted); } .fzbody .ztw { overflow-x: auto; margin: 8px 0; } .fzbody .zt { font-size: .8rem; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; } .fzbody .zt td, .fzbody .zt th { padding: 4px 5px; }
 .lvl.fzt { display: grid; grid-template-columns: 62px 1fr; column-gap: 8px; text-align: left; align-items: center; } .lvl.fzt .fzi { grid-row: 1 / span 2; grid-column: 1; display: flex; justify-content: center; } .lvl.fzt > b, .lvl.fzt > small { grid-column: 2; } .lvl.fzt .fzi .ico { max-width: 60px; height: auto; } .orb2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; } .subj:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--pad2); }
 .subj .sj { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .subj b { font-size: 1.05rem; line-height: 1.25; } .subj small { color: var(--muted); font-size: 0.82rem; }
@@ -358,7 +358,7 @@ h1 { font-size: 1.5rem; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-143849';
+const APP_VERSION = '2026-12-21-144333';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1073,7 +1073,7 @@ let CUR = null;
 function cheatOpen() {
   const sh = document.getElementById('sheet'); const cur = CUR ? (CUR.tvw ? 'tv_which' : CUR.ask === 'Какой это вид?' ? 'vid' : CUR.topic) : null;
   const famOf = (t) => isTv(t) ? TV_CHEAT : INT_ORDER.includes(t) ? INT_ORDER : DER_ORDER.includes(t) ? DER_ORDER : ALGO_ORDER;
-  const base = cur ? famOf(cur) : FAM === 'int' ? INT_ORDER : FAM === 'der' ? DER_ORDER : P.sub === 'tv' ? TV_CHEAT : P.sub === 'fz' ? FZ_CHEAT : ALGO_ORDER;
+  const base = cur ? famOf(cur) : FAM === 'int' ? INT_ORDER : FAM === 'der' ? DER_ORDER : P.sub === 'tv' ? TV_CHEAT : P.sub === 'fz' ? FZ_CHEAT : P.sub === 'mv' ? [] : ALGO_ORDER;
   let order = cur && ALGO[cur] ? [cur, ...base.filter((k) => k !== cur)] : base;
   if (cur === 'full') order = ['full', 'dd_x', ...order.filter((k) => k !== 'full' && k !== 'dd_x')];
   const pinned = '';
@@ -5097,10 +5097,10 @@ function subInit() {
   save();
 }
 function subSwitch(to) {
-  subInit(); const cur = P.sub === 'tv' || P.sub === 'fz' ? P.sub : 'du'; if (to === cur) return;
+  subInit(); const cur = ['tv', 'fz', 'mv'].includes(P.sub) ? P.sub : 'du'; if (to === cur) return;
   P.by[cur] = subPick(P); Object.assign(P, subPick(P.by[to] || {})); P.sub = to; save();
 }
-const subData = (sub) => sub === (P.sub === 'tv' || P.sub === 'fz' ? P.sub : 'du') ? P : (P.by && P.by[sub]) || subPick({});
+const subData = (sub) => sub === (['tv', 'fz', 'mv'].includes(P.sub) ? P.sub : 'du') ? P : (P.by && P.by[sub]) || subPick({});
 const streakOf = (days) => { const o = P.days; P.days = days || []; const r = streak(); P.days = o; return r; };
 
 // ---------- экспресс-подготовка к зачёту по ТВиМС: беседа + задачи ----------
@@ -5791,7 +5791,7 @@ function homeFz() {
   app.innerHTML = `
     ${subTabs()}
     <div class="hero">${ICO.axolotl(80)}<div class="bubble">${dn >= goal ? 'Цель дня выполнена — так держать!' : 'Привет! Читай тему, потом проверь себя: беседа как с преподавателем и короткий тест.'}</div></div>
-    <div><div class="hand">болото организма · зачёт</div><h1>Физиология</h1></div>
+    <div><div class="hand">болото организма · зачёт в пятницу 25.12 в 13:00</div><h1>Физиология</h1></div>
     <div class="stats">
       <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
       <div class="stat"><b>${ICO.lily(20)}${read}/${FZ.length}</b><span>темы прочитаны</span></div>
@@ -6004,6 +6004,22 @@ function fzGame(i, back) {
   pairRound();
 }
 
+// ---------- материаловедение: вкладка готова, материалы будут позже ----------
+function homeMv() {
+  app.innerHTML = `
+    ${subTabs()}
+    <div class="hero">${ICO.turtleSnap(84)}<div class="bubble">Скоро здесь будет подготовка к зачёту: теория, беседа с преподавателем, тест и игры — как в физиологии. Жду материалы.</div></div>
+    <div><div class="hand">болото материалов · зачёт в четверг 24.12 в 11:00</div><h1>Материаловедение</h1></div>
+    <div class="stats">
+      <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
+      <div class="stat"><b>${ICO.lily(20)}0</b><span>темы</span></div>
+      <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
+    </div>
+    <div class="rule"><p><b>Что будет здесь.</b> Теория по темам из твоих файлов, вопросы преподавателя с образцами ответов, тест с разбором ошибок, игры «Найди пару» и «Собери цепочку», шпаргалка сбоку.</p></div>
+    <p class="foot">Пришли файлы или фото лекций, вопросов к зачёту и заданий — по ним соберу тренажёр.</p>`;
+  window.scrollTo(0, 0); subBind();
+}
+
 function start() {
   CUR = null; FAM = null;
   const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length, er = (tv) => Object.values(P.err || {}).filter((e) => !e.fixed && isTv(e.t) === tv).length;
@@ -6015,7 +6031,8 @@ function start() {
     <div class="subjs">
       ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'защита курсовой перенесена — дату уточнить', LEVELS)}
       ${card('tv', ICO.frog(54, '#7d74e0', '#e3dfff'), 'Теория вероятностей и математическая статистика', 'зачёт · пн 21.12, 13:00', TV_LEVELS)}
-      <button class="subj fz" data-s="fz">${ICO.axolotl(60)}<span class="sj"><b>Физиология</b><small>зачёт · 10 тем: системы органов, кровь, гомеостаз</small><span class="sjbar"><i style="width:${FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100}%"></i></span><small>прочитано ${FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length} из ${FZ.length} · очки ${subData('fz').xp} · дней подряд ${streakOf(subData('fz').days)}</small></span><span class="sjgo">→</span></button>
+      <button class="subj mv" data-s="mv">${ICO.turtleSnap(62)}<span class="sj"><b>Материаловедение</b><small>зачёт · чт 24.12, 11:00</small><span class="sjbar"><i style="width:0%"></i></span><small>материалы скоро появятся · очки ${subData('mv').xp}</small></span><span class="sjgo">→</span></button>
+      <button class="subj fz" data-s="fz">${ICO.axolotl(60)}<span class="sj"><b>Физиология</b><small>зачёт · пт 25.12, 13:00 · 10 тем: системы органов, кровь, гомеостаз</small><span class="sjbar"><i style="width:${FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100}%"></i></span><small>прочитано ${FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length} из ${FZ.length} · очки ${subData('fz').xp} · дней подряд ${streakOf(subData('fz').days)}</small></span><span class="sjgo">→</span></button>
     </div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
     <p class="foot">У каждого предмета свои очки, серия дней, цель дня, уровни и ошибки. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
@@ -6025,7 +6042,7 @@ function start() {
 }
 
 // ---------- главный экран теории вероятностей ----------
-const subTabs = () => `<div class="subtop"><button class="back" id="tosubj">← Предметы</button><span>${P.sub === 'tv' ? 'Теория вероятностей' : P.sub === 'fz' ? 'Физиология' : 'Диффуры'}</span></div><div class="subs" hidden><button class="${P.sub === 'tv' || P.sub === 'fz' ? '' : 'on'}" data-sub="du">Диффуры</button><button class="${P.sub === 'tv' ? 'on' : ''}" data-sub="tv">Теория вероятностей</button></div>`;
+const subTabs = () => `<div class="subtop"><button class="back" id="tosubj">← Предметы</button><span>${P.sub === 'tv' ? 'Теория вероятностей' : P.sub === 'fz' ? 'Физиология' : P.sub === 'mv' ? 'Материаловедение' : 'Диффуры'}</span></div><div class="subs" hidden><button class="${['tv', 'fz', 'mv'].includes(P.sub) ? '' : 'on'}" data-sub="du">Диффуры</button><button class="${P.sub === 'tv' ? 'on' : ''}" data-sub="tv">Теория вероятностей</button></div>`;
 const subBind = () => (document.getElementById('tosubj').onclick = start, app.querySelectorAll('[data-sub]')).forEach((b) => b.onclick = () => { subSwitch(b.dataset.sub); home(); window.scrollTo(0, 0); });
 const inSub = (t) => isTv(t) === (P.sub === 'tv');
 const blocksNow = () => P.sub === 'tv' ? TV_BLOCKS : BLOCKS.concat(IBLOCKS);
@@ -6081,6 +6098,7 @@ function home() {
   CUR = null; FAM = null;
   if (P.sub === 'tv') return homeTv();
   if (P.sub === 'fz') return homeFz();
+  if (P.sub === 'mv') return homeMv();
   const done = LEVELS.filter((l) => (P.stars[l.n] || 0) > 0).length;
   const next = LEVELS.find((l) => !(P.stars[l.n] > 0));
   const have = zooHave(), goal = 20, dn = P.daily && P.daily.d === today() ? P.daily.n : 0;
