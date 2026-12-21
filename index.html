@@ -417,6 +417,23 @@ body[data-sub="start"] { background-image: radial-gradient(ellipse 70% 40% at 15
 .sec p { margin: 0; } .sec.open { border-style: solid; border-color: var(--acc); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
 .sec .sn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--water); font: 700 1rem var(--f-display); color: var(--pen); }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal *, .sji.hid > .ico, .blink { animation: none !important; } }
+/* фон мира: живая картинка */
+#scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+#scene svg { position: absolute; left: 0; width: 100%; } #scene .sc-top { top: 0; height: 24vh; } #scene .sc-bot { bottom: 0; height: 42vh; }
+.wrap { position: relative; z-index: 1; }
+body[data-sub="du"], body[data-sub="tv"], body[data-sub="mv"], body[data-sub="fz"] { background-image: none; }
+#scene * { transform-box: view-box; }
+#scene .sway { animation: sway 5s ease-in-out infinite alternate; } #scene .sway2 { animation: sway 7s ease-in-out infinite alternate-reverse; } #scene .sway3 { animation: sway3 6s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } } @keyframes sway3 { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+#scene .bub { animation: bub 7s linear infinite; opacity: 0; } @keyframes bub { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(-120px); opacity: 0; } }
+#scene .ffly { animation: ffly 3s ease-in-out infinite alternate; } @keyframes ffly { from { opacity: .15; transform: translate(0, 0); } to { opacity: 1; transform: translate(6px, -8px); } }
+#scene .fog1 { animation: drift2 16s ease-in-out infinite alternate; } #scene .fog2 { animation: drift2 21s ease-in-out infinite alternate-reverse; } @keyframes drift2 { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+#scene .blink2 { animation: deep 11s ease-in-out infinite; } @keyframes deep { 0%, 20% { opacity: 0; } 32%, 58% { opacity: 1; } 60% { opacity: 0; } 62%, 72% { opacity: 1; } 84%, 100% { opacity: 0; } }
+#scene .spin { animation: spin 60s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+#scene .wave1 { animation: wave 6s linear infinite; } #scene .wave2 { animation: wave 9s linear infinite reverse; } @keyframes wave { to { transform: translateX(-40px); } }
+#scene .flow { animation: flow 3s linear infinite; } @keyframes flow { to { stroke-dashoffset: -44; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #scene { opacity: .45; } } :root[data-theme="dark"] #scene { opacity: .45; }
+@media (prefers-reduced-motion: reduce) { #scene * { animation: none !important; } #scene .bub { opacity: 0; } #scene .blink2 { opacity: .8; } }
 /* переходы: экран мягко появляется, кнопки нажимаются */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 #app.enter > * { animation: rise .32s cubic-bezier(.2, .7, .3, 1) both; }
@@ -447,7 +464,7 @@ body { transition: background-color .3s; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-193642';
+const APP_VERSION = '2026-12-21-194514';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -6960,10 +6977,91 @@ function notesOpen() {
 document.getElementById('calcb').onclick = calcOpen;
 document.getElementById('noteb').onclick = notesOpen;
 document.getElementById('shade').onclick = cheatClose;
+
+// ---------- фон мира: живая картинка позади экрана (болото, море, лес, река, туман) ----------
+const _cattail = (x, h, lean = 0) => `<g class="sway" style="transform-origin:${x}px 300px"><path d="M${x} 300 Q${x + lean * .5} ${300 - h * .6} ${x + lean} ${300 - h}" stroke="#5f7f3a" stroke-width="2.6" fill="none"/><rect x="${x + lean - 4}" y="${300 - h - 4}" width="8" height="34" rx="4" fill="#7a4f2a"/><path d="M${x + lean} ${300 - h - 4} v-10" stroke="#5f7f3a" stroke-width="1.6"/></g>`;
+const _blade = (x, h, b, c = '#6f9a4a') => `<path class="sway" style="transform-origin:${x}px 300px" d="M${x - 3} 300 Q${x + b * .4} ${300 - h * .6} ${x + b} ${300 - h} Q${x + b * .3} ${300 - h * .5} ${x + 3} 300 Z" fill="${c}"/>`;
+const _lily = (x, y, r, fl) => `<path d="M${x} ${y} L${x + r} ${y - r * .18} A${r} ${r * .3} 0 1 1 ${x + r * .9} ${y + r * .14} Z" fill="#4f9a5a"/><path d="M${x} ${y} L${x - r * .6} ${y - r * .05}" stroke="#3a7d48" stroke-width="1.2"/>` + (fl ? `<g transform="translate(${x - r * .2} ${y - r * .3})">${[-40, -15, 10, 35, -60, 60].map((a) => `<ellipse cx="0" cy="-7" rx="3.4" ry="8" fill="#f3a6c4" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#f6d34a"/></g>` : '');
+const _bub = (x, d, r = 3) => `<circle class="bub" style="animation-delay:${d}s" cx="${x}" cy="296" r="${r}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>`;
+const SCENES = {
+  start: {
+    top: '<g class="fog1" fill="#fff" opacity=".55"><ellipse cx="80" cy="40" rx="120" ry="30"/><ellipse cx="320" cy="70" rx="110" ry="26"/></g><g class="fog2" fill="#fff" opacity=".4"><ellipse cx="220" cy="20" rx="140" ry="24"/></g>',
+    bot: '<g fill="#2c3d33" opacity=".22"><path d="M0 300 L0 120 Q14 100 22 130 Q30 80 44 120 Q52 150 60 300 Z"/><path d="M400 300 L400 110 Q384 90 376 125 Q366 70 352 118 Q342 150 336 300 Z"/></g>' +
+      '<g class="fog2" fill="#fff" opacity=".6"><ellipse cx="200" cy="280" rx="230" ry="40"/></g><g class="fog1" fill="#fff" opacity=".5"><ellipse cx="90" cy="240" rx="120" ry="26"/><ellipse cx="320" cy="250" rx="120" ry="24"/></g>' +
+      [[60, 180, 0], [340, 160, 1.4], [120, 120, 2.2], [280, 200, .7], [200, 150, 3]].map(([x, y, d]) => `<circle class="ffly" style="animation-delay:${d}s" cx="${x}" cy="${y}" r="3" fill="#f6e27a"/>`).join('')
+  },
+  du: {
+    top: '<g class="fog1" fill="#fff" opacity=".5"><ellipse cx="70" cy="30" rx="130" ry="26"/><ellipse cx="340" cy="56" rx="110" ry="22"/></g>',
+    bot: '<defs><linearGradient id="bgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3a2c" stop-opacity="0"/><stop offset=".35" stop-color="#1f3a2c" stop-opacity=".35"/><stop offset="1" stop-color="#0f2219" stop-opacity=".7"/></linearGradient></defs>' +
+      '<rect x="0" y="175" width="400" height="125" fill="url(#bgw)"/>' +
+      '<path d="M0 186 q20 -5 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#7aa04f" stroke-width="3" fill="none" opacity=".55"/><g fill="#8fbf5a" opacity=".7"><circle cx="150" cy="190" r="2"/><circle cx="160" cy="193" r="1.6"/><circle cx="230" cy="189" r="2"/><circle cx="245" cy="192" r="1.4"/><circle cx="300" cy="190" r="1.8"/></g>' +
+      '<g stroke="rgba(255,255,255,.22)" fill="none"><ellipse cx="200" cy="236" rx="40" ry="6"/><ellipse cx="200" cy="236" rx="22" ry="3"/><ellipse cx="120" cy="270" rx="30" ry="4"/></g>' +
+      _lily(80, 222, 34, true) + _lily(300, 260, 38, false) + _lily(250, 214, 20, false) + _lily(150, 286, 26, true) +
+      '<g class="blink2"><ellipse cx="206" cy="272" rx="4.4" ry="3" fill="#f6e27a" opacity=".85"/><ellipse cx="222" cy="272" rx="4.4" ry="3" fill="#f6e27a" opacity=".85"/><ellipse cx="206.6" cy="272" rx="1.2" ry="2.6" fill="#0f2219"/><ellipse cx="222.6" cy="272" rx="1.2" ry="2.6" fill="#0f2219"/></g>' +
+      _bub(214, 0) + _bub(226, 2.2, 2) + _bub(190, 4, 2.4) +
+      _cattail(14, 170, 4) + _cattail(30, 200, -3) + _cattail(46, 150, 6) + _blade(8, 120, 10) + _blade(24, 150, -12) + _blade(40, 110, 14, '#5f8a3e') + _blade(58, 90, 10) +
+      _cattail(372, 190, -4) + _cattail(388, 150, 3) + _cattail(356, 140, -8) + _blade(366, 130, -12) + _blade(380, 160, 8, '#5f8a3e') + _blade(394, 110, -6) + _blade(346, 90, -10)
+  },
+  tv: {
+    top: '<g class="spin" style="transform-origin:340px 46px">' + Array.from({ length: 12 }, (_, i) => `<path d="M340 46 L${340 + 56 * Math.cos(i * Math.PI / 6)} ${46 + 56 * Math.sin(i * Math.PI / 6)}" stroke="#ffd65a" stroke-width="3" stroke-linecap="round" opacity=".55"/>`).join('') + '</g><circle cx="340" cy="46" r="26" fill="#ffd65a"/><circle cx="340" cy="46" r="34" fill="#ffd65a" opacity=".25"/>' +
+      '<g class="wave1" fill="none" stroke="#5aa9d6" stroke-width="3" opacity=".5"><path d="M-40 120 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/></g><g class="wave2" fill="none" stroke="#8cc8ea" stroke-width="3" opacity=".45"><path d="M-40 140 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/></g>',
+    bot: '<defs><linearGradient id="bgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7fc0" stop-opacity="0"/><stop offset="1" stop-color="#1d5f94" stop-opacity=".35"/></linearGradient></defs><rect x="0" y="120" width="400" height="180" fill="url(#bgs)"/>' +
+      '<path d="M0 300 L0 272 Q60 258 120 270 Q200 284 280 266 Q340 256 400 268 L400 300 Z" fill="#f1dca6"/><g fill="#e2c88a"><circle cx="90" cy="284" r="2"/><circle cx="240" cy="288" r="2"/><circle cx="330" cy="282" r="1.6"/></g>' +
+      '<g class="sway" style="transform-origin:40px 280px"><path d="M40 280 V200 M40 240 Q20 230 18 206 M40 226 Q62 214 60 190 M40 258 Q60 250 66 232" stroke="#f08a6a" stroke-width="7" stroke-linecap="round" fill="none"/></g>' +
+      '<g class="sway2" style="transform-origin:90px 282px"><path d="M90 282 Q86 240 96 210" stroke="#5fae6a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M98 282 Q106 246 96 222" stroke="#4f9a5a" stroke-width="4" fill="none" stroke-linecap="round"/></g>' +
+      '<g fill="#c98ad8" opacity=".85"><path d="M350 276 Q330 230 352 196 Q378 222 372 276 Z"/></g><g stroke="#a764ba" stroke-width="1.4" fill="none" opacity=".7"><path d="M360 272 L356 208 M360 250 L346 226 M360 240 L370 214"/></g>' +
+      '<ellipse cx="300" cy="272" rx="22" ry="14" fill="#f2b55a"/><path d="M284 268 q6 -6 12 0 t12 0 M286 276 q6 -5 12 0 t12 0" stroke="#d99436" stroke-width="2" fill="none"/>' +
+      '<g class="sway2" style="transform-origin:392px 284px"><path d="M392 284 Q384 246 394 214" stroke="#5fae6a" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      _bub(60, 0) + _bub(200, 1.6, 2.4) + _bub(320, 3, 2) + _bub(150, 4.2, 1.8)
+  },
+  mv: {
+    top: '<g class="sway3" style="transform-origin:40px 0px"><path d="M40 0 Q30 60 48 120 Q56 150 44 180" stroke="#5a7d2a" stroke-width="3" fill="none"/>' + [30, 70, 110, 150].map((y, i) => `<ellipse cx="${i % 2 ? 54 : 34}" cy="${y}" rx="10" ry="5" fill="#6fb04a" transform="rotate(${i % 2 ? 30 : -30} ${i % 2 ? 54 : 34} ${y})"/>`).join('') + '</g>' +
+      '<g class="sway3" style="transform-origin:350px 0px;animation-delay:-2s"><path d="M350 0 Q362 50 346 100 Q338 130 352 150" stroke="#5a7d2a" stroke-width="3" fill="none"/>' + [26, 62, 98, 130].map((y, i) => `<ellipse cx="${i % 2 ? 334 : 362}" cy="${y}" rx="10" ry="5" fill="#6fb04a" transform="rotate(${i % 2 ? -30 : 30} ${i % 2 ? 334 : 362} ${y})"/>`).join('') + '<g transform="translate(352 150)">' + [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-7" rx="4" ry="7" fill="#ef5a6f" transform="rotate(${a})"/>`).join('') + '<circle r="2.6" fill="#f6c84a"/></g></g>' +
+      '<path d="M400 0 Q330 10 300 60 Q340 70 400 40 Z" fill="#3f9e5a" opacity=".8"/><path d="M0 0 Q60 4 90 40 Q40 52 0 30 Z" fill="#2c7a43" opacity=".8"/>',
+    bot: '<path d="M0 300 L0 250 Q100 236 200 248 Q300 260 400 244 L400 300 Z" fill="#6b4a2a" opacity=".35"/>' +
+      '<g class="sway" style="transform-origin:30px 300px"><path d="M30 300 C10 240 -10 200 -20 170 C10 190 40 230 46 300 Z" fill="#3f9e5a"/><path d="M30 300 C40 230 70 190 100 170 C90 210 70 250 52 300 Z" fill="#2c7a43"/><path d="M14 260 l-14 -6 M8 236 l-14 -4 M60 250 l14 -10 M74 226 l14 -8" stroke="#1f5c33" stroke-width="2"/></g>' +
+      '<g transform="translate(120 286)"><path d="M0 0 Q-20 -30 -14 -50 Q-4 -26 0 -4 Q4 -30 14 -52 Q20 -30 0 0 Z" fill="#4fae5f"/><path d="M-2 -6 Q-30 -20 -36 -40 Q-14 -28 -2 -10 Z M2 -6 Q30 -20 36 -40 Q14 -28 2 -10 Z" fill="#3f9e5a"/><circle cy="-10" r="6" fill="#e0453a"/></g>' +
+      '<g class="sway2" style="transform-origin:370px 300px"><path d="M370 300 C380 240 400 210 420 190 C410 230 396 260 388 300 Z" fill="#3f9e5a"/><path d="M370 300 C350 240 320 210 300 196 C320 230 344 260 356 300 Z" fill="#2c7a43"/></g>' +
+      '<g transform="translate(300 262)">' + [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-9" rx="5.6" ry="9" fill="#ef5a6f" transform="rotate(${a})"/>`).join('') + '<circle r="3.4" fill="#f6c84a"/></g>' +
+      '<g transform="translate(220 280)">' + [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-7" rx="4.4" ry="7" fill="#f28a3a" transform="rotate(${a})"/>`).join('') + '<circle r="2.6" fill="#f6e27a"/></g>'
+  },
+  fz: {
+    top: '<path d="M400 0 Q340 30 330 90" stroke="#5a6b3a" stroke-width="4" fill="none" opacity=".6"/>' + [20, 40, 60, 80].map((y, i) => `<path class="sway3" style="transform-origin:${360 - i * 8}px ${y}px" d="M${360 - i * 8} ${y} q-6 30 -2 60" stroke="#8fbf5a" stroke-width="3" fill="none" opacity=".7"/>`).join('') +
+      '<g fill="#fff" opacity=".5"><circle cx="60" cy="40" r="2"/><circle cx="120" cy="20" r="1.6"/><circle cx="200" cy="50" r="2"/></g>',
+    bot: '<defs><linearGradient id="bgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9d6" stop-opacity="0"/><stop offset=".4" stop-color="#5aa9d6" stop-opacity=".25"/><stop offset="1" stop-color="#2f7fc0" stop-opacity=".4"/></linearGradient></defs><rect x="0" y="180" width="400" height="120" fill="url(#bgr)"/>' +
+      '<g class="flow" stroke="#fff" stroke-width="2" fill="none" opacity=".55" stroke-dasharray="26 18"><path d="M0 210 q100 -10 200 0 t200 0"/><path d="M0 240 q100 -8 200 0 t200 0"/><path d="M0 272 q100 -10 200 0 t200 0"/></g>' +
+      '<g fill="#9aa3a6"><ellipse cx="90" cy="290" rx="34" ry="12"/><ellipse cx="130" cy="294" rx="20" ry="8" fill="#b3bbbd"/><ellipse cx="290" cy="288" rx="28" ry="10"/><ellipse cx="320" cy="294" rx="16" ry="7" fill="#b3bbbd"/></g>' +
+      _blade(10, 130, 10, '#5e9e4a') + _blade(22, 160, -8, '#4f8f3e') + _blade(34, 110, 12, '#6fae5a') + _blade(376, 150, -10, '#5e9e4a') + _blade(390, 120, 6, '#4f8f3e') + _blade(362, 100, -12, '#6fae5a') +
+      '<g transform="translate(46 186)"><path d="M0 0 C4 -6 4 -12 0 -18 C-4 -12 -4 -6 0 0 Z" fill="#a99cf0"/><path d="M0 0 C-6 -2 -12 2 -12 6 C-6 7 -2 4 0 0 Z M0 0 C6 -2 12 2 12 6 C6 7 2 4 0 0 Z" fill="#7f6ee0"/><path d="M0 0 V114" stroke="#4f9a5a" stroke-width="2"/></g>' +
+      '<g transform="translate(350 200)"><path d="M0 0 C4 -6 4 -12 0 -18 C-4 -12 -4 -6 0 0 Z" fill="#a99cf0"/><path d="M0 0 C-6 -2 -12 2 -12 6 C-6 7 -2 4 0 0 Z M0 0 C6 -2 12 2 12 6 C6 7 2 4 0 0 Z" fill="#7f6ee0"/><path d="M0 0 V100" stroke="#4f9a5a" stroke-width="2"/></g>' +
+      _bub(200, 1, 2) + _bub(240, 3.4, 1.6)
+  }
+};
+function sceneSet() {
+  let el = document.getElementById('scene');
+  if (!el) { el = document.createElement('div'); el.id = 'scene'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
+  const w = document.body.dataset.sub || 'start', S = SCENES[w] || SCENES.start;
+  if (el.dataset.w === w) return; el.dataset.w = w;
+  el.innerHTML = `<svg class="sc-top" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice">${S.top}</svg><svg class="sc-bot" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">${S.bot}</svg>`;
+}
+new MutationObserver(sceneSet).observe(document.body, { attributes: true, attributeFilter: ['data-sub'] });
+// морская черепаха, перерисованная: высокий панцирь с яркими щитками, крупная голова, большие ласты
+ICO.seaTurtle = (w = 64) => svg(w, '0 0 96 64',
+  _dk('<path d="M58 30 C62 18 72 9 86 6 C80 16 72 26 64 34 Z" fill="#8fcaa0"/>') + _dk('<path d="M18 42 C10 44 4 50 2 56 C10 55 18 51 24 46 Z" fill="#8fcaa0"/>') +
+  '<path d="M66 36 C70 28 78 24 85 25 C93 26 96 33 93 38 C90 43 82 44 74 42 Z" fill="#9fd6ad"/><g fill="#7fbf92"><circle cx="80" cy="29.4" r="1.6"/><circle cx="85" cy="28" r="1.3"/><circle cx="76" cy="33" r="1.2"/></g>' +
+  '<path d="M10 42 C11 24 26 12 42 12 C58 12 72 23 73 41 Q42 49 10 42 Z" fill="#3f7a52"/>' +
+  '<g fill="#86c28a"><path d="M35 17 L49 17 L54 27 L47 36 L37 36 L30 27 Z"/><path d="M25 22 L31 28 L27 38 L15 38 C16 31 19 26 25 22 Z"/><path d="M59 22 C64 25 68 31 69 38 L57 38 L53 28 Z"/><path d="M38 38 L46 38 L49 42 Q42 43.4 35 42 Z" opacity=".9"/></g>' +
+  '<g fill="#a9d99e" opacity=".7"><path d="M38 20 L46 20 L49 25 L44 30 L40 30 L35 25 Z"/></g>' +
+  '<path d="M10 42 Q42 49 73 41 Q42 54 10 42 Z" fill="#efe2a8"/>' +
+  '<path d="M62 42 C58 52 46 59 30 60 C38 54 47 48 54 41 Z" fill="#9fd6ad"/><g fill="#7fbf92"><circle cx="48" cy="52" r="1.4"/><circle cx="40" cy="56" r="1.2"/></g>' +
+  '<path d="M20 45 C14 50 12 55 14 58 C18 55 22 51 26 46 Z" fill="#9fd6ad"/>' +
+  _eye(84, 31, 3.6) + '<path d="M84.6 38 q3.6 1.6 6.6 -.8" stroke="#14241a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' + _blush(79, 36.6, 2.2));
+
 let SCRK = '';
 new MutationObserver(() => { const h = app.querySelector('h1'), q = app.querySelector('.card .eq, .card .ask'); const k = (h ? h.textContent : '') + '|' + (q ? q.textContent.slice(0, 80) : ''); if (k !== SCRK) { SCRK = k; app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); } }).observe(app, { childList: true });
 subInit();
 start();
+sceneSet();
 </script>
 </body>
 </html>
