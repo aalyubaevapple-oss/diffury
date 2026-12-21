@@ -376,7 +376,7 @@ body[data-sub="fz"] .note-tab, body[data-sub="mv"] .note-tab { top: calc(42% + 1
 .subj .wt.k { background: rgba(224, 138, 60, .18); color: #c86f22; } .subj .wt.z { background: rgba(63, 127, 208, .16); color: #2f6fc0; } .subj .wt.e { background: rgba(208, 80, 60, .16); color: #c4553a; }
 .subj.du .sjbar i { background: #4fae5f; } .subj.tv .sjbar i { background: #3f8fd0; } .subj.fz .sjbar i { background: #d96a93; } .subj.mv .sjbar i { background: #e0952e; }
 .subj.du .sjgo { color: #3a8b4a; } .subj.tv .sjgo { color: #1f6fae; } .subj.fz .sjgo { color: #bf4573; } .subj.mv .sjgo { color: #a8570f; }
-.subjs { grid-auto-rows: 1fr; } .subj { height: 100%; }
+.subjs { grid-auto-rows: 1fr; } .subj.past { opacity: .62; } .subj.past .wt { filter: grayscale(1); } .subj { height: 100%; }
 body[data-sub="tv"] .lvl::before { background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .9) 0 13%, transparent 15%), var(--acc); border-radius: 50%; }
 body[data-sub="tv"] .lvl.done::before { background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .9) 0 13%, transparent 15%), var(--acc2); }
 body[data-sub="mv"] .lvl::before { background: var(--acc); border-radius: 60% 0 60% 0; }
@@ -499,7 +499,7 @@ body { transition: background-color .3s; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-202414';
+const APP_VERSION = '2026-12-21-202820';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -6583,10 +6583,14 @@ function start() {
     <div><div class="hand">куда ведёт тропа?</div><h1>Подготовка к сессии</h1></div>
     ${resumeHtml()}
     <div class="subjs">
-      ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'курсовая', 'дату защиты уточним', 'болото')}
-      ${card('tv', ICO.octopus(56), 'Теория вероятностей и математическая статистика', 'зачёт', 'пн 21.12, 13:00', 'море')}
-      ${card('mv', ICO.dart(52, 'azureus'), 'Материаловедение', 'зачёт', 'чт 24.12, 11:00', 'тропический лес')}
-      ${card('fz', ICO.axolotl(60), 'Физиология', 'зачёт', 'пт 25.12, 13:00', 'река')}
+      ${[['du', ICO.frog(54), 'Дифференциальные уравнения', 'курсовая', 'дату защиты уточним', 'болото'],
+        ['tv', ICO.octopus(56), 'Теория вероятностей и математическая статистика', 'зачёт', 'пн 21.12, 13:00', 'море'],
+        ['mv', ICO.dart(52, 'azureus'), 'Материаловедение', 'зачёт', 'чт 24.12, 11:00', 'тропический лес'],
+        ['fz', ICO.axolotl(60), 'Физиология', 'зачёт', 'пт 25.12, 13:00', 'река']]
+        // порядок: сначала без даты (идёт работа), потом ближайшие, прошедшие — вниз
+        .map((c) => { const t = EXAMS[c[0]] ? new Date(EXAMS[c[0]]).getTime() : null, past = t != null && t + 3 * 36e5 < Date.now(); return { c, t, past }; })
+        .sort((a, b) => (a.past - b.past) || (a.past ? b.t - a.t : (a.t == null ? -1 : b.t == null ? 1 : a.t - b.t)))
+        .map(({ c, past }) => card(c[0], c[1], c[2], c[3], past ? c[4] + ' · прошёл' : c[4], c[5]).replace('class="subj ', past ? 'class="subj past ' : 'class="subj ')).join('')}
     </div>
     <button class="ghost" id="setb">⚙ Настройки: тема, звук, статистика${(!P.lastBak || (new Date() - new Date(P.lastBak)) / 864e5 > 7) ? ' <span class="dot" title="давно не было резервной копии"></span>' : ''}</button>
     <p class="foot">${['du', 'tv', 'mv', 'fz'].every(seen) ? 'Все миры открыты — но тайны в них ещё ждут. ' : 'Миры в тумане ещё не открыты. '}Полоса на карточке — сколько пройдено. Вернуться сюда — кнопка «← Предметы» вверху.</p>`;
