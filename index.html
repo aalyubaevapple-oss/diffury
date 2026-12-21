@@ -499,7 +499,7 @@ body { transition: background-color .3s; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-201700';
+const APP_VERSION = '2026-12-21-201805';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -6573,7 +6573,7 @@ function start() {
   const RIDDLE = { du: '«Там, где в тумане кто-то квакает, а тёмная вода хранит секреты»', tv: '«Там, где солёный ветер, а волны шепчут о глубине»', mv: '«Там, где жарко и влажно, а с лиан свисают цветы»', fz: '«Там, где вода всегда бежит и никогда не возвращается»' };
   const card = (sub, ico, name, type, when, world) => `<button class="subj ${sub} ${seen(sub) ? '' : 'hid'}" data-s="${sub}">${seen(sub) ? `<span class="sji">${ico}</span>` : `<span class="sji hid">${ICO.fog(58)}</span>`}<span class="sj"><span class="sjw">${seen(sub) ? world : 'неизведанный мир'}</span><b>${name}</b>${seen(sub) ? '' : `<span class="rid">${RIDDLE[sub]}</span>`}<span class="when"><span class="wt ${type === 'курсовая' ? 'k' : type === 'экзамен' ? 'e' : 'z'}">${type}</span>${when}</span><span class="sjbar"><i style="width:${pct(sub)}%"></i></span></span><span class="sjgo">→</span></button>`;
   app.innerHTML = `
-    <div class="hero">${ICO.eyesDark(78)}<div class="bubble">Тсс… Здесь начинаются тропы. Каждая ведёт в свой мир, но куда — я не скажу. Слушай загадки, выбирай предмет и шагай в туман.</div></div>
+    <div class="hero">${ICO.eyesDark(104)}<div class="bubble">Тсс… Здесь начинаются тропы. Каждая ведёт в свой мир, но куда — я не скажу. Слушай загадки, выбирай предмет и шагай в туман.</div></div>
     <div><div class="hand">куда ведёт тропа?</div><h1>Подготовка к сессии</h1></div>
     ${resumeHtml()}
     <div class="subjs">
