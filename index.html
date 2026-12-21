@@ -280,7 +280,7 @@ h1 { font-size: 1.5rem; }
 /* террариум */
 .zoo { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .zc { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-height: 140px; justify-content: center; }
-.zc b { font-size: 0.9rem; } .zc small { color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
+.zc b { font-size: 0.9rem; } .zh { margin-top: 8px; } .zh small { display: block; font: 500 0.8rem var(--f-body); color: var(--muted); margin-top: 2px; } .zc small { color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
 .zc.lock .ico { filter: grayscale(1) brightness(.6); opacity: .35; }
 .zc.new { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; }
 .newzoo { display: flex; flex-direction: column; gap: 6px; align-items: center; background: var(--card); border: 2px solid var(--gold); border-radius: 20px; padding: 12px; width: 100%; }
@@ -308,14 +308,14 @@ h1 { font-size: 1.5rem; }
 .zz, .warn2 { margin: 0; background: var(--card); border: 1.5px solid var(--margin); border-radius: 14px; padding: 10px 12px; }
 .fb.sol { margin-top: 12px; }
 .th .zero { margin-top: 10px; } .th .zst { margin-top: 10px; }
-.expgo { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: linear-gradient(135deg, #7d74e0, #5b52c4); color: #fff; border: 0; border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 #3f389a; font: inherit; cursor: pointer; }
-.expgo b { font-size: 1.15rem; } .expgo small { color: #e9e6ff; font-size: 0.84rem; } .expgo .sj { display: flex; flex-direction: column; gap: 3px; } .expgo .sjgo { color: #fff; font-size: 1.4rem; }
+.expgo { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: linear-gradient(135deg, var(--pen), var(--acc2)); color: #fff; border: 0; border-radius: 22px; padding: 14px; box-shadow: 0 4px 0 color-mix(in srgb, var(--acc2) 70%, #000); font: inherit; cursor: pointer; }
+.expgo b { font-size: 1.15rem; } .expgo small { color: rgba(255, 255, 255, .88); font-size: 0.84rem; } .expgo .sj { display: flex; flex-direction: column; gap: 3px; } .expgo .sjgo { color: #fff; font-size: 1.4rem; }
 .exps { display: grid; gap: 10px; }
 .exp { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--acc2); }
-.exp.next { border-color: #7d74e0; } .exp.done { opacity: .78; } .exp .xi { display: flex; justify-content: center; } .exp .xt { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .exp .xt small { color: var(--muted); font-size: 0.8rem; } .exp b { line-height: 1.25; }
+.exp.next { border-color: var(--pen); } .exp.done { opacity: .78; } .exp .xi { display: flex; justify-content: center; } .exp .xt { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .exp .xt small { color: var(--muted); font-size: 0.8rem; } .exp b { line-height: 1.25; }
 .lad { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; width: 100%; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; padding: 12px 14px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--acc2); }
 .lad b { font-size: 1.05rem; } .lad small { grid-column: 1; color: var(--muted); font-size: 0.82rem; } .lad span { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--pen); font-size: 1.3rem; font-weight: 700; }
-.lad.hard { border-color: #7d74e0; background: linear-gradient(135deg, var(--card), #efedff); }
+.lad.hard { border-color: var(--pen); background: linear-gradient(135deg, var(--card), var(--water)); }
 .orb { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; } .orb button { padding: 12px 4px; }
 .subtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .subtop span { font-weight: 700; color: var(--pen); font-size: 0.95rem; text-align: right; }
 .subjs { display: grid; gap: 12px; }
@@ -334,7 +334,7 @@ h1 { font-size: 1.5rem; }
 .lvl.fzt { display: grid; grid-template-columns: 62px 1fr; column-gap: 8px; text-align: left; align-items: center; } .lvl.fzt .fzi { grid-row: 1 / span 2; grid-column: 1; display: flex; justify-content: center; } .lvl.fzt > b, .lvl.fzt > small { grid-column: 2; } .lvl.fzt .fzi .ico { max-width: 60px; height: auto; } .orb2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; } .subj:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--acc2); }
 .subj .sj { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .subj b { font-size: 1.05rem; line-height: 1.25; } .subj small { color: var(--muted); font-size: 0.82rem; }
 .sjbar { display: block; height: 7px; border-radius: 9px; background: var(--water); overflow: hidden; margin: 4px 0 1px; } .sjbar i { display: block; height: 100%; background: var(--pen); border-radius: 9px; }
-.subj.tv .sjbar i { background: #7d74e0; } .sjgo { font-size: 1.4rem; color: var(--pen); }
+.sjgo { font-size: 1.4rem; color: var(--pen); }
 .subs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--water); border-radius: 999px; padding: 4px; }
 .subs button { border: 0; background: none; border-radius: 999px; padding: 10px 8px; font-weight: 600; font-size: 0.92rem; min-height: 44px; }
 .subs button.on { background: var(--pen); color: var(--pen-ink); }
@@ -345,17 +345,17 @@ h1 { font-size: 1.5rem; }
 .hint .ztw { margin-inline: -8px; } .hint .zt { font-size: 0.8rem; } .hint .zt td, .hint .zt th { padding: 4px; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .plain-eq { font-size: 1.05rem; }
 /* миры предметов: болото (ДУ), тропический лес (ТВиМС), река (физиология), море (матвед) */
-body[data-sub="tv"] { --pen: #5f55c9; --paper: #eceaf7; --water: #dcd8f4; --line: #cdc7ee; --grid: rgba(95, 85, 201, .09); --acc: #8a82e6; --acc2: #5148b8; }
+body[data-sub="tv"] { --pen: #1f6fae; --paper: #e6f0f8; --water: #cfe3f3; --line: #b9d4ea; --grid: rgba(31, 111, 174, .09); --acc: #4a9ad6; --acc2: #1d5f94; }
 body[data-sub="fz"] { --pen: #bf4573; --paper: #f8ecf0; --water: #f3d6e0; --line: #ecc6d4; --grid: rgba(191, 69, 115, .08); --acc: #e48aab; --acc2: #a8385f; }
-body[data-sub="mv"] { --pen: #1c7f8e; --paper: #e4f1f2; --water: #c6e6e9; --line: #b3d8dc; --grid: rgba(28, 127, 142, .09); --acc: #3fb0bf; --acc2: #176b77; }
+body[data-sub="mv"] { --pen: #a8570f; --paper: #f6efe3; --water: #f0dfc4; --line: #e6cfa8; --grid: rgba(178, 94, 18, .08); --acc: #e39a3c; --acc2: #9a5210; }
 @media (prefers-color-scheme: dark) {
-:root:not([data-theme="light"]) body[data-sub="tv"] { --pen: #a9a1f7; --pen-ink: #12112a; --paper: #12112a; --water: #221e48; --line: #34305e; --card: #1a1834; --grid: rgba(169, 161, 247, .07); --acc: #6f66d6; --acc2: #4a42a8; }
+:root:not([data-theme="light"]) body[data-sub="tv"] { --pen: #7fc0f0; --pen-ink: #08182a; --paper: #08182a; --water: #12304a; --line: #23405e; --card: #0e2236; --grid: rgba(127, 192, 240, .06); --acc: #3a86c4; --acc2: #22608f; }
 :root:not([data-theme="light"]) body[data-sub="fz"] { --pen: #f394b8; --pen-ink: #210e17; --paper: #210e17; --water: #3a1a28; --line: #4e2738; --card: #2a1420; --grid: rgba(243, 148, 184, .06); --acc: #c45c84; --acc2: #8e3557; }
-:root:not([data-theme="light"]) body[data-sub="mv"] { --pen: #6fd3dc; --pen-ink: #091c1f; --paper: #091c1f; --water: #12343a; --line: #23484d; --card: #0f282c; --grid: rgba(111, 211, 220, .06); --acc: #2f9aa8; --acc2: #1d6c76; }
+:root:not([data-theme="light"]) body[data-sub="mv"] { --pen: #f2b66a; --pen-ink: #1e1408; --paper: #1e1408; --water: #3a2a14; --line: #4e3a20; --card: #271b0d; --grid: rgba(242, 182, 106, .06); --acc: #c47e2a; --acc2: #8a5512; }
 }
-:root[data-theme="dark"] body[data-sub="tv"] { --pen: #a9a1f7; --pen-ink: #12112a; --paper: #12112a; --water: #221e48; --line: #34305e; --card: #1a1834; --grid: rgba(169, 161, 247, .07); --acc: #6f66d6; --acc2: #4a42a8; }
+:root[data-theme="dark"] body[data-sub="tv"] { --pen: #7fc0f0; --pen-ink: #08182a; --paper: #08182a; --water: #12304a; --line: #23405e; --card: #0e2236; --grid: rgba(127, 192, 240, .06); --acc: #3a86c4; --acc2: #22608f; }
 :root[data-theme="dark"] body[data-sub="fz"] { --pen: #f394b8; --pen-ink: #210e17; --paper: #210e17; --water: #3a1a28; --line: #4e2738; --card: #2a1420; --grid: rgba(243, 148, 184, .06); --acc: #c45c84; --acc2: #8e3557; }
-:root[data-theme="dark"] body[data-sub="mv"] { --pen: #6fd3dc; --pen-ink: #091c1f; --paper: #091c1f; --water: #12343a; --line: #23484d; --card: #0f282c; --grid: rgba(111, 211, 220, .06); --acc: #2f9aa8; --acc2: #1d6c76; }
+:root[data-theme="dark"] body[data-sub="mv"] { --pen: #f2b66a; --pen-ink: #1e1408; --paper: #1e1408; --water: #3a2a14; --line: #4e3a20; --card: #271b0d; --grid: rgba(242, 182, 106, .06); --acc: #c47e2a; --acc2: #8a5512; }
 /* боковые вкладки: на стартовой их нет, калькулятор — только в ДУ и ТВиМС */
 body[data-sub="start"] .cheat-tab { display: none; }
 body[data-sub="fz"] .calc-tab, body[data-sub="mv"] .calc-tab { display: none; }
@@ -365,17 +365,25 @@ body[data-sub="fz"] .note-tab, body[data-sub="mv"] .note-tab { top: calc(42% + 1
 .calc-tab { background: var(--acc2) !important; }
 /* карточки предметов */
 .subj { box-shadow: 0 4px 0 var(--line); }
-.subj.du { border-color: #a9d3a6; box-shadow: 0 4px 0 #a9d3a6; } .subj.tv { border-color: #b9b2f0; box-shadow: 0 4px 0 #b9b2f0; }
-.subj.fz { border-color: #f0b6c8; box-shadow: 0 4px 0 #f0b6c8; } .subj.mv { border-color: #9fd3d9; box-shadow: 0 4px 0 #9fd3d9; }
+.subj.du { border-color: #a9d3a6; box-shadow: 0 4px 0 #a9d3a6; } .subj.tv { border-color: #9fc6e8; box-shadow: 0 4px 0 #9fc6e8; }
+.subj.fz { border-color: #f0b6c8; box-shadow: 0 4px 0 #f0b6c8; } .subj.mv { border-color: #ecc58e; box-shadow: 0 4px 0 #ecc58e; }
 .subj .sji { width: 74px; height: 74px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: rgba(79, 174, 95, .15); }
-.subj.tv .sji { background: rgba(125, 116, 224, .16); } .subj.fz .sji { background: rgba(217, 106, 147, .16); } .subj.mv .sji { background: rgba(42, 154, 168, .16); }
+.subj.tv .sji { background: rgba(63, 143, 208, .16); } .subj.fz .sji { background: rgba(217, 106, 147, .16); } .subj.mv .sji { background: rgba(224, 149, 46, .16); }
 .subj .sji .ico { max-width: 64px; height: auto; }
 .subj .sjw { font: 600 0.7rem var(--f-body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .subj .when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.86rem; color: var(--muted); }
 .subj .wt { font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 9px; border-radius: 999px; }
 .subj .wt.k { background: rgba(224, 138, 60, .18); color: #c86f22; } .subj .wt.z { background: rgba(63, 127, 208, .16); color: #2f6fc0; } .subj .wt.e { background: rgba(208, 80, 60, .16); color: #c4553a; }
-.subj.du .sjbar i { background: #4fae5f; } .subj.tv .sjbar i { background: #7d74e0; } .subj.fz .sjbar i { background: #d96a93; } .subj.mv .sjbar i { background: #2a9aa8; }
-.subj.du .sjgo { color: #3a8b4a; } .subj.tv .sjgo { color: #6157cc; } .subj.fz .sjgo { color: #bf4573; } .subj.mv .sjgo { color: #1c7f8e; }
+.subj.du .sjbar i { background: #4fae5f; } .subj.tv .sjbar i { background: #3f8fd0; } .subj.fz .sjbar i { background: #d96a93; } .subj.mv .sjbar i { background: #e0952e; }
+.subj.du .sjgo { color: #3a8b4a; } .subj.tv .sjgo { color: #1f6fae; } .subj.fz .sjgo { color: #bf4573; } .subj.mv .sjgo { color: #a8570f; }
+.subjs { grid-auto-rows: 1fr; } .subj { height: 100%; }
+body[data-sub="tv"] .lvl::before { background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .9) 0 13%, transparent 15%), var(--acc); border-radius: 50%; }
+body[data-sub="tv"] .lvl.done::before { background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .9) 0 13%, transparent 15%), var(--acc2); }
+body[data-sub="mv"] .lvl::before { background: var(--acc); border-radius: 60% 0 60% 0; }
+body[data-sub="mv"] .lvl.done::before { background: var(--acc2); }
+body[data-sub="fz"] .lvl::before { background: var(--acc); border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%; }
+body[data-sub="fz"] .lvl.done::before { background: var(--acc2); }
+body[data-sub="tv"] .bar, body[data-sub="mv"] .bar, body[data-sub="fz"] .bar { background-image: none; }
 /* переходы: экран мягко появляется, кнопки нажимаются */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 #app.enter > * { animation: rise .32s cubic-bezier(.2, .7, .3, 1) both; }
@@ -406,7 +414,7 @@ body { transition: background-color .3s; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-192228';
+const APP_VERSION = '2026-12-21-193044';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -1907,7 +1915,7 @@ function play(L, st) {
     const k = zeroKey(q), Z = k === 'vid' ? 'Как узнать вид уравнения' : M((TOPICS[k] || { t: 'Как выбрать формулу' }).t);
     const tw = twinOf(q);
     app.innerHTML = `<div class="top"><button class="back" id="bk">← К заданию</button></div>
-      <div class="hero">${ICO.turtle(70)}<div class="bubble">${tw ? 'Ничего страшного! Сначала решу с тобой точно такую же задачу, только с другими числами.' : 'Ничего страшного! Объясню с самого начала, как будто темы ещё не было.'}</div></div>
+      <div class="hero">${TEACHER(70)}<div class="bubble">${tw ? 'Ничего страшного! Сначала решу с тобой точно такую же задачу, только с другими числами.' : 'Ничего страшного! Объясню с самого начала, как будто темы ещё не было.'}</div></div>
       <div><div class="hand">${tw ? 'похожая задача' : 'с самого нуля'}</div><h1>${Z}</h1></div>${qMini(q)}
       ${ZKIND[q.kind] ? `<p class="warn2">${ZKIND[q.kind]}</p>` : ''}
       ${tw ? twinHtml(tw, rightOf(tw)) + `<button class="ghost" id="tw2">Ещё одна похожая задача</button>` + (ZERO[k] || TOPICS[k] ? `<details class="th"><summary>Объясни тему с самого нуля</summary>${zeroHtml(k)}</details>` : '') : zeroHtml(k)}
@@ -1922,7 +1930,7 @@ function play(L, st) {
     combo = 0; q.tries++; again(q); persist();
     app.innerHTML = `<div class="top"><div class="hand">решение задания</div></div>${qMini(q)}
       ${q.extra && q.extra.length ? `<section class="zero"><h2>Решаем по шагам</h2>${typeof methHtml === 'function' ? methHtml(q, true) : ''}${typeof treeBlock === 'function' ? treeBlock(q) : ''}${zSteps(q.extra)}</section>` : ''}
-      <div class="fb ok sol"><span class="critter2">${ICO.turtle(56)}</span><div class="why"><p><b>Верный ответ:</b> ${info.html ? '' : M(info.right)}</p>${info.html ? info.right : ''}<p><b>Почему так.</b> ${M(md(q.why))}</p>${info.extra || ''}${q.H ? `<p><b>Однородное?</b> ${M(q.H)}</p><p><b>Бернулли?</b> ${M(q.B)}</p>` : ''}</div>
+      <div class="fb ok sol"><span class="critter2">${TEACHER(56)}</span><div class="why"><p><b>Верный ответ:</b> ${info.html ? '' : M(info.right)}</p>${info.html ? info.right : ''}<p><b>Почему так.</b> ${M(md(q.why))}</p>${info.extra || ''}${q.H ? `<p><b>Однородное?</b> ${M(q.H)}</p><p><b>Бернулли?</b> ${M(q.B)}</p>` : ''}</div>
       <p class="foot" style="text-align:left">Это задание вернётся в конце — попробуешь решить его сама.</p><button class="go" id="nx">Дальше</button></div>`;
     window.scrollTo(0, 0); document.getElementById('nx').onclick = () => { show(); window.scrollTo(0, 0); };
   }
@@ -1941,7 +1949,7 @@ function play(L, st) {
     else det = `<div>${M(md(q.why))}</div>${info.extra || ''}`;
     persist();
     const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? ICO.frogEat(74) : pick([ICO.turtleHide(58), ICO.turtleBog(56), ICO.turtleRed(56)])}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${q.tv && typeof methHtml === 'function' ? methHtml(q, true) : ''}${q.tv && typeof treeBlock === 'function' ? treeBlock(q) : ''}${q.tv && q.extra && q.extra.length ? `<details class="th" ${ok ? '' : 'open'}><summary>Решение по шагам</summary>${zSteps(q.extra)}</details>` : ''}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><span class="critter2">${ok ? GOOD(74) : BAD(58)}</span><div class="hand">${ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : OOPS[Math.floor(Math.random() * OOPS.length)] + ' — вопрос вернётся в конце'}</div>${det}${q.tv && typeof methHtml === 'function' ? methHtml(q, true) : ''}${q.tv && typeof treeBlock === 'function' ? treeBlock(q) : ''}${q.tv && q.extra && q.extra.length ? `<details class="th" ${ok ? '' : 'open'}><summary>Решение по шагам</summary>${zSteps(q.extra)}</details>` : ''}${!ok && q.topic && TOPICS[q.topic] ? `<div class="tlink">${theoryHtml(q.topic, false, 'Общее объяснение темы «' + TOPICS[q.topic].t + '»')}</div>` : ''}<button class="go" id="nx">Дальше</button></div>`;
     const nx = document.getElementById('nx'); nx.onclick = () => { show(); window.scrollTo(0, 0); }; nx.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function finish() {
@@ -1952,7 +1960,7 @@ function play(L, st) {
     const fresh0 = zooHave().filter((id) => !zoo0.includes(id)).map((id) => ZOO.find((z) => z.id === id));
     const badT = [...new Set(mistakes.map((m) => m.q.topic).filter((t) => t && TOPICS[t]))];
     app.innerHTML = `
-      <div class="res">${L.exam ? (pct >= 80 ? ICO.frog(90, 'var(--toad)', 'var(--toadbelly)', true) : pct >= 60 ? ICO.frog(84, 'var(--toad)', 'var(--toadbelly)') : ICO.croc(110)) : st ? ICO.frogEat(110) : ICO.turtleHide(84)}
+      <div class="res">${L.exam ? (pct >= 80 ? ICO.frog(90, 'var(--toad)', 'var(--toadbelly)', true) : pct >= 60 ? ICO.frog(84, 'var(--toad)', 'var(--toadbelly)') : ICO.croc(110)) : st ? GOOD(110) : BAD(84)}
       <div class="hand">${L.exam ? (pct >= 80 ? (L.kr ? (L.id.w === 'zach' ? 'Готова к зачёту!' : 'Контрольная сдана!') : 'Готова к защите!') : pct >= 60 ? 'Почти готова — повтори темы ниже' : 'Надо ещё потренироваться') : st === 3 ? 'Без единой ошибки!' : st ? (L.n ? 'Уровень пройден' : 'Раунд пройден') : 'Ещё разок — и получится'}</div>
       ${L.exam ? `<h1>${pct}%</h1><h2>${firstOk} из ${total} верно${examLeft <= 0 ? ' · время вышло' : ''} · лучший результат ${P[bk]}%</h2>` : `${starHtml(st)}<h2>${firstOk} из ${total} с первого раза · +${gained} очков</h2>`}
       ${fresh0.map((z) => `<div class="newzoo">${z.ico()}<b>Новый житель террариума: ${z.name}!</b><small>${z.how}</small></div>`).join('')}
@@ -2587,7 +2595,7 @@ Object.assign(ICO, {
     const pat = {
       tinctorius: '<path d="M8 6 H56 V19 Q48 25 41 21 Q33 27 25 21 Q17 26 8 19 Z"/><path d="M13 27 Q20 24 24 29 M51 27 Q44 24 40 29" stroke="#f5c531" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="43" rx="18" ry="7.6" fill="#8cc0ec"/><g fill="#1c2340"><circle cx="24" cy="42" r="2.4"/><circle cx="31" cy="45" r="2"/><circle cx="38" cy="41.6" r="2.6"/><circle cx="44" cy="45" r="1.6"/><circle cx="19" cy="45.4" r="1.4"/><circle cx="34" cy="38.6" r="1.2"/></g>',
       galacto: '<path d="M6 4 H58 V27 L54 30 L50 27.6 L46 31 L42 28 L38 32 L33 28.6 L28 32 L24 28 L20 31.4 L16 28 L11 30.6 L6 27 Z"/>',
-      azureus: '<circle cx="22" cy="30" r="3.2"/><circle cx="34" cy="26" r="2.6"/><circle cx="42" cy="34" r="3"/><circle cx="28" cy="40" r="2.6"/><circle cx="38" cy="44" r="2"/><circle cx="25" cy="22" r="1.8"/><circle cx="44" cy="22" r="1.6"/><circle cx="18" cy="38" r="1.6"/><circle cx="47" cy="41" r="1.6"/><circle cx="32" cy="33" r="1.4"/><circle cx="28" cy="15" r="1.2"/><circle cx="36" cy="14.6" r="1"/><circle cx="48" cy="33" r="1.2"/><circle cx="15" cy="32" r="1.1"/><circle cx="26" cy="46" r="1.2"/><circle cx="44" cy="46" r="1"/><circle cx="37" cy="21" r="1.1"/>',
+      azureus: '<circle cx="22" cy="30" r="1.7"/><circle cx="34" cy="26" r="1.4"/><circle cx="42" cy="34" r="1.6"/><circle cx="28" cy="40" r="1.4"/><circle cx="38" cy="44" r="1.2"/><circle cx="25" cy="22" r="1"/><circle cx="44" cy="22" r="1"/><circle cx="18" cy="38" r="1"/><circle cx="47" cy="41" r="1"/><circle cx="32" cy="33" r="1"/><circle cx="28" cy="15" r=".8"/><circle cx="36" cy="14.6" r=".7"/><circle cx="48" cy="33" r=".9"/><circle cx="15" cy="32" r=".8"/><circle cx="26" cy="46" r=".9"/><circle cx="44" cy="46" r=".8"/><circle cx="37" cy="21" r=".8"/><circle cx="29" cy="31" r=".8"/><circle cx="38" cy="37" r=".9"/><circle cx="21" cy="44" r=".8"/><circle cx="33" cy="48" r=".8"/><circle cx="45" cy="28" r=".7"/><circle cx="19" cy="25" r=".7"/>',
       leucomelas: '<path d="M10 33 Q32 28 54 33 L54 37.4 Q32 32.4 10 37.4 Z"/><path d="M12 43 Q32 39 52 43 L52 47 Q32 43 12 47 Z"/><path d="M10 20 Q32 14.6 54 20 L54 23.4 Q32 18 10 23.4 Z"/><circle cx="31" cy="47" r="1.6"/><circle cx="25" cy="16" r="1.3"/><circle cx="40" cy="15.4" r="1.3"/>',
       auratus: '<ellipse cx="24" cy="31" rx="5" ry="4"/><ellipse cx="40" cy="29" rx="4.6" ry="5"/><ellipse cx="31" cy="42" rx="6" ry="3.6"/><ellipse cx="32" cy="19" rx="5" ry="2.6"/><ellipse cx="45" cy="41" rx="2.6" ry="3.4"/><ellipse cx="17" cy="40" rx="2.4" ry="3"/>',
       vittata: '<path d="M22 11 Q19 30 23 49 L26.4 49 Q22.6 30 25.6 11 Z"/><path d="M42 11 Q45 30 41 49 L37.6 49 Q41.4 30 38.4 11 Z"/><path d="M30.6 18 Q32 32 30.6 46 L33.4 46 Q32 32 33.4 18 Z" opacity=".75"/>',
@@ -2595,7 +2603,7 @@ Object.assign(ICO, {
       ranitomeya: '<path d="M14 26 Q32 17 50 26 L50 29.4 Q32 21 14 29.4 Z"/><path d="M15 37 Q32 30 49 37 L49 40 Q32 33.6 15 40 Z"/><path d="M22 46 Q32 43 42 46 L42 48.6 Q32 45.6 22 48.6 Z"/>',
       purple: '<path d="M18 26 q6 -4 10 1 t10 -1 t10 2 M16 36 q8 -5 14 0 t16 -1 M22 45 q6 -3 10 0 t10 0 M26 16 q6 3 12 0" stroke="#e27ce0" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
     }[k] || '';
-    const legPat = k === 'azureus' ? `<g fill="${V.p}"><circle cx="10" cy="44" r="1.6"/><circle cx="54" cy="44" r="1.6"/><circle cx="14" cy="49" r="1.2"/><circle cx="50" cy="49" r="1.2"/></g>` :
+    const legPat = k === 'azureus' ? `<g fill="${V.p}"><circle cx="10" cy="44" r="1"/><circle cx="54" cy="44" r="1"/><circle cx="14" cy="48" r=".8"/><circle cx="50" cy="48" r=".8"/><circle cx="12" cy="41" r=".7"/><circle cx="52" cy="41" r=".7"/></g>` :
       k === 'auratus' || k === 'leucomelas' || k === 'tinctorius' ? `<g fill="${k === 'auratus' ? V.p : '#1a1a1a'}"><ellipse cx="11" cy="44" rx="2.6" ry="1.8"/><ellipse cx="53" cy="44" rx="2.6" ry="1.8"/><circle cx="15" cy="48.6" r="1.2"/><circle cx="49" cy="48.6" r="1.2"/></g>` :
       k === 'ranitomeya' || k === 'vittata' ? `<g fill="#1d1d1f"><circle cx="10" cy="44" r="1.4"/><circle cx="54" cy="44" r="1.4"/><circle cx="13.4" cy="48" r="1.1"/><circle cx="50.6" cy="48" r="1.1"/></g>` : '';
     const L = V.l;
@@ -2743,25 +2751,79 @@ Object.assign(ICO, {
       `<path d="M30 33 Q36 39 30 42 Z" fill="${c2}"/>`); }
 });
 
-const HOPI = () => P.sub === 'tv' ? ICO.dart(26, 'azureus') : P.sub === 'fz' ? ICO.axolotl(32) : P.sub === 'mv' ? ICO.crab(30) : ICO.frog(26);
+// ---------- море, лес, река: жители и мелочи для каждого мира (2026-12-21, вечер) ----------
+Object.assign(ICO, {
+  shark: (w = 64, c = '#7d9fbf', c2 = '#5f7fa0') => svg(w, '0 0 96 52',
+    `<path d="M16 26 L2 10 Q8 26 2 42 Z" fill="${c2}"/><path d="M40 14 Q46 0 58 2 Q52 10 54 16 Z" fill="${c2}"/><path d="M44 38 Q48 48 56 47 Q54 41 52 37 Z" fill="${c2}"/>` +
+    `<path d="M12 26 C24 12 56 10 74 14 C86 16.6 94 22 94 27 C94 33 84 38 70 39 C52 41 26 40 12 26 Z" fill="${c}"/>` +
+    `<path d="M30 33 C46 39.6 70 40 88 32 C84 37.6 74 39.6 62 40 C48 40.6 38 38 30 33 Z" fill="#eef4f8"/>` +
+    `<path d="M60 22 q1.4 4 0 8 M64 21.4 q1.4 4 0 8 M68 21 q1.4 4 0 8" stroke="${c2}" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>` +
+    _eye(80, 22.6, 3.2) + `<path d="M76 31 Q83 35 90 31" stroke="#14241a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M79 32.4 l1.2 1.8 l1.2 -1.6 M83 33.2 l1.2 1.8 l1.2 -1.8" stroke="#fff" stroke-width="1.1" fill="#fff" stroke-linejoin="round"/>` + _blush(76, 28, 2.2)),
+  ray: (w = 60, c = '#8fb3d9', c2 = '#6b93c0') => svg(w, '0 0 76 60',
+    `<path d="M38 40 Q40 52 52 58" stroke="${c2}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M38 8 C46 8 52 16 60 20 C66 23 72 24 74 28 C70 32 60 34 52 38 C46 41 42 44 38 44 C34 44 30 41 24 38 C16 34 6 32 2 28 C4 24 10 23 16 20 C24 16 30 8 38 8 Z" fill="${c}"/>` +
+    `<g fill="${c2}" opacity=".55"><circle cx="22" cy="26" r="1.6"/><circle cx="54" cy="26" r="1.6"/><circle cx="16" cy="29" r="1.2"/><circle cx="60" cy="29" r="1.2"/><circle cx="38" cy="38" r="1.4"/></g>` +
+    _eye(31.6, 22, 3.4) + _eye(44.4, 22, 3.4) + `<path d="M34 30 Q38 33.4 42 30" stroke="#14241a" stroke-width="1.8" fill="none" stroke-linecap="round"/>` + _blush(26, 28, 2.2) + _blush(50, 28, 2.2)),
+  tang: (w = 56) => svg(w, '0 0 76 50',
+    '<path d="M14 25 L3 13 Q7 25 3 37 Z" fill="#f2c230"/><path d="M24 12 Q40 2 58 10 Z" fill="#2f5fb8"/><path d="M26 38 Q42 48 56 39 Z" fill="#2f5fb8"/>' +
+    '<ellipse cx="40" cy="25" rx="27" ry="15.6" fill="#3f7fe0"/>' +
+    '<path d="M18 20 Q32 12 46 18 Q38 22 44 30 Q30 34 22 30 Q28 26 18 20 Z" fill="#14213d"/>' +
+    _eye(57, 20.6, 3.8) + '<path d="M61.6 29 q3 1.2 5 -1" stroke="#14241a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' + _blush(55, 28, 2.2)),
+  butterfly: (w = 54) => svg(w, '0 0 72 54',
+    '<path d="M12 27 L2 16 Q6 27 2 38 Z" fill="#f2c230"/><path d="M20 10 Q34 -2 52 8 L46 14 Z" fill="#f5d45a"/><path d="M20 44 Q36 56 52 46 L46 40 Z" fill="#f5d45a"/>' +
+    '<ellipse cx="36" cy="27" rx="24" ry="18" fill="#f9dc5c"/><path d="M42 10 Q38 27 42 44" stroke="#2a2a2a" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="22" cy="32" r="4.4" fill="#2a2a2a"/><circle cx="22" cy="32" r="2.2" fill="#fff"/>' +
+    _eye(51, 22.6, 3.4) + '<path d="M55 30 q3 1.2 5 -1" stroke="#14241a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' + _blush(50, 30, 2)),
+  // мелочи для статистики и уровней — свои в каждом мире
+  shell: (w = 20) => svg(w, '0 0 24 22', '<path d="M12 2 C4 4 1 12 3 18 L21 18 C23 12 20 4 12 2 Z" fill="#f4a7a0"/><path d="M12 3 V18 M7.6 5 L6.4 18 M16.4 5 L17.6 18 M4.4 9 L3.4 17 M19.6 9 L20.6 17" stroke="#e07a72" stroke-width="1.2" fill="none"/><path d="M8 18 h8 l-1.6 3 h-4.8 Z" fill="#e07a72"/>'),
+  bubble: (w = 20) => svg(w, '0 0 24 24', '<circle cx="10" cy="13" r="8" fill="#bfe3f7" stroke="#5aa9d6" stroke-width="1.6"/><circle cx="7.4" cy="10.4" r="2.2" fill="#fff"/><circle cx="19.4" cy="5" r="3.4" fill="#bfe3f7" stroke="#5aa9d6" stroke-width="1.3"/>'),
+  star5: (w = 20, on = true) => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 4.6 : 10.4; pts.push((12 + r * Math.cos(a)).toFixed(1) + ',' + (12.6 + r * Math.sin(a)).toFixed(1)); }
+    return svg(w, '0 0 24 24', `<polygon points="${pts.join(' ')}" fill="${on ? '#f39a4c' : 'var(--line)'}" stroke="${on ? '#f39a4c' : 'var(--line)'}" stroke-width="2.4" stroke-linejoin="round"/>${on ? '<circle cx="10.4" cy="11.6" r=".9" fill="#14241a"/><circle cx="13.6" cy="11.6" r=".9" fill="#14241a"/>' : ''}`, on ? 'on' : 'off'); },
+  ant: (w = 20) => svg(w, '0 0 26 20', '<g stroke="#5a2e1a" stroke-width="1.3" stroke-linecap="round" fill="none"><path d="M10 12 l-3 6 M13 12 l0 6 M16 12 l3 6 M19.6 6 q2 -4 5 -4 M20.6 7 q3 -2 5 0"/></g><ellipse cx="5.6" cy="11" rx="4.6" ry="3.6" fill="#b5532c"/><ellipse cx="12.6" cy="11" rx="3" ry="2.6" fill="#c4643a"/><circle cx="19" cy="9" r="3.4" fill="#c4643a"/><circle cx="20" cy="8.2" r=".9" fill="#fff"/>'),
+  hibiscus: (w = 20, on = true) => { const c = on ? '#ef5a6f' : 'var(--line)', cc = on ? '#f6c84a' : 'var(--line)';
+    return svg(w, '0 0 24 24', [0, 72, 144, 216, 288].map((a) => `<ellipse cx="12" cy="6.4" rx="4.4" ry="5.6" fill="${c}" transform="rotate(${a} 12 12)"/>`).join('') + `<circle cx="12" cy="12" r="2.8" fill="${cc}"/>`, on ? 'on' : 'off'); },
+  leaf: (w = 20) => svg(w, '0 0 24 24', '<path d="M3 21 C3 9 10 3 21 3 C21 14 15 21 3 21 Z" fill="#3f9e5a"/><path d="M4 20 L18 6 M9 15 L9 10 M12 12 L16 12 M7 17 L12 17" stroke="#2c7a43" stroke-width="1.4" stroke-linecap="round"/>'),
+  dragonfly: (w = 20) => svg(w, '0 0 26 22', '<ellipse cx="9" cy="6" rx="7" ry="2.6" fill="#cfe9ff" opacity=".9" transform="rotate(-14 9 6)"/><ellipse cx="17" cy="6" rx="7" ry="2.6" fill="#cfe9ff" opacity=".9" transform="rotate(14 17 6)"/><ellipse cx="9" cy="10.4" rx="6" ry="2.2" fill="#cfe9ff" opacity=".9" transform="rotate(14 9 10.4)"/><ellipse cx="17" cy="10.4" rx="6" ry="2.2" fill="#cfe9ff" opacity=".9" transform="rotate(-14 17 10.4)"/><path d="M13 8 V21" stroke="#2f8fb8" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="5.4" r="2.6" fill="#2f8fb8"/>'),
+  iris: (w = 20, on = true) => { const c = on ? '#7f6ee0' : 'var(--line)', c2 = on ? '#a99cf0' : 'var(--line)', cc = on ? '#f2c230' : 'var(--line)';
+    return svg(w, '0 0 24 24', `<path d="M12 2 C15 6 15 10 12 13 C9 10 9 6 12 2 Z" fill="${c2}"/><path d="M12 13 C8 12 3 14 3 18 C7 19 10 17 12 13 Z" fill="${c}"/><path d="M12 13 C16 12 21 14 21 18 C17 19 14 17 12 13 Z" fill="${c}"/><path d="M12 13 V22" stroke="${on ? '#4f9a5a' : 'var(--line)'}" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12.6" r="1.4" fill="${cc}"/>`, on ? 'on' : 'off'); },
+  reed: (w = 20) => svg(w, '0 0 24 24', '<path d="M8 23 V8 M15 23 V5" stroke="#5e9e4a" stroke-width="1.8" stroke-linecap="round"/><rect x="5.6" y="7" width="4.8" height="9" rx="2.4" fill="#8a5a32"/><rect x="12.6" y="4" width="4.8" height="9" rx="2.4" fill="#8a5a32"/><path d="M4 23 Q2 16 4 12 M20 23 Q22 17 19 12" stroke="#7cbf5a" stroke-width="1.6" fill="none" stroke-linecap="round"/>')
+});
+// мир текущего предмета: ДУ — болото, ТВиМС — море, матвед — тропический лес, физиология — река
+const WORLD = () => (['tv', 'fz', 'mv'].includes(P.sub) ? P.sub : 'du');
+const WI = {
+  du: { pts: (w) => ICO.flyRaw(w), lvl: (w, on) => ICO.lilyRaw(w, on), day: (w) => ICO.padRaw(w), cat: 'мух', path: 'прыгай по кувшинкам' },
+  tv: { pts: (w) => ICO.shell(w), lvl: (w, on) => ICO.star5(w, on), day: (w) => ICO.bubble(w), cat: 'ракушек', path: 'плыви от звезды к звезде' },
+  mv: { pts: (w) => ICO.ant(w), lvl: (w, on) => ICO.hibiscus(w, on), day: (w) => ICO.leaf(w), cat: 'муравьёв', path: 'шагай по листьям' },
+  fz: { pts: (w) => ICO.dragonfly(w), lvl: (w, on) => ICO.iris(w, on), day: (w) => ICO.reed(w), cat: 'стрекоз', path: 'плыви по течению' }
+};
+ICO.flyRaw = ICO.fly; ICO.lilyRaw = ICO.lily; ICO.padRaw = ICO.pad;
+ICO.fly = (w) => WI[WORLD()].pts(w); ICO.lily = (w, on = true) => WI[WORLD()].lvl(w, on); ICO.pad = (w) => WI[WORLD()].day(w);
+
+const HOPI = () => MASCOT(30);
+// житель-хозяин мира, радость, огорчение и «учитель» — у каждого мира свои
+const MASCOT = (w) => ({ tv: () => ICO.octopus(w), mv: () => ICO.dart(w, 'azureus'), fz: () => ICO.axolotl(w * 1.2), du: () => ICO.frog(w) })[WORLD()]();
+const GOOD = (w) => ({ tv: () => pick([ICO.octopus(w), ICO.fish(w * 1.1, '#f5823a', '#2a1a10', 'clown'), ICO.tang(w * 1.1)]), mv: () => ICO.dart(w * 0.85, pick(['azureus', 'leucomelas', 'auratus', 'tinctorius', 'pumilio', 'galacto'])), fz: () => pick([ICO.axolotl(w), ICO.fish(w)]), du: () => ICO.frogEat(w) })[WORLD()]();
+const BAD = (w) => ({ tv: () => pick([ICO.puffer(w * 0.8), ICO.seaTurtle(w)]), mv: () => pick([ICO.horn(w * 0.8, 'brown'), ICO.chameleon(w)]), fz: () => pick([ICO.catfish(w), ICO.turtle(w)]), du: () => pick([ICO.turtleHide(w), ICO.turtleBog(w), ICO.turtleRed(w)]) })[WORLD()]();
+const TEACHER = (w) => ({ tv: () => ICO.seaTurtle(w * 1.1), mv: () => ICO.chameleon(w * 1.1), fz: () => ICO.turtle(w), du: () => ICO.turtle(w) })[WORLD()]();
 const CRITTER = (q) => {
-  if (q.kind === 'bug') return ICO.snake(58);
-  if (q.ask === 'Какой это вид?' || q.vid) return ICO.chameleon(56);
+  if (q.kind === 'bug') return WORLD() === 'tv' ? ICO.shark(58) : ICO.snake(58);
+  if (q.ask === 'Какой это вид?' || q.vid) return ICO.newt(56, '#2b2b2b', '#f2c230');
   return ANIMAL(q.topic);
 };
-const TV_ANIMAL = { tv_ev: () => ICO.dart(44, 'azureus'), tv_comb: () => ICO.dart(44, 'leucomelas'), tv_klass: () => ICO.dart(44, 'auratus'), tv_geom: () => ICO.dart(44, 'vittata'), tv_usl: () => ICO.dart(44, 'pumilio'), tv_bern: () => ICO.dart(44, 'ranitomeya'), tv_bayes: () => ICO.horn(50), tv_dsv: () => ICO.tree(48), tv_zak: () => ICO.tree(48, '#7a3b45', '#f0e6e6', '#9fd8c4'), tv_nsv: () => ICO.iguana(62), tv_rav: () => ICO.dart(44, 'purple'), tv_norm: () => ICO.snake(58), tv_cpt: () => ICO.horn(50, 'albino'), tv_vec: () => ICO.horn(50, 'brown'), tv_cov: () => ICO.chameleon(56), tv_och: () => ICO.dart(44, 'tinctorius'), tv_int: () => ICO.dart(44, 'galacto') };
+const TV_ANIMAL_OLD = { tv_ev: () => ICO.dart(44, 'azureus'), tv_comb: () => ICO.dart(44, 'leucomelas'), tv_klass: () => ICO.dart(44, 'auratus'), tv_geom: () => ICO.dart(44, 'vittata'), tv_usl: () => ICO.dart(44, 'pumilio'), tv_bern: () => ICO.dart(44, 'ranitomeya'), tv_bayes: () => ICO.horn(50), tv_dsv: () => ICO.tree(48), tv_zak: () => ICO.tree(48, '#7a3b45', '#f0e6e6', '#9fd8c4'), tv_nsv: () => ICO.iguana(62), tv_rav: () => ICO.dart(44, 'purple'), tv_norm: () => ICO.snake(58), tv_cpt: () => ICO.horn(50, 'albino'), tv_vec: () => ICO.horn(50, 'brown'), tv_cov: () => ICO.chameleon(56), tv_och: () => ICO.dart(44, 'tinctorius'), tv_int: () => ICO.dart(44, 'galacto') };
+const TV_ANIMAL = { tv_ev: () => ICO.octopus(46), tv_comb: () => ICO.starfish(42), tv_klass: () => ICO.fish(52, '#f5823a', '#2a1a10', 'clown'), tv_geom: () => ICO.jelly(40), tv_usl: () => ICO.seahorse(36), tv_bern: () => ICO.puffer(44), tv_bayes: () => ICO.ray(50), tv_dsv: () => ICO.tang(52), tv_zak: () => ICO.shrimp(50), tv_nsv: () => ICO.starfish(42, '#b58ae0', '#8e62c4'), tv_rav: () => ICO.jelly(40, '#f5a3c7', '#e07aa8'), tv_norm: () => ICO.shark(58), tv_cpt: () => ICO.seaTurtle(56), tv_vec: () => ICO.seahorse(36, '#f0866a', '#d0603f'), tv_cov: () => ICO.octopus(46, '#f39a6a', '#d6764a'), tv_och: () => ICO.butterfly(50), tv_int: () => ICO.fish(52, '#e8594a', '#c43c30') };
 const ANIMAL = (tp) => {
   if (TV_ANIMAL[tp]) return TV_ANIMAL[tp]();
   if (!tp) return ICO.frog(40);
   if (tp === 'ii_parts') return ICO.turtleSnap(56);
   if (['lag', 'dd_r'].includes(tp)) return ICO.snake(58);
   if (tp === 'sysn') return ICO.croc(64);
-  if (['ber', 'hb', 'linx', 'rhom'].includes(tp)) return ICO.iguana(62);
-  if (tp === 'hom') return ICO.dart(42);
-  if (tp === 'lin') return ICO.water(44);
-  if (tp === 'full' || tp === 'clr') return ICO.horn(48);
-  if (tp === 'sep' || tp === 'fab') return ICO.dart(42, '#f2c230');
-  if (tp === 'pod') return ICO.horn(48);
+  if (['ber', 'hb', 'linx', 'rhom'].includes(tp)) return ICO.lizard(56, '#8fbf4a');
+  if (tp === 'hom') return ICO.frog(40, '#a8845a', '#efe0c4');
+  if (tp === 'lin') return ICO.newt(54, '#2b2b2b', '#f2c230');
+  if (tp === 'full' || tp === 'clr') return ICO.frog(40, '#6fa04a', '#e3f0c8');
+  if (tp === 'sep' || tp === 'fab') return ICO.tadpole(42);
+  if (tp === 'pod') return ICO.frog(40, 'var(--toad)', 'var(--toadbelly)');
   if (tp === 'ii_t') return ICO.turtleRed(48);
   if (tp === 'ii_p') return ICO.turtleBog(48);
   if (tp === 'integ' || tp === 'dxdy') return ICO.turtleRed(46);
@@ -2772,47 +2834,51 @@ const ANIMAL = (tp) => {
   if (tp === 'sys' || tp === 'sysn') return ICO.newt(54);
   return ICO.frog(40);
 };
-const BLOCK_ICON = { 'Случайные события': () => ICO.dart(34, 'azureus'), 'Случайные величины': () => ICO.tree(38), 'Предельные теоремы и векторы': () => ICO.horn(40, 'albino'), 'Математическая статистика': () => ICO.dart(34, 'leucomelas'), 'Первый порядок': () => ICO.iguana(52), 'Понижение порядка': () => ICO.tadpole(36), 'Линейные с постоянными коэффициентами': () => ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), 'Системы': () => ICO.croc(52), 'Интенсив: интегралы': () => ICO.turtle(40), 'Интенсив: производные': () => ICO.lizard(44) };
+const BLOCK_ICON = { 'Случайные события': () => ICO.octopus(36), 'Случайные величины': () => ICO.tang(44), 'Предельные теоремы и векторы': () => ICO.seaTurtle(46), 'Математическая статистика': () => ICO.butterfly(42), 'Первый порядок': () => ICO.lizard(48, '#8fbf4a'), 'Понижение порядка': () => ICO.tadpole(36), 'Линейные с постоянными коэффициентами': () => ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), 'Системы': () => ICO.croc(52), 'Интенсив: интегралы': () => ICO.turtle(40), 'Интенсив: производные': () => ICO.lizard(44) };
 // жители террариума
 const ZOO = [
-  { id: 'tad', name: 'Головастик', how: 'первый верный ответ', ico: () => ICO.tadpole(48), ok: () => (P.correct || 0) >= 1 },
-  { id: 'frog', name: 'Лягушка-травянка', how: '50 верных ответов', ico: () => ICO.frog(48), ok: () => (P.correct || 0) >= 50 },
-  { id: 'tree', name: 'Австралийская голубая квакша', how: 'три цветка на любом уровне', ico: () => ICO.tree(56), ok: () => Object.values(P.stars || {}).some((v) => v >= 3) },
-  { id: 'toad', name: 'Жаба-мудрец', how: 'пробная защита на 80% и выше', ico: () => ICO.frog(48, 'var(--toad)', 'var(--toadbelly)'), ok: () => (P.examBest || 0) >= 80 },
-  { id: 'newt', name: 'Тритон', how: 'исправить 10 ошибок', ico: () => ICO.newt(60), ok: () => Object.values(P.err || {}).filter((e) => e.fixed).length >= 10 },
-  { id: 'turtle', name: 'Черепаха', how: 'пройти все блоки интенсива по интегралам', ico: () => ICO.turtle(56), ok: () => ['I1', 'I2', 'I3'].every((k) => P.stars[k]) },
-  { id: 'lizard', name: 'Ящерица', how: 'пройти все блоки интенсива по производным', ico: () => ICO.lizard(62), ok: () => ['D1', 'D2', 'D3'].every((k) => P.stars[k]) },
-  { id: 'sal', name: 'Огненная саламандра', how: 'заниматься 3 дня подряд', ico: () => ICO.newt(60, '#2b2b2b', '#f2c230'), ok: () => streak() >= 3 },
-  { id: 'axo', name: 'Аксолотль', how: 'поймать 15 мух в «Охоте на мух»', ico: () => ICO.axolotl(60), ok: () => (P.best || 0) >= 15 },
-  { id: 'cham', name: 'Хамелеон', how: 'пройти все 10 уровней по ДУ', ico: () => ICO.chameleon(80), ok: () => LEVELS.every((l) => P.stars[l.n]) },
-  { id: 'iguana', name: 'Игуана', how: 'три лилии на уровне «Бернулли или однородное»', ico: () => ICO.iguana(90), ok: () => (P.stars[8] || 0) >= 3 },
-  { id: 'snake', name: 'Полоз', how: 'пройти «Большую тренировку» — самое сложное', ico: () => ICO.snake(84), ok: () => (P.stars[10] || 0) > 0 },
-  { id: 'croc', name: 'Нильский крокодил', how: 'пробная защита на 100%', ico: () => ICO.croc(96), ok: () => (P.examBest || 0) >= 100 },
-  { id: 'horn', name: 'Рогатка Крэнвелла', how: '100 верных ответов', ico: () => ICO.horn(62), ok: () => (P.correct || 0) >= 100 },
-  { id: 'water', name: 'Лягушка-водонос', how: 'выполнить цель «Болота дня»', ico: () => ICO.water(60), ok: () => (P.goalDays || 0) >= 1 || (P.daily && P.daily.n >= 20) },
-  { id: 'dartb', name: 'Синий древолаз', how: 'заниматься 5 дней подряд', ico: () => ICO.dart(56, 'azureus'), ok: () => streak() >= 5 },
-  { id: 'darty', name: 'Золотой древолаз', how: 'три лилии на уровне «Метод подбора»', ico: () => ICO.dart(56, 'leucomelas'), ok: () => (P.stars[5] || 0) >= 3 },
-  { id: 'tred', name: 'Красноухая черепаха', how: 'три лилии в блоке «Интегралы: теория»', ico: () => ICO.turtleRed(66), ok: () => (P.stars.I1 || 0) >= 3 },
-  { id: 'tbog', name: 'Болотная черепаха', how: 'три лилии в блоке «Интегралы: практика»', ico: () => ICO.turtleBog(66), ok: () => (P.stars.I2 || 0) >= 3 },
-  { id: 'tsnap', name: 'Каймановая черепаха', how: 'три лилии в блоке «Интегрирование по частям»', ico: () => ICO.turtleSnap(76), ok: () => (P.stars.I3 || 0) >= 3 },
-  { id: 'king', name: 'Царевна-лягушка', how: '200 верных ответов', ico: () => ICO.frog(48, 'var(--pad)', 'var(--belly)', true), ok: () => (P.correct || 0) >= 200 },
-  { id: 'oracle', name: 'Лягушка-гадалка', how: 'пройти все 16 уровней по теории вероятностей', ico: () => ICO.frog(48, '#7d74e0', '#e3dfff', true), ok: () => TV_LEVELS.every((l) => P.stars[l.n]) },
-  { id: 'bluenewt', name: 'Голубой тритон', how: 'пробная контрольная 1 на 80% и выше', ico: () => ICO.newt(60, '#3f7fd0', '#cfe6ff'), ok: () => (P.kr1Best || 0) >= 80 },
-  { id: 'reddart', name: 'Красный древолаз', how: 'пробная контрольная 2 на 80% и выше', ico: () => ICO.dart(56, 'pumilio'), ok: () => (P.kr2Best || 0) >= 80 },
-  { id: 'rosefrog', name: 'Розовая жаба', how: 'пробный зачёт на 80% и выше', ico: () => ICO.frog(48, '#d97ba6', '#ffe3ef'), ok: () => (P.zachBest || 0) >= 80 },
-  { id: 'formula', name: 'Синяя лягушка', how: 'узнать 15 формул в «Охоте на формулы»', ico: () => ICO.frog(48, '#3f9fd0', '#dbf3ff'), ok: () => (P.bestTv || 0) >= 15 },
-  { id: 'darta', name: 'Зелёно-чёрный древолаз', how: 'пройти 5 уровней по теории вероятностей', ico: () => ICO.dart(56, 'auratus'), ok: () => TV_LEVELS.filter((l) => P.stars[l.n]).length >= 5 },
-  { id: 'dartv', name: 'Полосатый древолаз', how: 'пройти 10 уровней по теории вероятностей', ico: () => ICO.dart(56, 'vittata'), ok: () => TV_LEVELS.filter((l) => P.stars[l.n]).length >= 10 },
-  { id: 'dartr', name: 'Оранжево-полосатый древолаз', how: 'билет как на зачёте на 60% и выше', ico: () => ICO.dart(56, 'ranitomeya'), ok: () => (P.biletBest || 0) >= 60 },
-  { id: 'dartp', name: 'Фиолетовый древолаз', how: 'билет как на зачёте на 90% и выше', ico: () => ICO.dart(56, 'purple'), ok: () => (P.biletBest || 0) >= 90 },
-  { id: 'milk', name: 'Молочная квакша', how: 'исправить 25 ошибок', ico: () => ICO.tree(56, '#7a3b45', '#f0e6e6', '#9fd8c4'), ok: () => Object.values(P.err || {}).filter((e) => e.fixed).length >= 25 },
-  { id: 'hornal', name: 'Рогатка-альбинос', how: '300 верных ответов', ico: () => ICO.horn(62, 'albino'), ok: () => (P.correct || 0) >= 300 },
-  { id: 'hornbr', name: 'Бурая рогатка', how: 'заниматься 7 дней подряд', ico: () => ICO.horn(62, 'brown'), ok: () => streak() >= 7 },
-  { id: 'dartt', name: 'Древолаз-красильщик', how: 'пройти 15 уровней по теории вероятностей', ico: () => ICO.dart(56, 'tinctorius'), ok: () => TV_LEVELS.filter((l) => P.stars[l.n]).length >= 15 },
-  { id: 'dartg', name: 'Огнеспинный древолаз', how: 'пробный зачёт на 100%', ico: () => ICO.dart(56, 'galacto'), ok: () => (P.zachBest || 0) >= 100 },
-  { id: 'hornor', name: 'Оранжевая рогатка', how: '500 верных ответов', ico: () => ICO.horn(62, 'orange'), ok: () => (P.correct || 0) >= 500 },
-  { id: 'hornf', name: 'Рогатка-фантазия', how: 'заниматься 10 дней подряд', ico: () => ICO.horn(62, 'fantasy'), ok: () => streak() >= 10 },
-  { id: 'cham2', name: 'Пантерный хамелеон', how: 'пройти оба интенсива на три лилии', ico: () => ICO.chameleon(80, '#6cc4e0', '#3a8fb0', '#f28a5a', '#f6d36a'), ok: () => ['I1', 'I2', 'I3', 'D1', 'D2', 'D3'].every((k) => (P.stars[k] || 0) >= 3) }
+  { id: 'tad', w: 'du', name: 'Головастик', how: 'первый верный ответ', ico: () => ICO.tadpole(48), ok: () => (P.correct || 0) >= 1 },
+  { id: 'frog', w: 'du', name: 'Лягушка-травянка', how: '50 верных ответов', ico: () => ICO.frog(48), ok: () => (P.correct || 0) >= 50 },
+  { id: 'tree', w: 'mv', name: 'Австралийская голубая квакша', how: 'три цветка на любом уровне', ico: () => ICO.tree(56), ok: () => Object.values(P.stars || {}).some((v) => v >= 3) },
+  { id: 'toad', w: 'du', name: 'Жаба-мудрец', how: 'пробная защита на 80% и выше', ico: () => ICO.frog(48, 'var(--toad)', 'var(--toadbelly)'), ok: () => (P.examBest || 0) >= 80 },
+  { id: 'newt', w: 'du', name: 'Тритон', how: 'исправить 10 ошибок', ico: () => ICO.newt(60), ok: () => Object.values(P.err || {}).filter((e) => e.fixed).length >= 10 },
+  { id: 'turtle', w: 'du', name: 'Черепаха', how: 'пройти все блоки интенсива по интегралам', ico: () => ICO.turtle(56), ok: () => ['I1', 'I2', 'I3'].every((k) => P.stars[k]) },
+  { id: 'lizard', w: 'du', name: 'Ящерица', how: 'пройти все блоки интенсива по производным', ico: () => ICO.lizard(62), ok: () => ['D1', 'D2', 'D3'].every((k) => P.stars[k]) },
+  { id: 'sal', w: 'du', name: 'Огненная саламандра', how: 'заниматься 3 дня подряд', ico: () => ICO.newt(60, '#2b2b2b', '#f2c230'), ok: () => streak() >= 3 },
+  { id: 'axo', w: 'fz', name: 'Аксолотль', how: 'поймать 15 мух в «Охоте на мух»', ico: () => ICO.axolotl(60), ok: () => (P.best || 0) >= 15 },
+  { id: 'cham', w: 'mv', name: 'Хамелеон', how: 'пройти все 10 уровней по ДУ', ico: () => ICO.chameleon(80), ok: () => LEVELS.every((l) => P.stars[l.n]) },
+  { id: 'iguana', w: 'mv', name: 'Игуана', how: 'три лилии на уровне «Бернулли или однородное»', ico: () => ICO.iguana(90), ok: () => (P.stars[8] || 0) >= 3 },
+  { id: 'snake', w: 'du', name: 'Полоз', how: 'пройти «Большую тренировку» — самое сложное', ico: () => ICO.snake(84), ok: () => (P.stars[10] || 0) > 0 },
+  { id: 'croc', w: 'du', name: 'Нильский крокодил', how: 'пробная защита на 100%', ico: () => ICO.croc(96), ok: () => (P.examBest || 0) >= 100 },
+  { id: 'horn', w: 'mv', name: 'Рогатка Крэнвелла', how: '100 верных ответов', ico: () => ICO.horn(62), ok: () => (P.correct || 0) >= 100 },
+  { id: 'water', w: 'mv', name: 'Лягушка-водонос', how: 'выполнить цель «Болота дня»', ico: () => ICO.water(60), ok: () => (P.goalDays || 0) >= 1 || (P.daily && P.daily.n >= 20) },
+  { id: 'dartb', w: 'mv', name: 'Синий древолаз', how: 'заниматься 5 дней подряд', ico: () => ICO.dart(56, 'azureus'), ok: () => streak() >= 5 },
+  { id: 'darty', w: 'mv', name: 'Золотой древолаз', how: 'три лилии на уровне «Метод подбора»', ico: () => ICO.dart(56, 'leucomelas'), ok: () => (P.stars[5] || 0) >= 3 },
+  { id: 'tred', w: 'du', name: 'Красноухая черепаха', how: 'три лилии в блоке «Интегралы: теория»', ico: () => ICO.turtleRed(66), ok: () => (P.stars.I1 || 0) >= 3 },
+  { id: 'tbog', w: 'du', name: 'Болотная черепаха', how: 'три лилии в блоке «Интегралы: практика»', ico: () => ICO.turtleBog(66), ok: () => (P.stars.I2 || 0) >= 3 },
+  { id: 'tsnap', w: 'du', name: 'Каймановая черепаха', how: 'три лилии в блоке «Интегрирование по частям»', ico: () => ICO.turtleSnap(76), ok: () => (P.stars.I3 || 0) >= 3 },
+  { id: 'king', w: 'du', name: 'Царевна-лягушка', how: '200 верных ответов', ico: () => ICO.frog(48, 'var(--pad)', 'var(--belly)', true), ok: () => (P.correct || 0) >= 200 },
+  { id: 'oracle', w: 'tv', name: 'Осьминог-предсказатель', how: 'пройти все 16 уровней по теории вероятностей', ico: () => ICO.octopus(60), ok: () => TV_LEVELS.every((l) => P.stars[l.n]) },
+  { id: 'bluenewt', w: 'tv', name: 'Рыба-хирург', how: 'пробная контрольная 1 на 80% и выше', ico: () => ICO.tang(66), ok: () => (P.kr1Best || 0) >= 80 },
+  { id: 'reddart', w: 'tv', name: 'Рыба-клоун', how: 'пробная контрольная 2 на 80% и выше', ico: () => ICO.fish(66, '#f5823a', '#2a1a10', 'clown'), ok: () => (P.kr2Best || 0) >= 80 },
+  { id: 'rosefrog', w: 'tv', name: 'Морская черепаха', how: 'пробный зачёт на 80% и выше', ico: () => ICO.seaTurtle(70), ok: () => (P.zachBest || 0) >= 80 },
+  { id: 'formula', w: 'tv', name: 'Морской конёк', how: 'узнать 15 формул в «Охоте на формулы»', ico: () => ICO.seahorse(46), ok: () => (P.bestTv || 0) >= 15 },
+  { id: 'darta', w: 'tv', name: 'Морская звезда', how: 'пройти 5 уровней по теории вероятностей', ico: () => ICO.starfish(52), ok: () => TV_LEVELS.filter((l) => P.stars[l.n]).length >= 5 },
+  { id: 'dartv', w: 'tv', name: 'Медуза', how: 'пройти 10 уровней по теории вероятностей', ico: () => ICO.jelly(48), ok: () => TV_LEVELS.filter((l) => P.stars[l.n]).length >= 10 },
+  { id: 'dartr', w: 'tv', name: 'Рыба-фугу', how: 'билет как на зачёте на 60% и выше', ico: () => ICO.puffer(56), ok: () => (P.biletBest || 0) >= 60 },
+  { id: 'dartp', w: 'tv', name: 'Скат', how: 'билет как на зачёте на 90% и выше', ico: () => ICO.ray(62), ok: () => (P.biletBest || 0) >= 90 },
+  { id: 'milk', w: 'mv', name: 'Молочная квакша', how: 'исправить 25 ошибок', ico: () => ICO.tree(56, '#7a3b45', '#f0e6e6', '#9fd8c4'), ok: () => Object.values(P.err || {}).filter((e) => e.fixed).length >= 25 },
+  { id: 'hornal', w: 'mv', name: 'Рогатка-альбинос', how: '300 верных ответов', ico: () => ICO.horn(62, 'albino'), ok: () => (P.correct || 0) >= 300 },
+  { id: 'hornbr', w: 'mv', name: 'Бурая рогатка', how: 'заниматься 7 дней подряд', ico: () => ICO.horn(62, 'brown'), ok: () => streak() >= 7 },
+  { id: 'dartt', w: 'tv', name: 'Акула', how: 'пройти 15 уровней по теории вероятностей', ico: () => ICO.shark(72), ok: () => TV_LEVELS.filter((l) => P.stars[l.n]).length >= 15 },
+  { id: 'dartg', w: 'tv', name: 'Рыба-бабочка', how: 'пробный зачёт на 100%', ico: () => ICO.butterfly(60), ok: () => (P.zachBest || 0) >= 100 },
+  { id: 'hornor', w: 'mv', name: 'Оранжевая рогатка', how: '500 верных ответов', ico: () => ICO.horn(62, 'orange'), ok: () => (P.correct || 0) >= 500 },
+  { id: 'hornf', w: 'mv', name: 'Рогатка-фантазия', how: 'заниматься 10 дней подряд', ico: () => ICO.horn(62, 'fantasy'), ok: () => streak() >= 10 },
+  { id: 'cham2', w: 'mv', name: 'Пантерный хамелеон', how: 'пройти оба интенсива на три лилии', ico: () => ICO.chameleon(80, '#6cc4e0', '#3a8fb0', '#f28a5a', '#f6d36a'), ok: () => ['I1', 'I2', 'I3', 'D1', 'D2', 'D3'].every((k) => (P.stars[k] || 0) >= 3) },
+  { id: 'fzcat', w: 'fz', name: 'Сом', how: 'прочитать 5 тем по физиологии', ico: () => ICO.catfish(72), ok: () => P.fz && Object.keys(P.fz.read || {}).length >= 5 },
+  { id: 'fzeel', w: 'fz', name: 'Электрический угорь', how: 'прочитать все темы по физиологии', ico: () => ICO.eel(72), ok: () => P.fz && FZ.every((t) => (P.fz.read || {})[t.id]) },
+  { id: 'fzcray', w: 'fz', name: 'Речной рак', how: 'тест по всем темам физиологии на 80% и выше', ico: () => ICO.crayfish(72), ok: () => P.fz && ((P.fz.best || {}).all || 0) >= 80 },
+  { id: 'fzfish', w: 'fz', name: 'Золотой карась', how: 'сыграть игры по 5 темам физиологии', ico: () => ICO.fish(64), ok: () => P.fz && Object.keys(P.fz.game || {}).length >= 5 }
 ];
 const zooHave = () => ZOO.filter((z) => z.ok()).map((z) => z.id);
 
@@ -4194,7 +4260,7 @@ function introTv(i) {
   const l = TV_LEVELS[i], R0 = P.round, has = R0 && R0.id.t === 'tv' && R0.id.i === i && R0.queue.length;
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${l.sem ? ICO.book(56) + ICO.turtleBog(60) : l.who ? ICO.chameleon(70) : l.all ? ICO.croc(84) : ANIMAL(l.t[0])}<div class="bubble">${l.sem ? 'Это задачи из твоих семинаров — те же числа, что в тетради. Реши на бумаге, потом сверь каждый шаг.' : l.who ? 'Считать не нужно: только узнай, какой формулой решать.' : l.all ? 'Здесь все темы сразу. Соберись — и прыгаем!' : 'Прочитай объяснение — и прыгаем! Если тема совсем незнакома, открой «с самого нуля».'}</div></div>
+    <div class="hero">${l.sem ? ICO.book(56) + ICO.seaTurtle(62) : l.who ? ICO.octopus(64) : l.all ? ICO.shark(84) : ANIMAL(l.t[0])}<div class="bubble">${l.sem ? 'Это задачи из твоих семинаров — те же числа, что в тетради. Реши на бумаге, потом сверь каждый шаг.' : l.who ? 'Считать не нужно: только узнай, какой формулой решать.' : l.all ? 'Здесь все темы сразу. Соберись — и прыгаем!' : 'Прочитай объяснение — и прыгаем! Если тема совсем незнакома, открой «с самого нуля».'}</div></div>
     <div><div class="hand">уровень ${i + 1}</div><h1>${M(l.name)}</h1></div>
     ${l.sem ? `<div class="rule"><p>12 задач из ${SEM.length}: классическая и геометрическая вероятность, условная, Байес, Бернулли, случайные величины, нормальный закон, двумерные величины, ковариация, доверительный интервал. В каждой — решение по шагам. Ответ вводи десятичной дробью (до тысячных) или обычной.</p></div>` : ''}
     ${l.all ? `<div class="rule"><p>15 вопросов: теория, выбор формулы и задачи со случайными числами. Ответы вводи десятичной дробью (округли до тысячных) или обычной, например 3/8.</p></div>` : ''}
@@ -4220,7 +4286,7 @@ function krIntro(w) {
   const K0 = KR[w], best = P[K0.bk];
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${ICO.frog(70, 'var(--toad)', 'var(--toadbelly)')}${ICO.croc(80)}<div class="bubble">${w === 'zach' ? 'Проверим, готова ли ты к зачёту.' : 'Решай на бумаге, как на настоящей контрольной.'}</div></div>
+    <div class="hero">${ICO.seaTurtle(70)}${ICO.shark(80)}<div class="bubble">${w === 'zach' ? 'Проверим, готова ли ты к зачёту.' : 'Решай на бумаге, как на настоящей контрольной.'}</div></div>
     <div><div class="hand">теория вероятностей</div><h1>${K0.name}</h1></div>
     <div class="rule"><p><b>Правила</b></p><p>${K0.rule}</p><p>Подсказок и шпаргалки нет. Любое задание можно пропустить — оно вернётся в конце. Правильность покажем после последнего задания, вместе с решением по шагам.</p><p>Ответ — десятичная дробь до тысячных (например 0,821) или обычная (9/11).</p>${best !== undefined ? `<p><b>Лучший результат: ${best}%</b></p>` : ''}</div>
     <button class="go" id="go">Начать — время пошло</button>`;
@@ -4785,7 +4851,7 @@ function diagnose(q, v) {
   for (const [val, f] of ops) if (far(val) && near(v, val)) return { t: R`посчитала $${f} = ${Fx(+val.toFixed(4))}$. В этой задаче так нельзя — сравни с формулой в решении по шагам.` };
   return null;
 }
-const diagHtml = (q, v) => { const d = diagnose(q, v); return d ? `<div class="diag">${ICO.chameleon(40)}<div><p><b>Похоже, ты</b> ${M(md(d.t))}</p>${(d.alt || []).map((a) => `<p style="margin-top:6px"><b>Или ты</b> ${M(md(a))}</p>`).join('')}</div></div>` : ''; };
+const diagHtml = (q, v) => { const d = diagnose(q, v); return d ? `<div class="diag">${TEACHER(44)}<div><p><b>Похоже, ты</b> ${M(md(d.t))}</p>${(d.alt || []).map((a) => `<p style="margin-top:6px"><b>Или ты</b> ${M(md(a))}</p>`).join('')}</div></div>` : ''; };
 
 
 // ---------- дерево вероятностей для полной вероятности и Байеса ----------
@@ -5038,7 +5104,7 @@ if (document.addEventListener) document.addEventListener('click', (e) => { const
 
 // ---------- «Что спросит преподаватель»: 8 тем от однокурсников ----------
 const TEACH = [
-  { n: 'Квантиль (и медиана)', ico: () => ICO.turtleRed(48), s: [
+  { n: 'Квантиль (и медиана)', ico: () => ICO.seaTurtle(52), s: [
     R`**Что это простыми словами.** Квантиль уровня $p$ — это такое число $x_p$, что случайная величина окажется **меньше** него с вероятностью $p$. «Порог, ниже которого лежит доля $p$ всех значений».`,
     R`**Определение (как говорить на зачёте):** квантиль уровня $p$ — это решение уравнения $F(x_p) = p$, где $F$ — функция распределения.`,
     R`**Медиана** — квантиль уровня $0{,}5$: половина значений меньше неё, половина больше. У нормального закона медиана совпадает с $a = M$ (колокол симметричен).`,
@@ -5046,7 +5112,7 @@ const TEACH = [
     R`**Пример.** $X \sim N(1;\,4)$, найти квантиль уровня $0{,}6$. $\sigma = 2$ (4 — это дисперсия!). $\Phi_0(t) = 0{,}1$ $\Rightarrow$ $t \approx 0{,}253$. $x_{0{,}6} = 1 + 0{,}253\cdot2 \approx 1{,}51$.`,
     R`**У равномерного $R(a;\,b)$:** $\frac{x - a}{b - a} = p$, $x_p = a + p(b - a)$. Например, медиана $R(2;\,10)$ — это $6$.`],
     q: [['Что такое квантиль уровня $p$?', R`Число $x_p$, для которого $F(x_p) = p$: величина меньше него с вероятностью $p$.`], ['Что такое медиана?', R`Квантиль уровня $0{,}5$; у нормального закона равна $a$.`]] },
-  { n: 'Наивероятнейшее число успехов в схеме Бернулли и его вероятность', ico: () => ICO.water(46), s: [
+  { n: 'Наивероятнейшее число успехов в схеме Бернулли и его вероятность', ico: () => ICO.puffer(44), s: [
     R`**Схема Бернулли** — $n$ одинаковых независимых опытов, в каждом успех с вероятностью $p$, неудача $q = 1 - p$. Вероятность ровно $k$ успехов: $P_n(k) = C_n^kp^kq^{n - k}$.`,
     R`**Наивероятнейшее число** $k^*$ — то число успехов, у которого вероятность $P_n(k)$ **самая большая** (самый высокий столбик, если нарисовать все $P_n(0), P_n(1), \ldots$).`,
     R`**Формула:** $np - q \le k^* \le np + p$. Длина этого отрезка ровно $1$, поэтому внутри одно целое число, а если концы целые — два (тогда у обоих вероятность одинаковая).`,
@@ -5055,7 +5121,7 @@ const TEACH = [
     R`**Пример 2.** $n = 11$, $p = 0{,}5$: $5 \le k^* \le 6$ — два числа, $5$ и $6$. $P_{11}(5) = P_{11}(6) = \frac{C_{11}^5}{2^{11}} = \frac{462}{2048} \approx 0{,}226$.`,
     R`**Быстро запомнить:** $k^*$ примерно равно $np$ — «в среднем ожидаемое число успехов», только целое.`],
     q: [['Что такое наивероятнейшее число успехов?', R`Число успехов $k^*$ с наибольшей вероятностью; $np - q \le k^* \le np + p$.`], ['Как найти его вероятность?', R`Подставить $k^*$ в формулу Бернулли $C_n^kp^kq^{n - k}$.`]] },
-  { n: 'Ковариационная матрица', ico: () => ICO.iguana(56), s: [
+  { n: 'Ковариационная матрица', ico: () => ICO.ray(52), s: [
     R`**Ковариация** $\operatorname{cov}(X, Y) = M(XY) - M(X)M(Y)$ показывает, как две величины меняются **вместе**: $> 0$ — растут вместе, $< 0$ — одна растёт, другая падает, $= 0$ — линейной связи нет.`,
     R`**Ковариационная матрица** — таблица ковариаций всех пар величин. Для $X_1, X_2, X_3$: $K = \begin{pmatrix}D_1 & \operatorname{cov}_{12} & \operatorname{cov}_{13}\\ \operatorname{cov}_{12} & D_2 & \operatorname{cov}_{23}\\ \operatorname{cov}_{13} & \operatorname{cov}_{23} & D_3\end{pmatrix}$.`,
     R`**Свойства:** на **диагонали — дисперсии** (потому что $\operatorname{cov}(X, X) = D(X)$); матрица **симметричная** ($\operatorname{cov}_{12} = \operatorname{cov}_{21}$); диагональные числа $\ge 0$.`,
@@ -5063,14 +5129,14 @@ const TEACH = [
     R`**Пример.** $K = \begin{pmatrix}6 & -3 & 0\\ -3 & 5 & 2\\ 0 & 2 & 5\end{pmatrix}$, найти $D(2X_1 + 2X_2 - 3X_3)$: $4\cdot6 + 4\cdot5 + 9\cdot5 + 2(2\cdot2\cdot(-3) + 2\cdot(-3)\cdot0 + 2\cdot(-3)\cdot2) = 89 - 48 = 41$.`,
     R`**Коэффициент корреляции** $r = \frac{\operatorname{cov}}{\sigma_X\sigma_Y}$, всегда $-1 \le r \le 1$. Матрицу из $r$ называют корреляционной (на диагонали единицы).`],
     q: [['Что стоит на диагонали ковариационной матрицы?', R`Дисперсии, потому что $\operatorname{cov}(X, X) = D(X)$.`], ['Какие ещё свойства у матрицы?', R`Симметричная; диагональ неотрицательна; через неё считают дисперсию линейной комбинации.`]] },
-  { n: 'Функция распределения: что это и как составить', ico: () => ICO.chameleon(52), s: [
+  { n: 'Функция распределения: что это и как составить', ico: () => ICO.octopus(46), s: [
     R`**Определение:** $F(x) = P(X < x)$ — вероятность того, что величина примет значение **меньше** $x$.`,
     R`**Свойства:** $0 \le F(x) \le 1$; не убывает (может только расти или стоять); $F(-\infty) = 0$, $F(+\infty) = 1$; $P(a \le X < b) = F(b) - F(a)$.`,
     R`**Для дискретной** (задана таблицей) — **ступеньки**: накапливаем вероятности слева направо. Для **непрерывной** — плавная кривая: $F(x) = \int_{-\infty}^x f(t)\,dt$, а плотность $f = F'$.`,
     R`**Как составить по плотности.** На каждом участке интегрируем плотность от левого края до $x$ и прибавляем всё, что накопилось раньше. Левее области — $0$, правее — $1$. Проверка: на границах участков значения должны совпадать.`,
     R`**Пример (равномерный $R(2;\,6)$):** $F(x) = 0$ при $x \le 2$; $F(x) = \frac{x - 2}4$ при $2 < x \le 6$; $F(x) = 1$ при $x > 6$.`],
     q: [['Что такое функция распределения?', R`$F(x) = P(X < x)$ — вероятность, что величина меньше $x$.`], ['Назови свойства $F(x)$', R`От $0$ до $1$, не убывает, $F(-\infty) = 0$, $F(+\infty) = 1$, $P(a \le X < b) = F(b) - F(a)$.`]] },
-  { n: 'Функция распределения по табличке и многоугольник распределения', ico: () => ICO.dart(44, '#e0524d'), s: [
+  { n: 'Функция распределения по табличке и многоугольник распределения', ico: () => ICO.fish(52, '#f5823a', '#2a1a10', 'clown'), s: [
     R`**Таблица (ряд распределения):** сверху значения $x_i$ по возрастанию, снизу вероятности $p_i$, $\sum p_i = 1$.`,
     R`**Как составить $F(x)$ по таблице — 3 правила.** 1) Левее первого значения (и в нём самом) $F = 0$ — меньше быть нечему. 2) Переходя через каждое значение, прибавляем его вероятность. 3) После последнего значения $F = 1$.`,
     'Пример (билет 2):' + rowT(['0{,}2', '0{,}4', '0{,}7', '0{,}8', '1'], ['0{,}1', '0{,}15', '0{,}25', '0{,}2', '0{,}3'], '\\xi', 'P'),
@@ -5079,14 +5145,14 @@ const TEACH = [
     R`**Многоугольник распределения** — другой график: ставим точки $(x_i;\,p_i)$ (значение — по горизонтали, вероятность — по вертикали) и соединяем их отрезками. Это «портрет» таблицы, а $F(x)$ — накопленная сумма.`,
     R`**Частая ошибка:** у $F$ на участке пишут $p_i$ этого значения, а надо **сумму всех предыдущих**. И неравенства: $F(x) = P(X < x)$, поэтому в точке $x_i$ значение ещё «старое», скачок — сразу после неё.`],
     q: [['Как составить функцию распределения по таблице?', R`До первого значения $0$, при переходе через каждое $x_i$ прибавляем $p_i$, после последнего — $1$; график — ступеньки.`], ['Что такое многоугольник распределения?', R`Ломаная через точки $(x_i;\,p_i)$ — значение по горизонтали, вероятность по вертикали.`]] },
-  { n: 'Схема урн', ico: () => ICO.axolotl(52), s: [
+  { n: 'Схема урн', ico: () => ICO.starfish(44), s: [
     R`**Ситуация.** Есть предметы двух видов (белые и чёрные шары, годные и бракованные детали, отличники и остальные). Берём **сразу несколько штук без возвращения**. Спрашивают: какова вероятность, что нужных будет ровно $k$?`,
     R`**Формула:** $P = \frac{C_K^k\cdot C_{N - K}^{n - k}}{C_N^n}$. $N$ — всего предметов, $K$ — нужных среди них, $n$ — сколько взяли, $k$ — сколько нужных хотим среди взятых.`,
     R`**Откуда.** Знаменатель — все способы выбрать $n$ из $N$ (порядок не важен — сочетания). Числитель — выбрать $k$ нужных **и** $n - k$ остальных; «и» — значит **умножаем** числа способов. Проверка: нижние индексы дают $N$, верхние — $n$.`,
     R`**Пример.** В урне 10 белых и 5 чёрных шаров, берут 3. Вероятность, что белых ровно 2: $\frac{C_{10}^2\cdot C_5^1}{C_{15}^3} = \frac{45\cdot5}{455} \approx 0{,}495$.`,
     R`**«Хотя бы один»** — через противоположное: $1 - $ вероятность, что нужных нет совсем ($k = 0$). **«Все годные»** — $k = n$: $\frac{C_{\text{годных}}^n}{C_N^n}$.`],
     q: [['Что такое схема урн?', R`Выбор нескольких предметов без возвращения; $P = \frac{C_K^k C_{N - K}^{n - k}}{C_N^n}$.`], ['Почему в числителе умножение?', R`Нужно выбрать нужных **и** остальных одновременно — числа способов перемножаются.`]] },
-  { n: 'Нормальное распределение и функция Лапласа: различия и свойства', ico: () => ICO.newt(56), s: [
+  { n: 'Нормальное распределение и функция Лапласа: различия и свойства', ico: () => ICO.jelly(42), s: [
     R`Здесь **три разные функции**, их часто путают.`,
     R`**1. Плотность нормального закона** $\varphi(x) = \frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x - a)^2}{2\sigma^2}}$ — это сам «колокол». Свойства: $> 0$; симметрична относительно $x = a$; максимум в $x = a$, равный $\frac1{\sigma\sqrt{2\pi}}$; площадь под ней $= 1$; чем больше $\sigma$, тем колокол ниже и шире.`,
     R`**2. Функция распределения нормального закона** $F(x) = P(X < x) = \frac12 + \Phi_0\left(\frac{x - a}\sigma\right)$ — плавная «S»-образная кривая от $0$ до $1$; $F(a) = 0{,}5$.`,
@@ -5094,7 +5160,7 @@ const TEACH = [
     R`**Главное различие:** $F(x)$ — от $-\infty$ до $x$, значения от $0$ до $1$, зависит от $a$ и $\sigma$. $\Phi_0(x)$ — от $0$ до $x$, значения от $-0{,}5$ до $0{,}5$, одна для всех (стандартная). Связь: $F(x) = 0{,}5 + \Phi_0\left(\frac{x - a}\sigma\right)$.`,
     R`**Как пользоваться:** $P(c < X < d) = \Phi_0\left(\frac{d - a}\sigma\right) - \Phi_0\left(\frac{c - a}\sigma\right)$; $P(|X - a| < \delta) = 2\Phi_0\left(\frac\delta\sigma\right)$; правило трёх сигм: $2\Phi_0(3) = 0{,}9973$.`],
     q: [['Чем функция Лапласа отличается от функции распределения?', R`$\Phi_0$ — площадь от $0$ до $x$ под стандартным колоколом, от $-0{,}5$ до $0{,}5$, нечётная; $F$ — от $-\infty$, от $0$ до $1$; $F = 0{,}5 + \Phi_0\left(\frac{x - a}\sigma\right)$.`], ['Назови свойства функции Лапласа', R`Нечётная, $\Phi_0(0) = 0$, возрастает, стремится к $0{,}5$.`]] },
-  { n: 'Плотность нормального закона из задачи', ico: () => ICO.snake(56), s: [
+  { n: 'Плотность нормального закона из задачи', ico: () => ICO.shark(56), s: [
     R`**Однокурсницу спросили про плотность из её задачи** — будь готова объяснить, что значат числа.`,
     R`**Плотность** $f(x)$ — функция, площадь под которой на отрезке равна вероятности попасть в этот отрезок. $f \ge 0$, вся площадь $= 1$, $f = F'$.`,
     R`**Нормальная плотность:** $\varphi(x) = \frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x - a)^2}{2\sigma^2}}$. В формуле задачи: число **перед** $\sqrt{2\pi}$ — это $\sigma$; число **в скобке** $(x - a)$ — это $a = M$; в знаменателе степени $2\sigma^2$.`,
@@ -5105,7 +5171,7 @@ const TEACH = [
 function teachScreen() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Теория вероятностей</button></div>
-    <div class="hero">${ICO.turtle(60)}${ICO.book(44)}<div class="bubble">Эти темы преподаватель спрашивает на беседе — так передали однокурсники. Прочитай каждую, потом нажми «Проверь себя» и ответь вслух.</div></div>
+    <div class="hero">${ICO.seaTurtle(66)}${ICO.book(44)}<div class="bubble">Эти темы преподаватель спрашивает на беседе — так передали однокурсники. Прочитай каждую, потом нажми «Проверь себя» и ответь вслух.</div></div>
     <div><div class="hand">к беседе на зачёте</div><h1>Что спросит преподаватель</h1></div>
     ${TEACH.map((t, i) => `<details class="th teach"><summary><span class="ti">${t.ico()}</span>${i + 1}. ${M(t.n)}</summary>${t.s.map((x) => x.startsWith('<table') || x.includes('<table') ? `<div class="zq">${M(md(x))}</div>` : `<p>${M(md(x))}</p>`).join('')}<p class="bsum"><b>Как спросят:</b> ${t.q.map((q) => '«' + M(q[0]) + '»').join(' · ')}</p></details>`).join('')}
     <button class="go" id="tq">Проверь себя: беседа по этим темам (${TEACH.reduce((a, t) => a + t.q.length, 0)} вопросов)</button>`;
@@ -5369,7 +5435,7 @@ const bdHtml = (b) => { const T = BDTH[b.th]; return `<div class="bd">
 function biletScreen() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${ICO.frog(60, 'var(--toad)', 'var(--toadbelly)')}<div class="bubble">Каждая задача билетов 1, 2, 5 и 6: тема, теория, что значит каждая буква и число, решение по шагам и подводные камни. Прочитала — потренируй такую же с другими числами.</div></div>
+    <div class="hero">${ICO.starfish(56)}<div class="bubble">Каждая задача билетов 1, 2, 5 и 6: тема, теория, что значит каждая буква и число, решение по шагам и подводные камни. Прочитала — потренируй такую же с другими числами.</div></div>
     <div><div class="hand">к зачёту</div><h1>Билеты: подробный разбор</h1></div>
     ${BD_ORDER.map((vn) => { const vi = TV_VARS.findIndex((v) => v.n === vn), V = TV_VARS[vi]; return `<section class="blk"><h2>${vn}</h2>${V.t.map((t, ti) => `<details class="th"><summary>${ti + 1}. ${M(t[0])}</summary><div class="zq">${M(md(t[1]))}</div>${BD[vn] && BD[vn][ti] ? bdHtml(BD[vn][ti]) : zSteps(t[2])}<button class="ghost" data-tv="${vi},${ti}" style="width:100%;margin-top:10px">Потренировать такую задачу</button></details>`).join('')}</section>`; }).join('')}`;
   window.scrollTo(0, 0); document.getElementById('bk').onclick = home;
@@ -5379,7 +5445,7 @@ function biletScreen() {
 function krScreen() {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${ICO.book(50)}${ICO.turtle(66)}<div class="bubble">Настоящие варианты по шагам. Прочитала — сразу потренируй такую же задачу с другими числами.</div></div>
+    <div class="hero">${ICO.book(50)}${ICO.jelly(56)}<div class="bubble">Настоящие варианты по шагам. Прочитала — сразу потренируй такую же задачу с другими числами.</div></div>
     <div><div class="hand">теория вероятностей</div><h1>Разбор контрольных</h1></div>
     ${TV_VARS.map((v, vi) => `<section class="blk"><h2>${v.n}</h2>${v.t.map((t, ti) => `<details class="th"><summary>${ti + 1}. ${M(t[0])}</summary><div class="zq">${M(md(t[1]))}</div>${zSteps(t[2])}${BD[v.n] && BD[v.n][ti] ? `<details class="th bdt"><summary>Подробно: тема, теория, каждая буква, особенности</summary>${bdHtml(BD[v.n][ti])}</details>` : ''}<button class="ghost" data-tv="${vi},${ti}" style="width:100%;margin-top:10px">Потренировать такую задачу</button></details>`).join('')}</section>`).join('')}
     <section class="blk"><h2>Описки в конспекте</h2><p class="bsum">Эти места в лекциях и на семинарах записаны с ошибкой. Не учи их так.</p>${TV_SLIPS.map((s) => `<div class="el"><p style="margin:0">${M(s[0])}</p><p style="margin:6px 0 0"><b>Как правильно.</b> ${M(s[1])}</p></div>`).join('')}</section>`;
@@ -5462,16 +5528,16 @@ const ORAL = [
   ['tv_int', 'Как изменится доверительный интервал, если увеличить объём выборки или надёжность?', R`Больше $n$ — интервал **уже** ($\delta = \frac{t\sigma}{\sqrt n}$ уменьшается). Больше $\gamma$ — интервал **шире** (больше $t$): чтобы быть увереннее, приходится брать запас.`, R`Нужный объём: $n = \left(\frac{t\sigma}\delta\right)^2$, округляем вверх.`]
 ];
 const EXPRESS = [
-  { n: 'События и классическая вероятность', t: ['tv_ev', 'tv_comb', 'tv_klass', 'tv_geom'], min: 35, ico: () => ICO.dart(44, 'azureus') },
-  { n: 'Условная, полная вероятность, Байес', t: ['tv_usl', 'tv_bayes'], min: 35, ico: () => ICO.dart(44, 'pumilio') },
-  { n: 'Схема Бернулли', t: ['tv_bern'], min: 25, ico: () => ICO.dart(44, 'ranitomeya') },
-  { n: 'Дискретная величина и её законы', t: ['tv_dsv', 'tv_zak'], min: 35, ico: () => ICO.tree(48) },
-  { n: 'Непрерывная величина: равномерный, показательный', t: ['tv_nsv', 'tv_rav'], min: 30, ico: () => ICO.iguana(60) },
-  { n: 'Нормальный закон', t: ['tv_norm'], min: 30, ico: () => ICO.snake(56) },
-  { n: 'Предельные теоремы', t: ['tv_cpt'], min: 20, ico: () => ICO.horn(50, 'albino') },
-  { n: 'Случайные векторы и ковариация', t: ['tv_vec', 'tv_cov'], min: 30, ico: () => ICO.chameleon(54) },
-  { n: 'Статистика: оценки и доверительный интервал', t: ['tv_och', 'tv_int'], min: 30, ico: () => ICO.dart(44, 'leucomelas') },
-  { n: 'Финал: пробный зачёт и беседа вперемешку', t: [], fin: 1, min: 45, ico: () => ICO.horn(52) }
+  { n: 'События и классическая вероятность', t: ['tv_ev', 'tv_comb', 'tv_klass', 'tv_geom'], min: 35, ico: () => ICO.octopus(46) },
+  { n: 'Условная, полная вероятность, Байес', t: ['tv_usl', 'tv_bayes'], min: 35, ico: () => ICO.ray(50) },
+  { n: 'Схема Бернулли', t: ['tv_bern'], min: 25, ico: () => ICO.puffer(44) },
+  { n: 'Дискретная величина и её законы', t: ['tv_dsv', 'tv_zak'], min: 35, ico: () => ICO.tang(52) },
+  { n: 'Непрерывная величина: равномерный, показательный', t: ['tv_nsv', 'tv_rav'], min: 30, ico: () => ICO.starfish(42) },
+  { n: 'Нормальный закон', t: ['tv_norm'], min: 30, ico: () => ICO.shark(56) },
+  { n: 'Предельные теоремы', t: ['tv_cpt'], min: 20, ico: () => ICO.seaTurtle(54) },
+  { n: 'Случайные векторы и ковариация', t: ['tv_vec', 'tv_cov'], min: 30, ico: () => ICO.seahorse(36) },
+  { n: 'Статистика: оценки и доверительный интервал', t: ['tv_och', 'tv_int'], min: 30, ico: () => ICO.butterfly(50) },
+  { n: 'Финал: пробный зачёт и беседа вперемешку', t: [], fin: 1, min: 45, ico: () => ICO.jelly(42) }
 ];
 const oralKey = (o) => 'or|' + o[1];
 const expDone = (i) => (P.exp || {})[i] || {};
@@ -5482,7 +5548,7 @@ function expressScreen() {
   const weak = ORAL.filter((o) => (P.oral || {})[oralKey(o)] === 'no').length;
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Теория вероятностей</button></div>
-    <div class="hero">${ICO.dart(64, 'azureus')}${ICO.book(44)}<div class="bubble">Зачёт — это задачи <b>и беседа</b>. В каждом шаге сначала отвечай вслух на вопросы преподавателя, потом реши задачи. Пройдёшь все 10 — потом добивай слабые темы на кувшинках.</div></div>
+    <div class="hero">${ICO.octopus(66)}${ICO.book(44)}<div class="bubble">Зачёт — это задачи <b>и беседа</b>. В каждом шаге сначала отвечай вслух на вопросы преподавателя, потом реши задачи. Пройдёшь все 10 — потом добивай слабые темы на кувшинках.</div></div>
     <div><div class="hand">зачёт пн 21.12, 13:00</div><h1>Экспресс к зачёту</h1></div>
     <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Пройдено шагов</b><span>${done} из ${EXPRESS.length}</span></div><div class="dbar"><i style="width:${done / EXPRESS.length * 100}%"></i></div></div>
     <details class="th"><summary>План: когда что проходить</summary>
@@ -5495,7 +5561,7 @@ function expressScreen() {
       <ol class="ol"><li>Начни с <b>определения своими словами</b>: «Это вероятность того, что…».</li><li>Запиши <b>формулу</b> и скажи, что значит каждая буква.</li><li>Приведи <b>пример</b> — лучше задачу с семинара (они есть в ответах).</li><li>Назови <b>условия</b>, когда формулу можно применять, и частую ошибку.</li><li>Не знаешь точно — расскажи, что знаешь рядом: связь с другой формулой, пример. Молчать хуже.</li></ol></details>
     <div class="exps">${EXPRESS.map((s, i) => `<button class="exp ${stepOk(i) ? 'done' : ''} ${i === next ? 'next' : ''}" data-x="${i}"><span class="xi">${s.ico()}</span><span class="xt"><small>шаг ${i + 1} · ~${s.min} мин</small><b>${s.n}</b><small>${s.fin ? `пробный зачёт ${expDone(i).z ? '✓' : '—'} · беседа ${expDone(i).o ? '✓' : '—'}` : `беседа ${expDone(i).o ? '✓' : '—'} · база ${expDone(i).b ? '✓' : '—'} · средний ${expDone(i).p ? '✓' : '—'} · зачёт ★ ${expDone(i).z ? '✓' : '—'}`}</small></span><span class="sjgo">${stepOk(i) ? '✓' : '→'}</span></button>`).join('')}</div>
     ${weak ? `<button class="go" id="weak">Повторить то, что не знала (${weak})</button>` : ''}
-    <p class="foot">Отметки «знаю / не знаю» запоминаются. После экспресса переходи к уровням-кувшинкам по темам, где было больше всего «не знаю».</p>`;
+    <p class="foot">Отметки «знаю / не знаю» запоминаются. После экспресса переходи к уровням по темам, где было больше всего «не знаю».</p>`;
   window.scrollTo(0, 0);
   document.getElementById('bk').onclick = home;
   app.querySelectorAll('[data-x]').forEach((b) => b.onclick = () => expStep(+b.dataset.x));
@@ -5541,7 +5607,7 @@ function oralRound(list, name, back, onDone) {
     if (k >= list.length) return fin();
     const o = list[k];
     app.innerHTML = `
-      <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${k / list.length * 100}%"></i><span class="hop go2" style="left:${k / list.length * 100}%">${ICO.dart(26, 'azureus')}</span></div></div>
+      <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i style="width:${k / list.length * 100}%"></i><span class="hop go2" style="left:${k / list.length * 100}%">${HOPI()}</span></div></div>
       <div class="card"><span class="critter">${ANIMAL(o[0])}</span><p class="tlabel">Беседа · <b>${M(TOPICS[o[0]] ? TOPICS[o[0]].t : '')}</b></p>
         <p class="ask">Преподаватель спрашивает:</p><div class="eq" style="text-align:left">${M(md(o[1]))}</div>
         <p class="bsum" style="margin-top:8px">Ответь вслух или проговори про себя, как на зачёте. Потом открой образец.</p></div>
@@ -5565,7 +5631,7 @@ function oralRound(list, name, back, onDone) {
     if (onDone) onDone();
     const bad = list.filter((o) => P.oral[oralKey(o)] !== 'ok');
     app.innerHTML = `
-      <div class="res">${tally.no ? ICO.turtle(80) : ICO.frogEat(110)}
+      <div class="res">${tally.no ? TEACHER(80) : GOOD(110)}
       <div class="hand">${tally.no ? 'Повтори то, что не получилось' : 'Беседа пройдена!'}</div><h1>${name}</h1>
       <h2>Знаю: ${tally.ok} · отчасти: ${tally.mid} · не знаю: ${tally.no}</h2>
       ${bad.length ? `<div class="mist"><b>Повторить:</b>${bad.map((o) => `<div>${M(md(o[1]))}</div>`).join('')}</div><button class="go" id="rep" style="width:100%">Ещё раз только эти (${bad.length})</button>` : ''}
@@ -5976,7 +6042,7 @@ FZ.push(
       ['Нервная регуляция по сравнению с гормональной:', ['быстрее и короче', 'медленнее и дольше', 'действует на все клетки', 'идёт через кровь'], 0, 'Доли секунды и конкретная клетка.']] }
 );
 FZ.push(
-  { id: 'home', n: 'Гомеостаз и физические свойства крови', ico: () => ICO.tree(50), src: 'задание 3 «Физиология крови», вопросы 1–5', s: [
+  { id: 'home', n: 'Гомеостаз и физические свойства крови', ico: () => ICO.frog(46, '#7fb56a', '#e6f2d6'), src: 'задание 3 «Физиология крови», вопросы 1–5', s: [
     `**Гомеостаз** — поддержание относительного постоянства внутренней среды организма. Регуляция идёт в основном по принципу **отрицательной обратной связи**: отклонившийся показатель возвращается к норме.`,
     `**Регулирующий параметр** — само **отклонение показателя от нормы**. В контуре три звена: **рецепторы** измеряют показатель, **центр** (чаще гипоталамус или продолговатый мозг) сравнивает с нормой, **исполнительные органы** исправляют. Сигнал идёт быстро по нервам и медленнее через гормоны.`,
     { ul: [`температура выросла — сосуды кожи расширяются, выделяется пот; упала — сосуды сужаются, дрожь;`, `глюкоза выросла — инсулин; упала — глюкагон;`, `осмотическое давление плазмы выросло — жажда и антидиуретический гормон, почки задерживают воду;`, `pH сдвинулся — сначала буферные системы крови (гемоглобиновая, бикарбонатная, фосфатная, белковая), затем лёгкие выводят CO₂, а почки — ионы водорода.`] },
@@ -6099,14 +6165,14 @@ function homeFz() {
       <div class="stat"><b>${ICO.pad(20)}${streak()}</b><span>дней подряд</span></div>
     </div>
     <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Цель дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
-    <button class="expgo teachgo" id="fzoral">${ICO.water(60)}<span class="sj"><b>Беседа с преподавателем</b><small>15 вопросов из всех тем вперемешку · отвечаешь вслух, сверяешь с образцом</small></span><span class="sjgo">→</span></button>
+    <button class="expgo teachgo" id="fzoral">${ICO.frog(58, '#7fb56a', '#e6f2d6')}<span class="sj"><b>Беседа с преподавателем</b><small>15 вопросов из всех тем вперемешку · отвечаешь вслух, сверяешь с образцом</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
-      <button class="tile hot" id="fztest">${ICO.horn(50)}<b>Тест по всем темам</b><small>20 вопросов с вариантами · лучший ${F.best.all || 0}%</small></button>
-      <button class="tile hot" id="fzgame">${ICO.frogEat(60)}<b>Игры по темам</b><small>найди пару и собери цепочку · сыграно ${FZ.filter((t) => (F.game || {})[t.id]).length} из ${FZ.length}</small></button>
+      <button class="tile hot" id="fztest">${ICO.fish(56, '#8fae5a', '#6d8c3e')}<b>Тест по всем темам</b><small>20 вопросов с вариантами · лучший ${F.best.all || 0}%</small></button>
+      <button class="tile hot" id="fzgame">${ICO.crayfish(58)}<b>Игры по темам</b><small>найди пару и собери цепочку · сыграно ${FZ.filter((t) => (F.game || {})[t.id]).length} из ${FZ.length}</small></button>
       <button class="tile" id="fzcheat">${ICO.turtle(54)}<b>Шпаргалка</b><small>главное по каждой системе на одном экране</small></button>
       ${wrong ? `<button class="tile warn" id="fzrep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${wrong}</small></button>` : ''}
     </div>
-    <p class="ftop">${ICO.pad(24)} Темы — читай по порядку</p>
+    <p class="ftop">${ICO.pad(24)} Темы — плыви по течению</p>
     <div class="path">${FZ.map((t, i) => `
       <button class="lvl fzt ${F.read[t.id] ? 'done' : ''}" data-fz="${i}">
         <span class="fzi">${t.ico()}</span><b>${i + 1}. ${t.n}</b><small>${F.read[t.id] ? 'прочитано ✓' : 'не прочитано'}${F.best[t.id] != null ? ' · тест ' + F.best[t.id] + '%' : ''}${(F.game || {})[t.id] ? ' · игра ' + '★'.repeat(F.game[t.id]) : ''}</small>
@@ -6129,7 +6195,7 @@ function fzTopic(i) {
     <div><div class="hand">тема ${i + 1} из ${FZ.length}</div><h1>${t.n}</h1></div>
     <section class="blk fzbody">${t.s.map(fzBlock).join('')}</section>
     <button class="go" id="rd">${F.read[t.id] ? 'Прочитано ✓' : 'Прочитала'}</button>
-    <button class="expgo gamego" id="tg">${ICO.frogEat(64)}<span class="sj"><b>Игра: запомни тему</b><small>найди пары и собери цепочки · ${(F.game || {})[t.id] ? 'лучший результат ' + '★'.repeat(F.game[t.id]) : 'ещё не играла'}</small></span><span class="sjgo">→</span></button>
+    <button class="expgo gamego" id="tg">${ICO.crayfish(58)}<span class="sj"><b>Игра: запомни тему</b><small>найди пары и собери цепочки · ${(F.game || {})[t.id] ? 'лучший результат ' + '★'.repeat(F.game[t.id]) : 'ещё не играла'}</small></span><span class="sjgo">→</span></button>
     <div class="orb2">
       <button class="ghost" id="to">Беседа по теме (${t.q.length})</button>
       <button class="ghost" id="tt">Тест по теме (${t.test.length})</button>
@@ -6149,7 +6215,7 @@ function fzGames() {
   const F = fzP(); F.game = F.game || {};
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Физиология</button></div>
-    <div class="hero">${ICO.frogEat(90)}<div class="bubble">В каждой игре два раунда: соедини слово с его значением, потом расставь шаги процесса по порядку. Порядок каждый раз новый.</div></div>
+    <div class="hero">${ICO.axolotl(90)}<div class="bubble">В каждой игре два раунда: соедини слово с его значением, потом расставь шаги процесса по порядку. Порядок каждый раз новый.</div></div>
     <div><div class="hand">запоминаем играючи</div><h1>Игры по темам</h1></div>
     <div class="path">${FZ.map((t, i) => `
       <button class="lvl fzt ${F.game[t.id] ? 'done' : ''}" data-g="${i}"><span class="fzi">${t.ico()}</span><b>${i + 1}. ${t.n}</b><small>${F.game[t.id] ? '★'.repeat(F.game[t.id]) + '☆'.repeat(3 - F.game[t.id]) : 'ещё не играла'} · ${FZG[t.id].c.length} ${numW(FZG[t.id].c.length, 'цепочка', 'цепочки', 'цепочек')}</small></button>`).join('')}</div>`;
@@ -6161,7 +6227,7 @@ function fzOral(list, name, back) {
   let k = 0; const tally = { ok: 0, mid: 0, no: 0 }, F = fzP();
   const card = () => {
     if (k >= list.length) {
-      app.innerHTML = `<div class="res">${tally.no ? ICO.turtle(80) : ICO.frogEat(110)}<div class="hand">${name}</div><h1>${tally.ok} из ${list.length}</h1><h2>знаю ${tally.ok} · отчасти ${tally.mid} · не знаю ${tally.no}</h2>
+      app.innerHTML = `<div class="res">${tally.no ? TEACHER(80) : GOOD(110)}<div class="hand">${name}</div><h1>${tally.ok} из ${list.length}</h1><h2>знаю ${tally.ok} · отчасти ${tally.mid} · не знаю ${tally.no}</h2>
         <p class="bsum">${tally.no + tally.mid ? 'Перечитай темы, где было «не знаю», и пройди беседу ещё раз.' : 'Отлично — всё знаешь!'}</p><button class="go" id="bk">Готово</button></div>`;
       document.getElementById('bk').onclick = back; return;
     }
@@ -6190,7 +6256,7 @@ function fzQuiz(list, name, bestKey, back) {
   const card = () => {
     if (k >= list.length) {
       const pc = Math.round(ok / list.length * 100); if (bestKey) F.best[bestKey] = Math.max(F.best[bestKey] || 0, pc); save();
-      app.innerHTML = `<div class="res">${pc >= 80 ? ICO.frogEat(110) : ICO.turtle(80)}<div class="hand">${name}</div><h1>${pc}%</h1><h2>верно ${ok} из ${list.length}</h2>
+      app.innerHTML = `<div class="res">${pc >= 80 ? GOOD(110) : BAD(80)}<div class="hand">${name}</div><h1>${pc}%</h1><h2>верно ${ok} из ${list.length}</h2>
         <p class="bsum">${pc >= 80 ? 'Отлично!' : 'Ошибки сохранены — их можно повторить с главного экрана физиологии.'}</p><button class="go" id="bk">Готово</button></div>`;
       document.getElementById('bk').onclick = back; return;
     }
@@ -6297,7 +6363,7 @@ function fzGame(i, back) {
   };
   const fin = () => {
     const st = miss === 0 ? 3 : miss <= 3 ? 2 : 1; F.game[t.id] = Math.max(F.game[t.id] || 0, st); P.xp += xp; for (let j = 0; j < 3; j++) bump(); markDay(); save();
-    app.innerHTML = `<div class="res">${st === 3 ? ICO.frogEat(110) : ICO.axolotl(110)}<div class="hand">${t.n}</div><h1>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</h1><h2>${miss ? 'ошибок: ' + miss : 'без единой ошибки!'} · +${xp} очков</h2>
+    app.innerHTML = `<div class="res">${st === 3 ? GOOD(110) : ICO.axolotl(110)}<div class="hand">${t.n}</div><h1>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</h1><h2>${miss ? 'ошибок: ' + miss : 'без единой ошибки!'} · +${xp} очков</h2>
       <p class="bsum">${st === 3 ? 'Отлично запомнила!' : 'Сыграй ещё раз — пары и цепочки каждый раз в другом порядке, так запоминается лучше.'}</p>
       <button class="go" id="again">Ещё раз</button><button class="ghost" id="bk" style="width:100%">Готово</button></div>`;
     document.getElementById('again').onclick = () => fzGame(i, back); document.getElementById('bk').onclick = back;
@@ -6309,7 +6375,7 @@ function fzGame(i, back) {
 function homeMv() {
   app.innerHTML = `
     ${subTabs()}
-    <div class="hero">${ICO.crab(78)}<div class="bubble">Скоро здесь будет подготовка к зачёту: теория, беседа с преподавателем, тест и игры — как в физиологии. Жду материалы.</div></div>
+    <div class="hero">${ICO.dart(70, 'azureus')}<div class="bubble">Скоро здесь будет подготовка к зачёту: теория, беседа с преподавателем, тест и игры — как в физиологии. Жду материалы.</div></div>
     <div><div class="hand">зачёт · четверг 24.12 в 11:00</div><h1>Тренажёр по матведу</h1></div>
     <div class="stats">
       <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
@@ -6327,13 +6393,13 @@ function start() {
   const pct = (sub) => sub === 'du' ? lv(LEVELS) : sub === 'tv' ? lv(TV_LEVELS) : sub === 'fz' ? FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100 : 0;
   const card = (sub, ico, name, type, when, world) => `<button class="subj ${sub}" data-s="${sub}"><span class="sji">${ico}</span><span class="sj"><span class="sjw">${world}</span><b>${name}</b><span class="when"><span class="wt ${type === 'курсовая' ? 'k' : type === 'экзамен' ? 'e' : 'z'}">${type}</span>${when}</span><span class="sjbar"><i style="width:${pct(sub)}%"></i></span></span><span class="sjgo">→</span></button>`;
   app.innerHTML = `
-    <div class="hero">${ICO.frog(64)}<div class="bubble">Ква! У каждого предмета свой мир и свои жители: болото, тропический лес, море и река. Куда сегодня?</div></div>
+    <div class="hero">${ICO.frog(64)}<div class="bubble">Ква! У каждого предмета свой мир и свои жители: болото, море, тропический лес и река. Куда сегодня?</div></div>
     <div><div class="hand">зимняя сессия</div><h1>Подготовка к сессии</h1></div>
     ${resumeHtml()}
     <div class="subjs">
-      ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'курсовая', 'защита перенесена, дату уточним', 'болото')}
-      ${card('tv', ICO.dart(52, 'azureus'), 'Теория вероятностей и математическая статистика', 'зачёт', 'пн 21.12, 13:00', 'тропический лес')}
-      ${card('mv', ICO.crab(58), 'Материаловедение', 'зачёт', 'чт 24.12, 11:00', 'море')}
+      ${card('du', ICO.frog(54), 'Дифференциальные уравнения', 'курсовая', 'дату защиты уточним', 'болото')}
+      ${card('tv', ICO.octopus(56), 'Теория вероятностей и математическая статистика', 'зачёт', 'пн 21.12, 13:00', 'море')}
+      ${card('mv', ICO.dart(52, 'azureus'), 'Материаловедение', 'зачёт', 'чт 24.12, 11:00', 'тропический лес')}
       ${card('fz', ICO.axolotl(60), 'Физиология', 'зачёт', 'пт 25.12, 13:00', 'река')}
     </div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
@@ -6354,7 +6420,7 @@ function homeTv() {
   const goal = 20, dn = P.daily && P.daily.d === today() ? P.daily.n : 0, have = zooHave(), w = weakList(), openErr = Object.values(P.err || {}).filter((e) => !e.fixed && inSub(e.t));
   app.innerHTML = `
     ${subTabs()}
-    <div class="hero">${ICO.dart(72, 'azureus')}<div class="bubble">${dn >= goal ? 'Ква! Цель дня выполнена — болото гордится тобой.' : 'Ква! Какова вероятность, что ты всё сдашь? Чем больше решишь, тем ближе к единице.'}</div></div>
+    <div class="hero">${ICO.octopus(78)}<div class="bubble">${dn >= goal ? 'Цель дня выполнена — всё море гордится тобой!' : 'Привет! Какова вероятность, что ты всё сдашь? Чем больше решишь, тем ближе к единице.'}</div></div>
     <div><div class="hand">зачёт · понедельник 21.12 в 13:00</div><h1>Тренажёр по ТВиМС</h1></div>
     <div class="stats">
       <div class="stat"><b>${ICO.fly(20)}${P.xp}</b><span>очки</span></div>
@@ -6363,26 +6429,26 @@ function homeTv() {
     </div>
     <div class="daily"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Цель дня</b><span>${ICO.fly(18)} ${Math.min(dn, goal)} из ${goal}</span></div><div class="dbar"><i style="width:${Math.min(100, dn / goal * 100)}%"></i></div></div>
     ${resumeHtml()}
-    <button class="expgo teachgo" id="teach">${ICO.water(60)}<span class="sj"><b>Что спросит преподаватель</b><small>8 тем к беседе: квантиль, наивероятнейшее число, ковариационная матрица, F(x), схема урн, Лаплас</small></span><span class="sjgo">→</span></button>
-    <button class="expgo" id="express">${ICO.tree(56)}<span class="sj"><b>Экспресс к зачёту</b><small>10 шагов: беседа с преподавателем + задачи · пройдено ${EXPRESS.filter((_, i) => stepOk(i)).length} из ${EXPRESS.length}</small></span><span class="sjgo">→</span></button>
+    <button class="expgo teachgo" id="teach">${ICO.seaTurtle(64)}<span class="sj"><b>Что спросит преподаватель</b><small>8 тем к беседе: квантиль, наивероятнейшее число, ковариационная матрица, F(x), схема урн, Лаплас</small></span><span class="sjgo">→</span></button>
+    <button class="expgo" id="express">${ICO.seahorse(44)}<span class="sj"><b>Экспресс к зачёту</b><small>10 шагов: беседа с преподавателем + задачи · пройдено ${EXPRESS.filter((_, i) => stepOk(i)).length} из ${EXPRESS.length}</small></span><span class="sjgo">→</span></button>
     <div class="tiles">
-      <button class="tile hot" data-kr="bilet">${ICO.horn(50)}<b>Билет как на зачёте</b><small>6 задач как в билетах 1, 2, 5 и 6 · 45 минут · лучший ${P.biletBest || 0}%</small></button>
-      <button class="tile hot" data-kr="zach">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробный зачёт</b><small>12 вопросов · 35 минут · лучший ${P.zachBest || 0}%</small></button>
-      <button class="tile hot" id="bd">${ICO.newt(62)}<b>Билеты: подробный разбор</b><small>билеты 1, 2, 5, 6 — тема, теория, каждая буква и число, особенности</small></button>
-      <button class="tile" id="vars">${ICO.newt(62, '#2b2b2b', '#f2c230')}<b>Разбор контрольных</b><small>билеты зачёта 1, 2, 5, 6, варианты 41, 43, 81 по шагам, описки в конспекте</small></button>
-      <button class="tile" data-kr="kr1">${ICO.horn(50, 'albino')}<b>Пробная КР 1</b><small>билет, кости, лекции, стрелки, поликлиника · лучший ${P.kr1Best || 0}%</small></button>
-      <button class="tile" data-kr="kr2">${ICO.horn(50, 'brown')}<b>Пробная КР 2</b><small>равномерный, дисперсия, поток, таблица, плотность · лучший ${P.kr2Best || 0}%</small></button>
-      <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на формулы</b><small>90 секунд узнавать, чем решать · рекорд ${P.bestTv || 0}</small></button>
-      <button class="tile" id="th">${ICO.chameleon(56)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
-      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
-      <button class="tile" id="zoo">${ICO.turtle(54)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
+      <button class="tile hot" data-kr="bilet">${ICO.puffer(50)}<b>Билет как на зачёте</b><small>6 задач как в билетах 1, 2, 5 и 6 · 45 минут · лучший ${P.biletBest || 0}%</small></button>
+      <button class="tile hot" data-kr="zach">${ICO.ray(56)}<b>Пробный зачёт</b><small>12 вопросов · 35 минут · лучший ${P.zachBest || 0}%</small></button>
+      <button class="tile hot" id="bd">${ICO.starfish(48)}<b>Билеты: подробный разбор</b><small>билеты 1, 2, 5, 6 — тема, теория, каждая буква и число, особенности</small></button>
+      <button class="tile" id="vars">${ICO.jelly(46)}<b>Разбор контрольных</b><small>билеты зачёта 1, 2, 5, 6, варианты 41, 43, 81 по шагам, описки в конспекте</small></button>
+      <button class="tile" data-kr="kr1">${ICO.fish(58, '#f5823a', '#2a1a10', 'clown')}<b>Пробная КР 1</b><small>билет, кости, лекции, стрелки, поликлиника · лучший ${P.kr1Best || 0}%</small></button>
+      <button class="tile" data-kr="kr2">${ICO.tang(58)}<b>Пробная КР 2</b><small>равномерный, дисперсия, поток, таблица, плотность · лучший ${P.kr2Best || 0}%</small></button>
+      <button class="tile" id="bolt">${ICO.octopus(50)}<b>Охота на формулы</b><small>90 секунд узнавать, чем решать · рекорд ${P.bestTv || 0}</small></button>
+      <button class="tile" id="th">${ICO.butterfly(54)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
+      ${openErr.length ? `<button class="tile warn" id="rep">${ICO.shark(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
+      <button class="tile" id="zoo">${ICO.shrimp(52)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
     </div>
-    <p class="ftop">${ICO.pad(24)} Уровни — прыгай по кувшинкам</p>
+    <p class="ftop">${ICO.pad(24)} Уровни — плыви от звезды к звезде</p>
     <div class="path">${TV_LEVELS.map((l, i) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${i + 1}" data-tl="${i}">
-        ${next === l ? `<span class="sitter">${ICO.dart(32, ['azureus', 'leucomelas', 'auratus', 'tinctorius', 'pumilio', 'galacto', 'ranitomeya', 'vittata', 'purple'][i % 9])}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
+        ${next === l ? `<span class="sitter">${[ICO.octopus(34), ICO.fish(38, '#f5823a', '#2a1a10', 'clown'), ICO.starfish(32), ICO.seahorse(28), ICO.tang(38), ICO.jelly(30), ICO.puffer(34), ICO.butterfly(36), ICO.ray(36)][i % 9]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
-    <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
+    <button class="ghost" id="bkp">${ICO.seaTurtle(34)} Резервная копия прогресса</button>
     <p class="foot">Задачи с числами каждый раз новые. Ответ можно вводить десятичной дробью до тысячных или обычной, например 3/8. Таблица Лапласа — в шпаргалке сбоку.</p>`;
   subBind(); resumeBind();
   app.querySelectorAll('[data-tl]').forEach((b) => b.onclick = () => introTv(+b.dataset.tl)); app.querySelectorAll('[data-kr]').forEach((b) => b.onclick = () => krIntro(b.dataset.kr));
@@ -6421,9 +6487,9 @@ function home() {
       <button class="tile hot" id="exam">${ICO.frog(44, 'var(--toad)', 'var(--toadbelly)')}<b>Пробная защита</b><small>12 заданий · 20 минут · без подсказок · лучший ${P.examBest || 0}%</small></button>
       <button class="tile" id="bolt">${ICO.frogEat(62)}<b>Охота на мух</b><small>60 секунд узнавать вид · рекорд ${P.best}</small></button>
       ${openErr.length ? `<button class="tile warn" id="rep">${ICO.croc(66)}<b>Повторить ошибки</b><small>ждут исправления: ${openErr.length}</small></button>` : ''}
-      <button class="tile" id="th">${ICO.chameleon(56)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
+      <button class="tile" id="th">${ICO.newt(58)}<b>Что я знаю</b><small>${w.length ? 'пробелы: ' + w.slice(0, 2).map((x) => M(TOPICS[x.t].t)).join(', ') : 'теория по темам, ошибки по блокам'}</small></button>
       <button class="tile" id="zoo">${ICO.turtle(54)}<b>Террариум</b><small>жителей: ${have.length} из ${ZOO.length}</small></button>
-      <button class="tile" id="faq">${ICO.water(40)}<b>Мои вопросы</b><small>разборы по темам</small></button>
+      <button class="tile" id="faq">${ICO.frog(44, '#a8845a', '#efe0c4')}<b>Мои вопросы</b><small>разборы по темам</small></button>
     </div>
     <p class="ftop">${ICO.turtleBog(30)} Интенсивы</p>
     <div class="tiles">
@@ -6433,7 +6499,7 @@ function home() {
     <p class="ftop">${ICO.pad(24)} Дифференциальные уравнения — прыгай по кувшинкам</p>
     <div class="path">${LEVELS.map((l) => `
       <button class="lvl ${P.stars[l.n] ? 'done' : ''} ${next === l ? 'next' : ''}" data-n="${l.n}" data-l="${l.n}">
-        ${next === l ? `<span class="sitter">${[ICO.frog(34), ICO.horn(36, 'orange'), ICO.water(38), ICO.horn(36), ICO.horn(36, 'fantasy')][l.n % 5]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
+        ${next === l ? `<span class="sitter">${[ICO.frog(34), ICO.frog(34, '#a8845a', '#efe0c4'), ICO.newt(44), ICO.frog(34, 'var(--toad)', 'var(--toadbelly)'), ICO.tadpole(36)][l.n % 5]}</span>` : ''}<b>${M(l.name)}</b>${starHtml(P.stars[l.n] || 0)}<small>${M(l.sub)}</small>
       </button>`).join('')}</div>
     <button class="ghost" id="bkp">${ICO.turtleRed(30)} Резервная копия прогресса</button>
     <p class="foot">Раунд — 8–15 вопросов в разных форматах. Вопросы не повторяются, пока не пройдены остальные; задания с числами каждый раз новые. За достижения в террариуме появляются новые жители.</p>`;
@@ -6490,9 +6556,10 @@ function zooScreen() {
   const have = zooHave();
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${ICO.turtle(70)}<div class="bubble">Каждый житель открывается за достижение. Собери всех!</div></div>
-    <div><div class="hand">мой террариум</div><h1>Жители болота · ${have.length} из ${ZOO.length}</h1></div>
-    <div class="zoo">${ZOO.map((z) => `<div class="zc ${have.includes(z.id) ? '' : 'lock'}">${z.ico()}<b>${have.includes(z.id) ? z.name : 'Пока прячется'}</b><small>${z.how}</small></div>`).join('')}</div>`;
+    <div class="hero">${ICO.turtle(70)}<div class="bubble">Каждый житель открывается за достижение. Живут они там, где и в природе: в болоте, в море, в тропическом лесу и в реке.</div></div>
+    <div><div class="hand">мой террариум</div><h1>Жители · ${have.length} из ${ZOO.length}</h1></div>
+    ${[['du', 'Болото', 'лягушки, жабы, тритоны, черепахи, ящерицы, крокодил'], ['tv', 'Море', 'осьминог, рыбы, скат, акула, медуза, морская черепаха'], ['mv', 'Тропический лес', 'древолазы, рогатки, квакши, хамелеоны, игуана'], ['fz', 'Река', 'аксолотль, рыбы, рак, угорь']].map(([w, n, d]) => `<h2 class="zh">${n} <small>${d}</small></h2>
+    <div class="zoo">${ZOO.filter((z) => z.w === w).map((z) => `<div class="zc ${have.includes(z.id) ? '' : 'lock'}">${z.ico()}<b>${have.includes(z.id) ? z.name : 'Пока прячется'}</b><small>${z.how}</small></div>`).join('')}</div>`).join('')}`;
   document.getElementById('bk').onclick = home;
 }
 function examRound() {
@@ -6513,7 +6580,7 @@ function examIntro() {
 function intro(L) {
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">← Назад</button></div>
-    <div class="hero">${[null, ICO.chameleon(70), ICO.frog(64), ICO.tadpole(64), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.snake(76), ICO.newt(78), ICO.iguana(80), ICO.croc(86), ICO.snake(80)][L.n] || ICO.frog(64)}<div class="bubble">${L.n >= 9 ? 'Здесь самое сложное — змеи и крокодилы не дремлют. Соберись!' : L.n === 6 ? 'Метод Лагранжа — змеиная тропа: шаг за шагом, без спешки.' : 'Прочитай правило уровня — и прыгаем!'}</div></div>
+    <div class="hero">${[null, ICO.frog(64, '#a8845a', '#efe0c4'), ICO.frog(64), ICO.tadpole(64), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.frog(64, 'var(--toad)', 'var(--toadbelly)'), ICO.snake(76), ICO.newt(78), ICO.lizard(80, '#8fbf4a'), ICO.croc(86), ICO.snake(80)][L.n] || ICO.frog(64)}<div class="bubble">${L.n >= 9 ? 'Здесь самое сложное — змеи и крокодилы не дремлют. Соберись!' : L.n === 6 ? 'Метод Лагранжа — змеиная тропа: шаг за шагом, без спешки.' : 'Прочитай правило уровня — и прыгаем!'}</div></div>
     <div><div class="hand">уровень ${L.n}</div><h1>${M(L.name)}</h1></div>
     <div class="rule"><p><b>Правило уровня</b></p>${L.rule.map((r) => `<p>${M(r)}</p>`).join('')}</div>
     ${P.round && P.round.id.t === 'lvl' && P.round.id.n === L.n && P.round.queue.length ? `<button class="go" id="cont">Продолжить начатый раунд (${P.round.solved} из ${P.round.total})</button><button class="ghost" id="go">Начать заново</button>` : `<button class="go" id="go">Начать</button>`}`;
@@ -6529,7 +6596,7 @@ function bolt() {
   const tv = P.sub === 'tv', full = tv ? 90 : 60, src = tv ? TVW : TI, bk = tv ? 'bestTv' : 'best'; let left = full, score = 0, pool = shuffle(src), k = 0, locked = false;
   app.innerHTML = `
     <div class="top"><button class="back" id="bk">✕</button><div class="bar"><i id="tb" style="width:100%"></i></div><div class="timer" id="tm">${full}</div></div>
-    <div class="hand" id="sc">${ICO.fly(20)} поймано мух: 0</div>
+    <div class="hand" id="sc">${ICO.fly(20)} поймано ${WI[WORLD()].cat}: 0</div>
     <div class="card"><p class="ask">${tv ? 'Чем решать эту задачу?' : 'Какой это вид?'}</p><div class="eq" id="eq"></div></div>
     <div class="opts" id="op"></div>`;
   const stop = () => { clearInterval(boltTimer); boltTimer = null; };
@@ -6543,13 +6610,13 @@ function bolt() {
     op.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
       if (locked) return; locked = true; const i = +b.dataset.i; rec(q.topic, i === q.a); logAnswer(q, i === q.a, { i, my: q.opts[i], right: q.opts[q.a], no: q.no && q.optT ? q.no[q.optT[i]] : '' });
       op.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add('ok'); else if (j === i) x.classList.add('no'); });
-      if (i === q.a) { score++; bump(); document.getElementById('sc').innerHTML = ICO.fly(20) + ' поймано мух: ' + score; setTimeout(next, 350); } else setTimeout(next, 1300);
+      if (i === q.a) { score++; bump(); document.getElementById('sc').innerHTML = ICO.fly(20) + ' поймано ' + WI[WORLD()].cat + ': ' + score; setTimeout(next, 350); } else setTimeout(next, 1300);
     });
   }
   function end() {
     stop(); const z0 = zooHave(); const rec = score > (P[bk] || 0); if (rec) P[bk] = score; P.xp += score * 5; markDay();
     const nz = zooHave().filter((id) => !z0.includes(id)).map((id) => ZOO.find((z) => z.id === id));
-    app.innerHTML = `<div class="res">${ICO.frogEat(110)}<div class="hand">${rec ? 'Новый рекорд охоты!' : 'Время вышло'}</div><h1>${score}</h1><h2>${tv ? 'мух поймано за полторы минуты' : 'мух поймано за минуту'} · рекорд ${P[bk] || 0}</h2>${nz.map((z) => `<div class="newzoo">${z.ico()}<b>Новый житель террариума: ${z.name}!</b><small>${z.how}</small></div>`).join('')}
+    app.innerHTML = `<div class="res">${GOOD(110)}<div class="hand">${rec ? 'Новый рекорд охоты!' : 'Время вышло'}</div><h1>${score}</h1><h2>${WI[WORLD()].cat} поймано за ${tv ? 'полторы минуты' : 'минуту'} · рекорд ${P[bk] || 0}</h2>${nz.map((z) => `<div class="newzoo">${z.ico()}<b>Новый житель террариума: ${z.name}!</b><small>${z.how}</small></div>`).join('')}
       <button class="go" id="again" style="width:100%">Ещё раз</button><button class="ghost" id="hm" style="width:100%">К уровням</button></div>`;
     document.getElementById('again').onclick = bolt; document.getElementById('hm').onclick = home;
   }
