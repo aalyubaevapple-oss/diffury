@@ -499,7 +499,7 @@ body { transition: background-color .3s; }
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-21-201805';
+const APP_VERSION = '2026-12-21-202215';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -2930,8 +2930,14 @@ const WORLDS = {
   fz: { n: 'Река', g: 'linear-gradient(160deg, #4a1630, #bf4573 55%, #f3c2d4)', d: 'Быстрая пресная вода, коряги, ирисы у берега.', who: 'аксолотль, рыбы, рак, электрический угорь, водяной уж, гавиал',
     sec: ['Аксолотль всю жизнь остаётся «личинкой» и умеет отращивать даже части сердца и мозга.', 'Электрический угорь бьёт током до 600 вольт — и на самом деле это не угорь, а рыба-нож.', 'Сом чувствует вкус всей кожей, а не только ртом.', 'Рак дышит жабрами, спрятанными под панцирем.', 'Гавиал ловит рыбу, резко взмахивая в воде узкой длинной мордой.', 'Карась может пережить зиму во льду почти без кислорода.'] }
 };
+// ТВиМС: уровни, шаги экспресса, беседа и лучшие пробные работы — всё идёт в прогресс
+function tvPct() { try { const sd = subData('tv');
+  const lv = TV_LEVELS.filter((l) => P.stars[l.n] > 0).length / TV_LEVELS.length, ex = EXPRESS.filter((_, i) => stepOk(i)).length / EXPRESS.length,
+    or = ORAL.filter((o) => (P.oral || {})[oralKey(o)] === 'ok').length / ORAL.length, tb = (k) => (sd[k] != null ? sd[k] : P[k]) || 0,
+    best = Math.max(tb('biletBest'), tb('zachBest'), tb('kr1Best'), tb('kr2Best')) / 100;
+  return Math.round((lv + ex + or + best) / 4 * 100); } catch (e) { return 0; } }
 const SEC_AT = [0, 15, 30, 50, 75, 100];
-const subPct = (sub) => { const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length / L.length * 100; return sub === 'du' ? lv(LEVELS) : sub === 'tv' ? lv(TV_LEVELS) : sub === 'fz' ? FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100 : 0; };
+const subPct = (sub) => { const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length / L.length * 100; return sub === 'du' ? lv(LEVELS) : sub === 'tv' ? tvPct() : sub === 'fz' ? FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100 : 0; };
 const secOpen = (w) => SEC_AT.filter((x) => subPct(w) >= x).length;
 const secTile = () => { const w = WORLD(), k = secOpen(w), nw = k > ((P.secSeen || {})[w] || 0);
   return `<button class="tile ${nw ? 'hot' : ''}" id="secr">${ICO.eyesDark(56)}<b>Тайны: ${WORLDS[w].n.toLowerCase()}</b><small>${nw ? 'открылась новая тайна!' : 'открыто ' + k + ' из 6'}</small></button>`; };
@@ -6568,7 +6574,7 @@ function homeMv() {
 function start() {
   CUR = null; FAM = null; document.body.dataset.sub = 'start';
   const lv = (L) => L.filter((l) => P.stars[l.n] > 0).length / L.length * 100;
-  const pct = (sub) => sub === 'du' ? lv(LEVELS) : sub === 'tv' ? lv(TV_LEVELS) : sub === 'fz' ? FZ.filter((t) => (P.fz || { read: {} }).read[t.id]).length / FZ.length * 100 : 0;
+  const pct = (sub) => subPct(sub);
   const seen = (sub) => (P.worldSeen || {})[sub];
   const RIDDLE = { du: '«Там, где в тумане кто-то квакает, а тёмная вода хранит секреты»', tv: '«Там, где солёный ветер, а волны шепчут о глубине»', mv: '«Там, где жарко и влажно, а с лиан свисают цветы»', fz: '«Там, где вода всегда бежит и никогда не возвращается»' };
   const card = (sub, ico, name, type, when, world) => `<button class="subj ${sub} ${seen(sub) ? '' : 'hid'}" data-s="${sub}">${seen(sub) ? `<span class="sji">${ico}</span>` : `<span class="sji hid">${ICO.fog(58)}</span>`}<span class="sj"><span class="sjw">${seen(sub) ? world : 'неизведанный мир'}</span><b>${name}</b>${seen(sub) ? '' : `<span class="rid">${RIDDLE[sub]}</span>`}<span class="when"><span class="wt ${type === 'курсовая' ? 'k' : type === 'экзамен' ? 'e' : 'z'}">${type}</span>${when}</span><span class="sjbar"><i style="width:${pct(sub)}%"></i></span></span><span class="sjgo">→</span></button>`;
