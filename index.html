@@ -521,7 +521,7 @@ body[data-sub="fh"] #scene .sc-bot { opacity: .32; } body[data-sub="fh"] #scene 
 :root[data-theme="dark"] body[data-sub="fh"] #scene .sc-bot, :root[data-theme="dark"] body[data-sub="fh"] #scene .sc-top { opacity: .85; }
 body[data-sub="fh"] .fzbody .zt td { background: color-mix(in srgb, var(--card) 88%, transparent); }
 .zw { display: flex; flex-direction: column; gap: 6px; } .zwi { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 11px; } .zwi b { color: var(--pen); } .zwi p { margin: 4px 0 0; }
-body[data-sub="fh"] .gl { text-decoration: underline dotted var(--acc); text-underline-offset: 3px; cursor: pointer; }
+body[data-sub="fh"] .fhgl { text-decoration: underline dotted var(--acc); text-underline-offset: 3px; cursor: pointer; }
 #glpop { position: fixed; left: 10px; right: 10px; bottom: -100%; z-index: 60; max-width: 560px; margin: 0 auto; background: var(--card); color: var(--ink); border: 2px solid var(--pen); border-radius: 18px; padding: 14px 40px 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: bottom .25s; max-height: 55vh; overflow: auto; }
 #glpop.on { bottom: 12px; } #glpop b { color: var(--pen); font-size: 1.05rem; } #glpop p { margin: 6px 0 0; } #glpop .glx { position: absolute; top: 8px; right: 8px; border: 0; background: none; font-size: 1.1rem; color: var(--muted); cursor: pointer; }
 /* блок ответа при серии верных: класс combo нужен только для анимации жителя, не для текста */
@@ -559,7 +559,7 @@ body[data-sub="fh"] .gl { text-decoration: underline dotted var(--acc); text-und
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-22-195618';
+const APP_VERSION = '2026-12-23-101110';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -8244,14 +8244,14 @@ let fhGlBusy = false;
 function fhGlossify(root) {
   if (document.body.dataset.sub !== 'fh' || fhGlBusy) return;
   const G = fhGlBuild(); if (!G.L.length) return; fhGlBusy = true;
-  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('.katex, math, button, .nogl, .opt, .gl, textarea, input, select, svg, .say, #glpop, .fhscr, .top, .bar') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('.katex, math, button, .nogl, .opt, .fhgl, textarea, input, select, svg, .say, #glpop, .fhscr, .top, .bar') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
   const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
   nodes.forEach((n) => {
     const t = n.nodeValue; G.all.lastIndex = 0; if (!G.all.test(t)) return; G.all.lastIndex = 0;
     const frag = document.createDocumentFragment(); let last = 0, m;
     while ((m = G.all.exec(t))) {
       const g = G.L.find((x) => { x.re.lastIndex = 0; const mm = x.re.exec(m[0]); return mm && mm[0] === m[0]; }); if (!g) continue;
-      frag.append(t.slice(last, m.index)); const s = document.createElement('span'); s.className = 'gl'; s.dataset.g = G.L.indexOf(g); s.textContent = m[0]; frag.append(s); last = m.index + m[0].length;
+      frag.append(t.slice(last, m.index)); const s = document.createElement('span'); s.className = 'fhgl'; s.dataset.g = G.L.indexOf(g); s.textContent = m[0]; frag.append(s); last = m.index + m[0].length;
     }
     frag.append(t.slice(last)); n.replaceWith(frag);
   });
@@ -8264,7 +8264,7 @@ function fhGlShow(i) {
   pop.classList.add('on'); pop.querySelector('.glx').onclick = () => pop.classList.remove('on');
 }
 document.addEventListener('click', (e) => {
-  const s = e.target.closest && e.target.closest('.gl');
+  const s = e.target.closest && e.target.closest('span.fhgl[data-g]');
   if (s) { e.preventDefault(); e.stopPropagation(); fhGlShow(+s.dataset.g); return; }
   const pop = document.getElementById('glpop'); if (pop && pop.classList.contains('on') && !e.target.closest('#glpop')) pop.classList.remove('on');
 }, true);
