@@ -561,7 +561,7 @@ body[data-sub="fh"] .fhgl { text-decoration: underline dotted var(--acc); text-u
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-24-050408';
+const APP_VERSION = '2026-12-24-051620';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -9121,6 +9121,7 @@ function mvGlShow(i) {
   pop.classList.add('on'); pop.querySelector('.glx').onclick = () => pop.classList.remove('on');
 }
 document.addEventListener('click', (e) => {
+  if (document.body.dataset.sub !== 'mv') return;
   const s = e.target.closest && e.target.closest('span.mvgl[data-g]');
   if (s) { e.preventDefault(); e.stopPropagation(); mvGlShow(+s.dataset.g); return; }
   const pop = document.getElementById('glpop'); if (pop && pop.classList.contains('on') && !e.target.closest('#glpop')) pop.classList.remove('on');
