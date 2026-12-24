@@ -561,7 +561,7 @@ body[data-sub="fh"] .fhgl { text-decoration: underline dotted var(--acc); text-u
 <script>
 const R = String.raw;
 function sameSumTxt(a, b) { const m = (s) => { const r = /^\$C_1(.*) \+ C_2(.*)\$$/.exec(s); return r ? [r[1], r[2]].sort().join('|') : null; }; const x = m(a), y = m(b); return !!x && x === y; }
-const APP_VERSION = '2026-12-23-215504';
+const APP_VERSION = '2026-12-24-050408';
 (function () {
   if (!/github\.io$/.test(location.hostname)) return;
   fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
@@ -8999,7 +8999,7 @@ function mvTopic(k, i) {
   t.s.forEach((x) => { if (x && x.img) mvImgBind(x.img); if (x && x.calc) mvCalcBind(x.calc); });
   const back = () => mvTopic(k, i);
   const z0 = document.getElementById('z0'); if (z0) z0.onclick = () => mvZero({ ...t, L: k, i }, back);
-  document.getElementById('bk').onclick = homeFh;
+  document.getElementById('bk').onclick = homeMv;
   document.getElementById('rd').onclick = () => { if (!F.read[t.id]) { F.read[t.id] = 1; P.xp += 5; markDay(); save(); } document.getElementById('rd').textContent = 'Прочитано ✓'; };
   document.getElementById('to').onclick = () => mvOral(mvPick(mvOrals([t.id]), (x) => x[1], 12, mvSeen()), t.n, back);
   document.getElementById('tt').onclick = () => mvQuiz(mvPick(mvTests([t.id]), (x) => x.q[0], 8, mvSeen()), t.n, t.id, back);
@@ -9162,7 +9162,7 @@ function mvMap() {
       return `<button class="fhm" data-t="${t.id}">${mvDot(s.c)}<span><b>${t.n}</b><small>${s.n ? Math.round(s.s * 100) + ' % · ответов: ' + s.n : 'ещё не проверялась'}</small></span><span class="sjgo">›</span></button>`; }).join('')}</div>`).join('')}
     <p class="foot">Нажми на тему — откроется её теория, а оттуда беседа, тест и «Совсем не понимаю».</p>`;
   window.scrollTo(0, 0);
-  document.getElementById('bk').onclick = homeFh;
+  document.getElementById('bk').onclick = homeMv;
   document.getElementById('diag').onclick = () => mvQuiz(MV_TOP().flatMap((t) => mvPick(mvTests([t.id]), (x) => x.q[0], 1, mvSeen())), 'Диагностика', null, mvMap, { idk: true });
   const wq = document.getElementById('wq'); if (wq) wq.onclick = mvWeakQuiz;
   const wc = document.getElementById('wc'); if (wc) wc.onclick = () => mvCards('weak');
@@ -9198,7 +9198,7 @@ function mvCards(mode) {
     ${deck.length ? `<button class="go" id="st">Начать: 20 карточек</button>` : ''}
     <p class="bsum">Сначала идут те, что пора повторить, потом новые: сперва из слабых тем, потом лекции, лабораторные и зачёт.</p>`;
   window.scrollTo(0, 0);
-  document.getElementById('bk').onclick = homeFh;
+  document.getElementById('bk').onclick = homeMv;
   app.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => mvCards(b.dataset.m === 'all' ? null : b.dataset.m));
   const st = document.getElementById('st'); if (!st) return;
   st.onclick = () => {
@@ -9261,7 +9261,7 @@ function mvFx(lab) {
       <button class="tile" id="g4">${ICO.turtle(50)}<b>Все формулы списком</b><small>${xs.length} формул с буквами и единицами</small></button>
     </div>`;
   window.scrollTo(0, 0);
-  document.getElementById('bk').onclick = homeFh;
+  document.getElementById('bk').onclick = homeMv;
   app.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => mvFx(+b.dataset.l || null));
   const back = () => mvFx(lab), pool = (k) => mvPick(xs, (x) => 'fx' + k + x.id, 10, mvSeen());
   document.getElementById('g1').onclick = () => mvFxGame('pick', pool(1), back);
@@ -9351,7 +9351,7 @@ function mvBlitz() {
     <button class="go" id="b1">На время: 90 секунд</button><button class="ghost" id="b2" style="width:100%">Спокойно: 20 утверждений с объяснением после каждого</button>
     <p class="bsum">Всего утверждений: ${MVTF.length}, по всем 26 темам.</p>`;
   window.scrollTo(0, 0);
-  document.getElementById('bk').onclick = homeFh;
+  document.getElementById('bk').onclick = homeMv;
   const F = mvP(); F.tfw = F.tfw || {};
   const listOf = (n) => { const w = shuffle(MVTF.map((s, i) => i).filter((i) => F.tfw[i])).slice(0, Math.ceil(n / 3)); return w.concat(mvPick(MVTF.map((s, i) => i).filter((i) => !w.includes(i)), (i) => 'tf' + i, n - w.length, mvSeen())); };
   document.getElementById('b1').onclick = () => mvBlitzRun(listOf(60), 90);
@@ -9402,7 +9402,7 @@ function mvPairs() {
     <button class="go" id="pg">Игра: к чему относится признак (15)</button>
     ${MVPC.pairs.map((p) => `<div class="fhf2"><p style="margin:0"><b>${p.a.map(mvE).join(' — ')}</b></p>${p.a.map((a, j) => `<p><b>${mvE(a)}</b> — ${mvE(mvLc(p.d[j]))}</p>`).join('')}<p><b>Главное отличие.</b> ${mvE(p.key)}</p></div>`).join('')}`;
   window.scrollTo(0, 0);
-  document.getElementById('bk').onclick = homeFh;
+  document.getElementById('bk').onclick = homeMv;
   document.getElementById('pg').onclick = () => {
     const all = MVPC.pairs.flatMap((p) => p.items.map((it, j) => ({ p, it, k: p.id + ':' + j })));
     mvPairGame(mvPick(all, (x) => 'pc' + x.k, 15, mvSeen()));
@@ -9442,7 +9442,7 @@ function mvChains() {
     ${[0, 1, 2, 3, 4, 42, 43].map((L) => { const cs = MVPC.chains.filter((c) => (c.lab || 0) === L); return cs.length ? `<p class="ftop">${mvLab(L)}</p><div class="fhmap">${cs.map((c) => { const r = F.chd[c.id];
       return `<button class="fhm" data-c="${c.id}">${mvDot(r == null ? 'none' : r === 0 ? 'grn' : r === 1 ? 'yel' : 'red')}<span><b>${mvE(c.n)}</b><small>${c.kind} · ${c.steps.length} шагов${r != null ? ' · ошибок в прошлый раз: ' + r : ''}</small></span><span class="sjgo">›</span></button>`; }).join('')}</div>` : ''; }).join('')}`;
   window.scrollTo(0, 0);
-  document.getElementById('bk').onclick = homeFh;
+  document.getElementById('bk').onclick = homeMv;
   app.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => mvChainRun(MVPC.chains.find((c) => c.id === b.dataset.c)));
 }
 function mvChainRun(c) {
